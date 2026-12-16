@@ -444,11 +444,17 @@ body.dark .empty:before{background:#24365f url("data:image/svg+xml,%3Csvg xmlns=
 .quick-btn b{font-size:.82rem;line-height:1.3;text-align:center}
 body.dark .quick-btn{background:#141c31}
 body.dark .quick-btn .qic{background:#202b45;color:#cdd9ff}
-.install-card{display:flex;gap:12px;align-items:center;border:1.5px solid var(--mist);background:linear-gradient(135deg,#eef1fb,#fff)}
+.install-card{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--mist);background:linear-gradient(135deg,#eef1fb,#fff)}
 body.dark .install-card{background:linear-gradient(135deg,#17245c,#141c31)}
 .install-card .qic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--blue);color:#fff;flex:none}
 .install-card .qic .ui-icon{width:22px;height:22px}
 .install-card p{margin:2px 0 0;color:var(--muted);font-size:.86rem}
+.install-actions{display:flex;flex-direction:column;gap:7px;flex:none}
+.install-actions button{white-space:nowrap}
+#installSteps{flex-basis:100%;order:4;margin-top:2px;background:#ffffffb8;border:1px solid var(--mist);border-radius:13px;padding:10px 13px}
+body.dark #installSteps{background:#101a33}
+#installSteps ol{margin:0;padding-inline-start:20px;font-size:.88rem;line-height:1.9}
+#installSteps .row{margin-top:8px}
 .drag-hint{font-size:.82rem;color:var(--muted);margin:6px 0 0}
 .drag-zones{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .drag-zone{border:1.5px dashed var(--line);border-radius:16px;padding:10px;min-height:74px;transition:border-color .15s,background .15s}
@@ -672,10 +678,16 @@ function openPlayerRating(){} /* replaced by COACH PRO extension */
  <div class="section-head"><div><h2 data-i="dashboard">لوحة القيادة</h2><p data-i="overview">نظرة عامة على الفريق</p></div><span class="pill" id="seasonTag">—</span></div>
  <div class="stats" id="homeStats"></div>
  <div id="leagueCardHome"></div>
- <div class="card install-card no-print" id="installCard" hidden>
+ <div class="card install-card no-print" id="installCard">
   <div class="qic"><svg class="ui-icon" aria-hidden="true"><use href="#i-download"/></svg></div>
-  <div style="flex:1"><h3 style="margin:0">ثبّت التطبيق على هاتفك</h3><p id="installHint">افتحه كتطبيق من الشاشة الرئيسية، ويعمل دون إنترنت بعد أول تحميل.</p></div>
-  <button class="primary" id="installBtn" type="button">تثبيت</button>
+  <div style="flex:1;min-width:0"><h3 style="margin:0" id="installTitle">ثبّت التطبيق على هاتفك</h3><p id="installHint">افتحه كتطبيق من الشاشة الرئيسية، ويعمل دون إنترنت بعد أول تحميل.</p></div>
+  <div class="install-actions">
+   <button class="primary" id="installBtn" type="button">تثبيت</button>
+   <button class="mutedbtn small" id="installDismiss" type="button" aria-label="إخفاء بطاقة التثبيت">إخفاء</button>
+  </div>
+  <div id="installSteps" hidden><ol id="installStepsList"></ol>
+   <div class="row"><button class="secondary small" id="copyInstallLink" type="button">نسخ رابط التطبيق</button></div>
+  </div>
  </div>
  <div class="card no-print"><h3>إجراءات سريعة</h3>
   <div class="quick-grid">
@@ -2396,32 +2408,142 @@ window.quickAction=function(kind){
   }
   else if(kind==="backup"){exportJSON();}
 };
-/* ---- PWA install ---- */
+/* ---- PWA install ----
+   The card is always visible (unless standalone or explicitly dismissed).
+   Clicking install NEVER fails silently: if the native prompt is missing,
+   throws, is dismissed, or does not answer, manual Chrome/Safari steps open. */
 let deferredPrompt=null;
-const installCard=()=>document.querySelector("#installCard");
+let installBusy=false;
+const INSTALL_APP_URL="https://eyu8hh.github.io/noun-star-coach/";
+const installEl=id=>document.getElementById(id);
 const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-function showInstall(ios){
-  const card=installCard();if(!card||isStandalone())return;
+function inAppBrowserName(){
+  const ua=navigator.userAgent||"";
+  if(/WhatsApp/i.test(ua))return "واتساب";
+  if(/FBAN|FBAV|FB_IAB/i.test(ua))return "فيسبوك";
+  if(/Instagram/i.test(ua))return "إنستغرام";
+  if(/Messenger/i.test(ua))return "ماسنجر";
+  if(/Line\//i.test(ua))return "LINE";
+  if(/Twitter/i.test(ua))return "تويتر";
+  return null;
+}
+function installDismissed(){
+  try{return localStorage.getItem("nounStarCoach_installDismissed")==="1"||localStorage.getItem("nounStarCoach_installHint")==="1"}catch(e){return false}
+}
+function installStepsHTML(){
+  if(inAppBrowserName())return "<li>انسخ رابط التطبيق بالزر أسفله.</li><li>افتح متصفح <b>Chrome</b> على هاتفك والصق الرابط فيه. التثبيت لا يعمل داخل "+inAppBrowserName()+".</li><li>اضغط قائمة النقاط الثلاث <b>⋮</b> أعلى المتصفح.</li><li>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> ثم أكّد.</li>";
+  if(isIOS())return "<li>افتح هذا الرابط في متصفح <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b> أسفل الشاشة.</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>اضغط <b>«إضافة»</b>، ثم افتح التطبيق من أيقونته.</li>";
+  return "<li>تأكد أنك فتحت الرابط في متصفح <b>Chrome</b>، لا داخل واتساب أو فيسبوك.</li><li>اضغط قائمة النقاط الثلاث <b>⋮</b> أعلى المتصفح.</li><li>اختر <b>«تثبيت التطبيق»</b>، وإن لم تجدها اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.</li><li>أكّد التثبيت، ثم افتح التطبيق من أيقونته على الشاشة الرئيسية.</li>";
+}
+function openManualInstall(message){
+  const steps=installEl("installSteps"),list=installEl("installStepsList");
+  if(list)list.innerHTML=installStepsHTML();
+  if(steps)steps.hidden=false;
+  const hint=installEl("installHint");
+  if(hint)hint.textContent="ثبّته يدوياً بهذه الخطوات، وسيعمل كتطبيق من الشاشة الرئيسية دون إنترنت.";
+  if(message)toast(message,true);
+  const card=installEl("installCard");
+  if(card&&card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function copyInstallLink(){
+  let ok=false;
+  try{await navigator.clipboard.writeText(INSTALL_APP_URL);ok=true}catch(e){}
+  if(!ok){
+    try{
+      const ta=document.createElement("textarea");ta.value=INSTALL_APP_URL;ta.style.position="fixed";ta.style.opacity="0";
+      document.body.appendChild(ta);ta.select();ok=document.execCommand("copy");ta.remove();
+    }catch(e){}
+  }
+  toast(ok?"تم نسخ رابط التطبيق — الصقه في Chrome":"انسخ الرابط يدوياً: "+INSTALL_APP_URL,!ok);
+  return ok;
+}
+function renderInstallCard(){
+  const card=installEl("installCard");if(!card)return;
+  const preview=/[?&]install=preview/.test(location.search);
+  if(isStandalone()&&!preview){card.hidden=true;return;}
+  if(installDismissed()&&!preview){card.hidden=true;return;}
   card.hidden=false;
-  if(ios){
-    document.querySelector("#installHint").textContent="من Safari: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، ثم افتحه من أيقونته ويعمل دون إنترنت.";
-    const b=document.querySelector("#installBtn");b.textContent="فهمت";b.onclick=()=>{card.hidden=true;try{localStorage.setItem("nounStarCoach_installHint","1")}catch(e){}};
+  const title=installEl("installTitle"),hint=installEl("installHint"),btn=installEl("installBtn");
+  let installed=false;try{installed=localStorage.getItem("nounStarCoach_installed")==="1"}catch(e){}
+  const inApp=inAppBrowserName();
+  if(installed&&!deferredPrompt){
+    title.textContent="التطبيق مثبت على هاتفك";
+    hint.textContent="افتحه من أيقونته على الشاشة الرئيسية، ويعمل دون إنترنت بعد أول تحميل.";
+    btn.hidden=true;
+  }else if(inApp){
+    title.textContent="افتح الرابط في Chrome للتثبيت";
+    hint.textContent="أنت الآن داخل متصفح "+inApp+"، والتثبيت لا يعمل من داخله. انسخ الرابط وافتحه في Chrome.";
+    btn.hidden=false;btn.textContent="نسخ الرابط";
+    openManualInstall();
+  }else if(isIOS()){
+    title.textContent="ثبّت التطبيق على هاتفك";
+    hint.textContent="من Safari: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، ثم افتحه من أيقونته ويعمل دون إنترنت.";
+    btn.hidden=false;btn.textContent="طريقة التثبيت";
+  }else{
+    title.textContent="ثبّت التطبيق على هاتفك";
+    hint.textContent="افتحه كتطبيق من الشاشة الرئيسية، ويعمل دون إنترنت بعد أول تحميل.";
+    btn.hidden=false;btn.textContent="تثبيت";
   }
 }
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;showInstall(false);});
-window.addEventListener("appinstalled",()=>{deferredPrompt=null;const c=installCard();if(c)c.hidden=true;toast("تم تثبيت التطبيق");});
+async function handleInstallClick(){
+  if(installBusy)return;
+  if(inAppBrowserName()){await copyInstallLink();openManualInstall();return;}
+  if(isIOS()){openManualInstall();return;}
+  if(!deferredPrompt){
+    openManualInstall("لم تظهر نافذة التثبيت التلقائية — ثبّته يدوياً من قائمة Chrome");
+    return;
+  }
+  installBusy=true;
+  const btn=installEl("installBtn");if(btn)btn.disabled=true;
+  const promptEvent=deferredPrompt;deferredPrompt=null;
+  try{
+    await promptEvent.prompt();
+    const timeoutMs=window.__installPromptTimeoutMs||30000;
+    const choice=await Promise.race([
+      Promise.resolve(promptEvent.userChoice),
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error("install-prompt-timeout")),timeoutMs))
+    ]);
+    if(choice&&choice.outcome==="accepted"){
+      toast("جارٍ تثبيت التطبيق");
+      const hint=installEl("installHint");
+      if(hint)hint.textContent="جارٍ التثبيت… افتح التطبيق بعدها من أيقونته على الشاشة الرئيسية.";
+    }else{
+      openManualInstall("لم يكتمل التثبيت — يمكنك تثبيته يدوياً من قائمة Chrome");
+    }
+  }catch(e){
+    openManualInstall("تعذّر فتح نافذة التثبيت — ثبّته يدوياً من قائمة Chrome");
+  }finally{
+    installBusy=false;if(btn)btn.disabled=false;
+  }
+}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;renderInstallCard();});
+window.addEventListener("appinstalled",()=>{
+  deferredPrompt=null;
+  try{localStorage.setItem("nounStarCoach_installed","1");localStorage.removeItem("nounStarCoach_installDismissed");localStorage.removeItem("nounStarCoach_installHint")}catch(e){}
+  toast("تم تثبيت التطبيق");
+  renderInstallCard();
+});
 document.addEventListener("DOMContentLoaded",()=>{
-  const b=document.querySelector("#installBtn");
-  if(b)b.addEventListener("click",async()=>{
-    if(!deferredPrompt)return;
-    deferredPrompt.prompt();
-    try{await deferredPrompt.userChoice}catch(e){}
-    deferredPrompt=null;const c=installCard();if(c)c.hidden=true;
+  const btn=installEl("installBtn");
+  if(btn)btn.addEventListener("click",handleInstallClick);
+  const dismiss=installEl("installDismiss");
+  if(dismiss)dismiss.addEventListener("click",()=>{
+    try{localStorage.setItem("nounStarCoach_installDismissed","1")}catch(e){}
+    const card=installEl("installCard");if(card)card.hidden=true;
   });
-  let dismissed=false;try{dismissed=localStorage.getItem("nounStarCoach_installHint")==="1"}catch(e){}
-  if(isIOS()&&!isStandalone()&&!dismissed)showInstall(true);
-  if(/[?&]install=preview/.test(location.search))showInstall(isIOS());
+  const copy=installEl("copyInstallLink");
+  if(copy)copy.addEventListener("click",copyInstallLink);
+  renderInstallCard();
+  /* If Chrome already has the app installed, say so instead of a dead button. */
+  if(navigator.getInstalledRelatedApps){
+    navigator.getInstalledRelatedApps().then(apps=>{
+      if(apps&&apps.length){
+        try{localStorage.setItem("nounStarCoach_installed","1")}catch(e){}
+        renderInstallCard();
+      }
+    }).catch(()=>{});
+  }
 });
 /* Service worker: only over http(s), relative path works at Pages root and repo subpath */
 if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){

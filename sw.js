@@ -1,6 +1,6 @@
 /* NOUN STAR COACH PRO service worker.
    Bump CACHE_VERSION on every release so coaches get the new version. */
-const CACHE_VERSION = "noun-star-coach-v3";
+const CACHE_VERSION = "noun-star-coach-v4";
 const CORE = [
   "./",
   "./index.html",
