@@ -1413,7 +1413,7 @@ function posName(p){let a=POS.find(x=>x[0]===p);return a?a[0]:p||"—"}
 function statFor(p){return NSLogic.playerStats(team(),p)}
 function allCards(){return team().players.map(p=>({p,...statFor(p)}))}
 window.addEventListener('pagehide',()=>{if(matchClockHandle){clearInterval(matchClockHandle);matchClockHandle=null}db.teams.forEach(t=>t.matches.forEach(m=>{if(m.clockRunning)m.clockRunning=false}));saveSilent()});
-function init(){load();document.documentElement.lang="ar";document.body.dir="rtl";applyTheme((()=>{try{return localStorage.getItem("nounStarCoach_theme")==="dark"}catch(e){return false}})());if(!db.teams.some(x=>x.id===db.activeTeam))db.activeTeam=db.teams[0].id;$("#clubLogo").src=LOGO_DATA_URL||"";renderAll();bind()}
+function init(){load();document.documentElement.lang="ar";document.body.dir="rtl";applyTheme((()=>{try{return localStorage.getItem("nounStarCoach_theme")==="dark"}catch(e){return false}})());if(!db.teams.some(x=>x.id===db.activeTeam))db.activeTeam=db.teams[0].id;$("#clubLogo").src=LOGO_DATA_URL||"";renderAll();bind();initClubSync()}
 function bind(){
  $("#themeBtn").onclick=toggleTheme;
  $("#teamSelect").onchange=e=>{db.activeTeam=e.target.value;saveSilent();renderAll()};
@@ -1591,14 +1591,8 @@ function renderLeaguePanel(){
   <button class="primary small no-print" type="button" onclick="openLeagueResult()">إدخال نتيجة فرق أخرى</button></div>
   <p class="subtle">الدورة الأولى: نون ستار راحة (${esc(c.bye.dates)}). المباريات الثلاث الموثقة بلا نتائج منشورة — أدخل النتيجة هنا عند توفرها وسيتحدث الترتيب.</p>
   <div class="league-fixtures">${fixtures.map(leagueFixtureHTML).join("")}</div></div>
- <div class="card no-print"><h3>المزامنة مع موقع النادي</h3>
-  <div class="notice" id="leagueSyncStatus" role="status">${esc(status)}</div>
-  <div class="league-actions">
-   <button class="primary" type="button" onclick="syncLeagueWithClubSite()">مزامنة مع موقع النادي</button>
-   <a class="secondary" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:13px;font-weight:750;text-decoration:none" href="${esc(c.clubMatchesUrl)}" target="_blank" rel="noopener noreferrer">فتح صفحة مباريات الموقع</a>
-   <button class="secondary" type="button" onclick="exportLeagueAdminBundle()">تصدير حزمة للإدارة</button>
-  </div>
-  <p class="subtle">«حزمة للإدارة» ملف JSON فيه المنافسة والفرق والمباريات والنتائج والترتيب وتاريخ التصدير، لتسليمه للإدارة وإدخاله في موقع النادي.</p></div>`;
+ <div class="card no-print" id="clubSyncCard"></div>`;
+ renderClubSync();
 }
 function openLeagueResult(fixtureId){
  const c=leagueComp();if(!c)return;
@@ -1630,25 +1624,6 @@ function openLeagueResult(fixtureId){
   }catch(err){toast("تحقق من الدورة والفريقين والنتيجة",true);return;}
   closeModal();save();renderStandings();renderHome();
  };
-}
-async function syncLeagueWithClubSite(){
- const c=leagueComp();if(!c)return;
- const setStatus=msg=>{leagueSyncMessage=msg;const el=$("#leagueSyncStatus");if(el)el.textContent=msg;};
- setStatus("جارٍ محاولة الجلب من موقع النادي…");
- let fetched=false;
- try{
-  const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
-  const timer=ctrl?setTimeout(()=>ctrl.abort(),8000):null;
-  const res=await fetch(c.clubMatchesUrl,{mode:"cors",cache:"no-store",signal:ctrl?ctrl.signal:undefined});
-  if(timer)clearTimeout(timer);
-  const type=(res.headers&&res.headers.get&&res.headers.get("content-type"))||"";
-  if(res.ok&&/json/i.test(type)){await res.json();fetched=true;}
- }catch(e){fetched=false;}
- if(fetched){
-  setStatus("وصل رد JSON من موقع النادي، لكن لا توجد بعد صيغة مزامنة معتمدة لدمجه تلقائياً. لم تتغير بياناتك؛ صدّر «حزمة للإدارة» أو افتح صفحة مباريات الموقع.");
- }else{
-  setStatus("تعذّر الجلب المباشر: موقع النادي لا يتيح حالياً بيانات قابلة للجلب من متصفح المدرب (لا JSON عام ولا ترويسة CORS)، أو لا يوجد اتصال. لم تتغير بياناتك. افتح صفحة مباريات الموقع للاطلاع، أو صدّر «حزمة للإدارة» لإدخالها في موقع النادي.");
- }
 }
 function exportLeagueAdminBundle(){
  const c=leagueComp();if(!c)return;
@@ -1758,6 +1733,164 @@ function reconcileLiveEvents(oldMatch,newMatch){
   const goals=(newMatch.scorers||[]).map((g,i)=>({id:"goal-"+i+"-"+g.pid+"-"+g.minute,type:"goal",pid:g.pid,assistPid:(newMatch.assists||[])[i]?.pid||"",minute:+g.minute||0,detail:""}));
   const cards=(newMatch.cards||[]).map((c,i)=>({id:"card-"+i+"-"+c.pid+"-"+c.minute,type:c.type,pid:c.pid,assistPid:"",minute:+c.minute||0,detail:c.reason||""}));
   return [...kept,...goals,...cards].sort((a,b)=>(+a.minute||0)-(+b.minute||0));
+}
+
+/* ===== Club sync: pull public data, push with coach/director account =====
+   Supabase publishable key is public by design (browser key, RLS-guarded).
+   No service-role key, no stored password: session tokens only. */
+const CLUB_SYNC={url:"https://udzyhowhmvyybdtfmdco.supabase.co",key:"sb_publishable_MVUdY6XXK8Hr7AahnCN3xw_S7D639u1",site:"https://nounstarfc.vercel.app"};
+let clubSyncBusy=false,clubSyncMsg="";
+function syncState(){if(!db.sync||typeof db.sync!=="object")db.sync={};const x=db.sync;x.queue=Array.isArray(x.queue)?x.queue:[];x.conflicts=Array.isArray(x.conflicts)?x.conflicts:[];x.remoteStandings=Array.isArray(x.remoteStandings)?x.remoteStandings:[];return x}
+function clubSession(){try{return JSON.parse(localStorage.getItem("nounStarCoach_session"))}catch(e){return null}}
+function setClubSession(v){try{v?localStorage.setItem("nounStarCoach_session",JSON.stringify(v)):localStorage.removeItem("nounStarCoach_session")}catch(e){}}
+function matchHash(m){return JSON.stringify([m.opponent,m.competition,m.date,m.time,m.venue,m.location,m.status,m.gf,m.ga])}
+function scanSyncQueue(){const x=syncState();db.teams.forEach(tm=>tm.matches.forEach(m=>{if(m.source==="club")return;if(matchHash(m)!==m.syncHash&&!x.queue.some(q=>q.matchId===m.id))x.queue.push({matchId:m.id,teamId:tm.id,queuedAt:new Date().toISOString()})}));}
+async function clubFetch(path,opts={},auth=false){
+ const headers={apikey:CLUB_SYNC.key,"Content-Type":"application/json",...(opts.headers||{})};
+ if(auth){const ses=await ensureSession();if(!ses)throw new Error("no-session");headers.Authorization="Bearer "+ses.access_token}
+ else headers.Authorization="Bearer "+CLUB_SYNC.key;
+ const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+ const timer=ctrl?setTimeout(()=>ctrl.abort(),12000):null;
+ try{const res=await fetch(CLUB_SYNC.url+path,{...opts,headers,signal:ctrl?ctrl.signal:undefined});
+  const text=await res.text();let data=null;try{data=text?JSON.parse(text):null}catch(e){}
+  if(!res.ok)throw Object.assign(new Error((data&&(data.message||data.msg||data.error_description))||("HTTP "+res.status)),{status:res.status,data});
+  return data;
+ }finally{if(timer)clearTimeout(timer)}
+}
+async function ensureSession(){let ses=clubSession();if(!ses)return null;
+ if(ses.expires_at&&ses.expires_at*1000>Date.now()+60000)return ses;
+ if(!ses.refresh_token){setClubSession(null);return null}
+ try{const d=await clubFetch("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:ses.refresh_token})});
+  ses={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at,email:ses.email,userId:d.user&&d.user.id};setClubSession(ses);return ses;
+ }catch(e){setClubSession(null);return null}
+}
+async function clubLogin(ev){ev.preventDefault();const f=new FormData(ev.target);
+ const email=String(f.get("email")||"").trim(),password=String(f.get("password")||"");
+ clubSyncMsg="جارٍ تسجيل الدخول…";renderClubSync();
+ try{const d=await clubFetch("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
+  setClubSession({access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at,email,userId:d.user&&d.user.id});
+  clubSyncMsg="تم ربط الحساب: "+email;saveSilent();renderClubSync();syncWithClub();
+ }catch(e){clubSyncMsg="تعذر تسجيل الدخول: تحقق من البريد وكلمة السر وحسابك في موقع النادي.";renderClubSync()}
+}
+async function clubLogout(){try{await clubFetch("/auth/v1/logout",{method:"POST",body:"{}"},true)}catch(e){}
+ setClubSession(null);clubSyncMsg="تم تسجيل الخروج ومسح الجلسة من هذا الجهاز.";renderClubSync()}
+function teamForCategory(nameAr,code){const n=NSLogic.normName(nameAr||"");
+ return db.teams.find(tm=>NSLogic.normName(tm.name)===n)
+  ||(/الأول|senior|first/i.test((nameAr||"")+" "+(code||""))?db.teams.find(tm=>tm.competition):null)
+  ||db.teams[0]}
+function mergeRemoteMatches(rows){let added=0,updated=0;
+ rows.forEach(r=>{const tm=teamForCategory(r.category_name_ar,r.category_code);if(!tm)return;
+  const date=r.scheduled_at?r.scheduled_at.slice(0,10):"",time=r.scheduled_at?r.scheduled_at.slice(11,16):"";
+  const gf=r.home_score==null?null:(r.is_home===false?r.away_score:r.home_score);
+  const ga=r.away_score==null?null:(r.is_home===false?r.home_score:r.away_score);
+  const status={completed:"finished",scheduled:"upcoming",live:"upcoming",postponed:"postponed",cancelled:"cancelled"}[r.status]||"upcoming";
+  let m=tm.matches.find(x=>x.remoteId===r.id)
+   ||tm.matches.find(x=>!x.remoteId&&NSLogic.normName(x.opponent)===NSLogic.normName(r.opponent_name_ar)&&(x.date||"")===date);
+  if(!m){m={id:uid(),scorers:[],assists:[],cards:[],subs:"",notes:""};tm.matches.push(m);added++}
+  else if(m.syncHash&&matchHash(m)!==m.syncHash){ /* local edits pending: keep, will push/conflict-check */ m.remoteId=r.id;return }
+  else updated++;
+  Object.assign(m,{remoteId:r.id,source:m.source==="local"?"local":"club",opponent:r.opponent_name_ar,competition:r.competition_name||m.competition||"",competitionId:tm.competition&&/شرفي/.test(r.competition_name||"")?tm.competition.id:(m.competitionId||""),date,time,venue:r.venue||"",location:r.is_home===false?"away":"home",status,gf,ga});
+  m.syncHash=matchHash(m);m.syncUpdatedAt=new Date().toISOString();
+ });
+ return{added,updated}}
+async function pullClub(){const rows=await clubFetch("/rest/v1/rpc/get_public_matches",{method:"POST",body:"{}"});
+ const standings=await clubFetch("/rest/v1/league_standings?select=*&is_published=eq.true&order=points.desc");
+ const r=mergeRemoteMatches(Array.isArray(rows)?rows:[]);
+ syncState().remoteStandings=Array.isArray(standings)?standings:[];
+ return{...r,standings:syncState().remoteStandings.length}}
+function remoteMatchPayload(m,categoryId,seasonId){const home=m.location!=="away";
+ return{category_id:categoryId,season_id:seasonId,opponent_name_ar:m.opponent,competition_name:m.competition||null,
+  venue:m.venue||null,is_home:home,scheduled_at:m.date?new Date(m.date+"T"+(m.time||"00:00")+":00").toISOString():null,
+  status:{finished:"completed",upcoming:"scheduled",postponed:"postponed",cancelled:"cancelled"}[m.status]||"scheduled",
+  home_score:m.gf==null?null:(home?m.gf:m.ga),away_score:m.ga==null?null:(home?m.ga:m.gf)}}
+async function pushClub(){
+ const ses=await ensureSession();if(!ses)return{pushed:0,skipped:"no-session"};
+ scanSyncQueue();const x=syncState();if(!x.queue.length)return{pushed:0};
+ const cats=await clubFetch("/rest/v1/categories?select=id,code,name_ar,is_active",{},true);
+ const seasons=await clubFetch("/rest/v1/seasons?select=id,label,status&order=created_at.desc",{},true).catch(()=>[]);
+ const season=(seasons||[]).find(z=>z.status==="active")||(seasons||[])[0];
+ if(!season)throw new Error("لا موسم في موقع النادي");
+ let pushed=0;const remaining=[];
+ for(const q of x.queue){const tm=db.teams.find(z=>z.id===q.teamId);const m=tm&&tm.matches.find(z=>z.id===q.matchId);
+  if(!m)continue;
+  const cat=(cats||[]).find(c=>NSLogic.normName(c.name_ar)===NSLogic.normName(tm.name))
+   ||(tm.competition?(cats||[]).find(c=>/الأول/.test(c.name_ar)||/SENIOR|FIRST/.test(c.code))||(cats||[])[0]:(cats||[])[0]);
+  if(!cat){remaining.push(q);continue}
+  try{
+   if(m.remoteId){
+    const cur=await clubFetch("/rest/v1/matches?select=id,updated_at,opponent_name_ar,home_score,away_score,status&id=eq."+m.remoteId,{},true);
+    const remote=cur&&cur[0];
+    if(remote&&m.syncUpdatedAt&&remote.updated_at>m.syncUpdatedAt){
+     if(!x.conflicts.some(c=>c.matchId===m.id))x.conflicts.push({matchId:m.id,teamId:tm.id,opponent:m.opponent,remoteUpdatedAt:remote.updated_at,remoteScore:[remote.home_score,remote.away_score]});
+     remaining.push(q);continue;
+    }
+    await clubFetch("/rest/v1/matches?id=eq."+m.remoteId,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(remoteMatchPayload(m,cat.id,season.id))},true);
+   }else{
+    const created=await clubFetch("/rest/v1/matches",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({...remoteMatchPayload(m,cat.id,season.id),created_by:ses.userId||null})},true);
+    if(created&&created[0])m.remoteId=created[0].id;
+   }
+   m.syncHash=matchHash(m);m.syncUpdatedAt=new Date().toISOString();pushed++;
+  }catch(e){remaining.push(q);q.lastError=e.status===403||e.status===401?"صلاحية غير كافية في موقع النادي لفئتك":"خطأ "+(e.status||"اتصال")}
+ }
+ x.queue=remaining;return{pushed,remaining:remaining.length}}
+async function pushStandings(){const ses=await ensureSession();if(!ses)return null;
+ const tm=db.teams.find(z=>z.competition);if(!tm)return null;
+ const rows=NSLogic.leagueStandings(tm).filter(r=>r.played>0);if(!rows.length)return null;
+ if(syncState().remoteStandings.length)return{skipped:"official-exists"};
+ try{for(const r of rows){await clubFetch("/rest/v1/league_standings?on_conflict=season_label,group_label,team_abbr",
+   {method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+    body:JSON.stringify({season_label:tm.competition.season,group_label:"G2",team_abbr:r.code,team_name_ar:r.name,played:r.played,won:r.won,drawn:r.draw,lost:r.lost,goals_for:r.gf,goals_against:r.ga,points:r.points,is_published:false})},true)}
+  return{pushed:rows.length};
+ }catch(e){return{denied:e.status===403||e.status===401}}}
+async function syncWithClub(){if(clubSyncBusy)return;
+ if(!navigator.onLine){clubSyncMsg="دون اتصال: بياناتك محفوظة على الجهاز وستتزامن عند عودة الاتصال.";renderClubSync();return}
+ clubSyncBusy=true;clubSyncMsg="جارٍ المزامنة مع موقع النادي…";renderClubSync();
+ try{const pulled=await pullClub();const pushed=await pushClub();const st=await pushStandings();
+  syncState().lastSync=new Date().toISOString();
+  let msg="تمت المزامنة: سُحبت "+(pulled.added+pulled.updated)+" مباراة منشورة"
+   +(pulled.standings?" وترتيب رسمي منشور ("+pulled.standings+" فريقاً)":"، ولا ترتيب رسمي منشور بعد")
+   +(pushed.pushed?"، ودُفعت "+pushed.pushed+" مباراة إلى موقع النادي":"")
+   +(pushed.skipped==="no-session"?"، والدفع يحتاج ربط حساب المدرب/المدير":"")
+   +(pushed.remaining?"، وبقي "+pushed.remaining+" في قائمة الانتظار":"")
+   +(st&&st.pushed?"، وأُرسل الترتيب المحسوب للإدارة غير منشور للمراجعة":"")
+   +(st&&st.denied?"، وترتيب المجموعة يكتبه المدير فقط في موقع النادي":"")+".";
+  if(syncState().conflicts.length)msg+=" توجد تعارضات تحتاج قرارك أسفله.";
+  clubSyncMsg=msg;
+ }catch(e){clubSyncMsg="تعذرت المزامنة ("+(e.message||"خطأ اتصال")+"). بياناتك المحلية لم تتغير وستُعاد المحاولة عند عودة الاتصال."}
+ clubSyncBusy=false;saveSilent();renderAll()}
+async function resolveConflict(matchId,keepMine){const x=syncState();const c=x.conflicts.find(z=>z.matchId===matchId);if(!c)return;
+ const tm=db.teams.find(z=>z.id===c.teamId),m=tm&&tm.matches.find(z=>z.id===matchId);
+ x.conflicts=x.conflicts.filter(z=>z.matchId!==matchId);
+ if(m&&keepMine){m.syncUpdatedAt=new Date().toISOString()}
+ if(m&&!keepMine){x.queue=x.queue.filter(q=>q.matchId!==matchId);m.syncHash=null;const rows=await clubFetch("/rest/v1/rpc/get_public_matches",{method:"POST",body:"{}"}).catch(()=>[]);mergeRemoteMatches(rows||[])}
+ saveSilent();renderAll();if(keepMine)syncWithClub()}
+function renderClubSync(){const host=$("#clubSyncCard");if(!host)return;
+ const x=syncState(),ses=clubSession();scanSyncQueue();
+ const last=x.lastSync?new Date(x.lastSync).toLocaleString("ar"):"لم تتم بعد";
+ const remote=x.remoteStandings.length?`<p class="subtle">الترتيب الرسمي المنشور في موقع النادي: ${x.remoteStandings.map(r=>esc(r.team_abbr)+" "+r.points).join(" · ")}</p>`:"";
+ const conflicts=x.conflicts.map(c=>`<div class="notice">تعارض في مباراة ${esc(c.opponent)}: نسخة موقع النادي أحدث (${esc(String(c.remoteScore[0]??"—"))} - ${esc(String(c.remoteScore[1]??"—"))}). لم تُكتب فوقها.
+  <div class="league-actions"><button class="primary small" type="button" onclick="resolveConflict('${c.matchId}',true)">اعتماد نسختي</button>
+  <button class="secondary small" type="button" onclick="resolveConflict('${c.matchId}',false)">اعتماد نسخة الموقع</button></div></div>`).join("");
+ host.innerHTML=`<h3>المزامنة مع موقع النادي</h3>
+  <div class="notice" role="status">${esc(clubSyncMsg||(navigator.onLine?"متصل: تُسحب المباريات المنشورة والترتيب الرسمي تلقائياً، وتُدفع مبارياتك عند ربط حسابك.":"دون اتصال: كل شيء يعمل محلياً ويتزامن عند عودة الاتصال."))}</div>
+  <p class="subtle">آخر مزامنة: ${esc(last)} · في قائمة الانتظار: ${x.queue.length} · الحساب: ${ses?esc(ses.email||"مرتبط"):"غير مرتبط"}</p>
+  ${remote}${conflicts}
+  <div class="league-actions">
+   <button class="primary" type="button" onclick="syncWithClub()" ${clubSyncBusy?"disabled":""}>مزامنة الآن</button>
+   <a class="secondary" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:13px;font-weight:750;text-decoration:none" href="${CLUB_SYNC.site}/ar/matches" target="_blank" rel="noopener noreferrer">صفحة مباريات الموقع</a>
+   <button class="secondary" type="button" onclick="exportLeagueAdminBundle()">تصدير حزمة للإدارة</button>
+   ${ses?`<button class="mutedbtn" type="button" onclick="clubLogout()">تسجيل الخروج</button>`:""}
+  </div>
+  ${ses?"":`<form class="grid" style="margin-top:10px" onsubmit="clubLogin(event)">
+   <div class="field"><label>بريد حسابك في موقع النادي</label><input name="email" type="email" required autocomplete="username" dir="ltr"></div>
+   <div class="field"><label>كلمة السر</label><input name="password" type="password" required autocomplete="current-password" dir="ltr"></div>
+   <div class="span2"><p class="subtle" style="margin:0">اربط حساب المدرب/المدير لدفع مبارياتك إلى موقع النادي عند الاتصال. كلمة السر تُرسل إلى Supabase مباشرة ولا تُحفظ في التطبيق؛ تُحفظ جلسة الدخول فقط على هذا الجهاز. نشر المباريات والترتيب للجمهور يبقى بيد المدير.</p></div>
+   <div class="span2 form-actions"><button class="primary">ربط الحساب والمزامنة</button></div></form>`}`;
+}
+function initClubSync(){syncState();scanSyncQueue();
+ window.addEventListener("online",()=>{clubSyncMsg="عاد الاتصال: جارٍ المزامنة…";syncWithClub()});
+ window.addEventListener("offline",()=>{clubSyncMsg="انقطع الاتصال: العمل محلي، والمزامنة عند العودة.";renderClubSync()});
+ if(navigator.onLine)setTimeout(()=>syncWithClub(),800);
 }
 
 init();
