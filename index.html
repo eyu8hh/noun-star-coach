@@ -470,6 +470,33 @@ body.dark .drag-zone.drop-hot{background:#1c2944}
 .pitch-player{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .zone-empty{color:var(--muted);font-size:.82rem;padding:6px 2px}
 @media(max-width:430px){.quick-grid{gap:8px}.quick-btn{min-height:74px;padding:12px 4px}.drag-zones{grid-template-columns:1fr 1fr}}
+
+/* League: first division group */
+.league-card{border:1.5px solid var(--mist);background:linear-gradient(135deg,#eef1fb,#fff)}
+body.dark .league-card{background:linear-gradient(135deg,#17245c,#141c31)}
+.league-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.league-head h3{flex:1;min-width:180px}
+.league-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.league-meta div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:0}
+.league-meta b{display:block;font-size:.72rem;color:var(--muted);font-weight:800}
+.league-meta span{font-weight:800;font-size:.88rem;overflow-wrap:anywhere}
+.league-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.league-links a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:13px;background:#e7ecf8;color:var(--navy);font-weight:750;text-decoration:none}
+body.dark .league-links a{background:#293958;color:#e3eaff}
+.league-fixtures{display:grid;gap:8px;margin-top:10px}
+.league-fixture{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:13px;padding:10px;background:var(--card)}
+.league-fixture .fx-main{flex:1;min-width:170px}
+.league-fixture .fx-main b{display:block;overflow-wrap:anywhere}
+.league-fixture .fx-main small{color:var(--muted)}
+.league-code{display:inline-block;background:var(--blue);color:#fff;border-radius:7px;padding:1px 7px;font-size:.72rem;font-weight:900;direction:ltr;unicode-bidi:embed}
+.league-score{font-weight:900;font-size:1.05rem;white-space:nowrap}
+.league-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.league-actions>*{flex:1 1 150px}
+#standingsTable table{min-width:0}
+#standingsTable th,#standingsTable td{padding:8px 4px;font-size:.76rem}
+#standingsTable .league-code{padding:1px 5px;font-size:.66rem}
+#standingsTable td:nth-child(2){overflow-wrap:anywhere}
+@media(max-width:430px){.league-meta{grid-template-columns:1fr 1fr;gap:7px}}
 </style>
 </head>
 <body dir="rtl">
@@ -644,6 +671,7 @@ function openPlayerRating(){} /* replaced by COACH PRO extension */
 <section id="home" class="section active">
  <div class="section-head"><div><h2 data-i="dashboard">لوحة القيادة</h2><p data-i="overview">نظرة عامة على الفريق</p></div><span class="pill" id="seasonTag">—</span></div>
  <div class="stats" id="homeStats"></div>
+ <div id="leagueCardHome"></div>
  <div class="card install-card no-print" id="installCard" hidden>
   <div class="qic"><svg class="ui-icon" aria-hidden="true"><use href="#i-download"/></svg></div>
   <div style="flex:1"><h3 style="margin:0">ثبّت التطبيق على هاتفك</h3><p id="installHint">افتحه كتطبيق من الشاشة الرئيسية، ويعمل دون إنترنت بعد أول تحميل.</p></div>
@@ -678,8 +706,9 @@ function openPlayerRating(){} /* replaced by COACH PRO extension */
  <div class="stats" id="seasonStats"></div><div id="matchList" class="list" style="margin-top:12px"></div>
 </section>
 <section id="standings" class="section">
- <div class="section-head"><div><h2 data-i="standings">ترتيب الدوري</h2><p data-i="standingsSub">يُحتسب تلقائياً حسب النقاط وفارق الأهداف</p></div><button class="primary" onclick="openTeamRow()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i="addTeam">إضافة فريق</span></button></div>
- <div class="row between no-print" style="margin-bottom:10px"><label class="checkline"><input type="checkbox" id="syncLeague"><span data-i="sync">مزامنة فريقنا من مباريات الدوري</span></label><button class="secondary small" onclick="printSection('standings')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-print"/></svg> <span data-i="print">طباعة</span></button></div>
+ <div class="section-head"><div><h2 data-i="standings">ترتيب الدوري</h2><p data-i="standingsSub">يُحتسب تلقائياً حسب النقاط وفارق الأهداف</p></div><button class="primary" id="addTableRowBtn" onclick="openTeamRow()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i="addTeam">إضافة فريق</span></button></div>
+ <div id="leaguePanel"></div>
+ <div class="row between no-print" id="manualStandingsRow" style="margin-bottom:10px"><label class="checkline"><input type="checkbox" id="syncLeague"><span data-i="sync">مزامنة فريقنا من مباريات الدوري</span></label><button class="secondary small" onclick="printSection('standings')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-print"/></svg> <span data-i="print">طباعة</span></button></div>
  <div id="standingsTable"></div>
 </section>
 <section id="more" class="section">
@@ -765,6 +794,242 @@ const clampInt = (v, min, max, d=0) => Math.min(max, Math.max(min, Math.round(nu
 const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
 const safeId = (id, fallback) => (typeof id === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(id)) ? id : fallback;
 const normName = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+
+
+/* ---- League: القسم الشرفي الأول، عصبة كلميم وادي نون، المجموعة الثانية G2، 2026/2027 ----
+   Verified data only (club site PR #20 / league source). No results are invented:
+   the table starts at zero and only counts results recorded in this app. */
+const LEAGUE = {
+  id: "league-first-division-g2-2026-2027",
+  name: "القسم الشرفي الأول",
+  league: "عصبة كلميم وادي نون",
+  group: "المجموعة الثانية G2",
+  season: "2026/2027",
+  rounds: 14,
+  format: "14 دورة ذهاباً وإياباً",
+  homeVenue: "ملعب القرب المصلى",
+  bye: { round: 1, teamCode: "ANS", dates: "11–13 دجنبر 2026" },
+  clubSiteUrl: "https://nounstarfc.vercel.app",
+  clubMatchesUrl: "https://nounstarfc.vercel.app/ar/matches",
+  sourceUrl: "https://www.facebook.com/Lrgof/posts/pfbid034PUfLMZPDFUdg66N4AvbmiNbToqPHZhuDzpUEqPwfY6Xvsv9er4zpiyf2xJyzzPql",
+  teams: [
+    { code: "ANS", name: "نون ستار", ours: true },
+    { code: "AASG", name: "التحدي الرياضي", ours: false },
+    { code: "ACJLF", name: "جوهرة القصابي", ours: false },
+    { code: "AAMG", name: "أمل مولودية كلميم", ours: false },
+    { code: "AKS", name: "كوكب الصحراء", ours: false },
+    { code: "AAT", name: "أجيال تكنا", ours: false },
+    { code: "AFWF", name: "فتح واد نون", ours: false }
+  ],
+  /* Documented round-1 programme (ANS bye). No results were published. */
+  round1: [
+    { homeCode: "AASG", awayCode: "ACJLF" },
+    { homeCode: "AAMG", awayCode: "AKS" },
+    { homeCode: "AAT", awayCode: "AFWF" }
+  ]
+};
+const leagueTeamByCode = code => LEAGUE.teams.find(x => x.code === String(code || "").toUpperCase()) || null;
+const leagueCodeForName = name => {
+  const n = normName(name);
+  const hit = LEAGUE.teams.find(x => normName(x.name) === n || normName(x.code) === n);
+  return hit ? hit.code : "";
+};
+function leagueFixtureId(round, homeCode, awayCode) {
+  return LEAGUE.id + "-r" + round + "-" + String(homeCode).toLowerCase() + "-" + String(awayCode).toLowerCase();
+}
+function normalizeLeagueFixture(raw) {
+  if (!isObj(raw)) return null;
+  const homeCode = String(raw.homeCode || "").toUpperCase(), awayCode = String(raw.awayCode || "").toUpperCase();
+  const round = Number(raw.round);
+  if (!Number.isInteger(round) || round < 1 || round > LEAGUE.rounds || !leagueTeamByCode(homeCode) || !leagueTeamByCode(awayCode) || homeCode === awayCode) return null;
+  if (homeCode === "ANS" || awayCode === "ANS") return null; // our matches live in team.matches
+  const hasResult = raw.homeGoals != null && raw.homeGoals !== "" && raw.awayGoals != null && raw.awayGoals !== "";
+  return {
+    id: leagueFixtureId(round, homeCode, awayCode),
+    round, homeCode, awayCode,
+    homeGoals: hasResult ? clampInt(raw.homeGoals, 0, 99, 0) : null,
+    awayGoals: hasResult ? clampInt(raw.awayGoals, 0, 99, 0) : null,
+    status: hasResult ? "finished" : "scheduled",
+    source: String(raw.source || "coach-entry").slice(0, 60)
+  };
+}
+function sortLeagueFixtures(fixtures) {
+  const prog = fx => {
+    const i = LEAGUE.round1.findIndex(f => fx.round === 1 && f.homeCode === fx.homeCode && f.awayCode === fx.awayCode);
+    return i >= 0 ? i : 99;
+  };
+  return fixtures.sort((a, b) => a.round - b.round || prog(a) - prog(b) || a.id.localeCompare(b.id));
+}
+function normalizeLeagueCompetition(raw) {
+  if (!isObj(raw) || raw.id !== LEAGUE.id) return null;
+  const fixtures = [];
+  const seen = new Set();
+  const push = fx => {
+    if (!fx) return;
+    const key = fx.round + ":" + [fx.homeCode, fx.awayCode].sort().join("-");
+    const at = fixtures.findIndex(x => x.round === fx.round &&
+      [x.homeCode, x.awayCode].sort().join("-") === [fx.homeCode, fx.awayCode].sort().join("-"));
+    if (at >= 0) {
+      if (fixtures[at].status !== "finished" && fx.status === "finished") fixtures[at] = fx;
+      return;
+    }
+    if (seen.has(key)) return;
+    seen.add(key); fixtures.push(fx);
+  };
+  (Array.isArray(raw.fixtures) ? raw.fixtures : []).forEach(f => push(normalizeLeagueFixture(f)));
+  // The documented round-1 programme is always present exactly once, result kept if entered.
+  for (const f of LEAGUE.round1) {
+    push(normalizeLeagueFixture({ round: 1, homeCode: f.homeCode, awayCode: f.awayCode, source: "official-programme" }));
+  }
+  sortLeagueFixtures(fixtures);
+  return {
+    id: LEAGUE.id, name: LEAGUE.name, league: LEAGUE.league, group: LEAGUE.group,
+    season: LEAGUE.season, rounds: LEAGUE.rounds, format: LEAGUE.format,
+    homeVenue: LEAGUE.homeVenue, bye: clone(LEAGUE.bye),
+    clubSiteUrl: LEAGUE.clubSiteUrl, clubMatchesUrl: LEAGUE.clubMatchesUrl, sourceUrl: LEAGUE.sourceUrl,
+    teams: clone(LEAGUE.teams), fixtures,
+    seededAt: typeof raw.seededAt === "string" ? raw.seededAt.slice(0, 40) : ""
+  };
+}
+function seedLeagueCompetition() {
+  return normalizeLeagueCompetition({ id: LEAGUE.id, fixtures: [], seededAt: new Date().toISOString() });
+}
+/* Idempotent seeding/migration, checked on every open: seeds the competition once
+   into the first team, never duplicates it, never touches players or matches
+   (legacy league matches are only tagged so they count in the table). */
+function ensureLeague(db) {
+  if (!isObj(db) || !Array.isArray(db.teams) || !db.teams.length) return { changed: false, team: null };
+  let holder = db.teams.find(tm => isObj(tm.competition) && tm.competition.id === LEAGUE.id) || null;
+  let changed = false;
+  if (!holder) {
+    holder = db.teams.find(tm => normName(tm.name) === normName("الفريق الأول")) || db.teams[0];
+    holder.competition = seedLeagueCompetition();
+    changed = true;
+  } else {
+    const before = JSON.stringify(holder.competition);
+    holder.competition = normalizeLeagueCompetition(holder.competition);
+    if (JSON.stringify(holder.competition) !== before) changed = true;
+  }
+  if (!isObj(holder.settings)) holder.settings = { coach: "", league: "", season: "", threshold: 5 };
+  if (!holder.settings.league) { holder.settings.league = LEAGUE.name; changed = true; }
+  if (!holder.settings.season) { holder.settings.season = LEAGUE.season; changed = true; }
+  if (!Array.isArray(holder.matches)) holder.matches = [];
+  for (const m of holder.matches) {
+    if (!isObj(m)) continue;
+    const code = leagueCodeForName(m.opponentCode) || leagueCodeForName(m.opponent);
+    const tagged = m.competitionId === LEAGUE.id;
+    const namedLeague = normName(m.competition) === normName(LEAGUE.name);
+    if ((tagged || namedLeague) && code && code !== "ANS") {
+      if (!tagged) { m.competitionId = LEAGUE.id; changed = true; }
+      if (m.opponentCode !== code) { m.opponentCode = code; changed = true; }
+      if (!m.competition) { m.competition = LEAGUE.name; changed = true; }
+    }
+  }
+  return { changed, team: holder };
+}
+function leagueStandings(team) {
+  if (!isObj(team) || !isObj(team.competition) || team.competition.id !== LEAGUE.id) return null;
+  const rows = new Map(LEAGUE.teams.map((x, i) => [x.code, {
+    id: LEAGUE.id + "-" + x.code.toLowerCase(), code: x.code, name: x.name, ours: !!x.ours, order: i,
+    played: 0, won: 0, draw: 0, lost: 0, gf: 0, ga: 0, gd: 0, points: 0
+  }]));
+  const apply = (homeCode, awayCode, homeGoals, awayGoals) => {
+    const h = rows.get(homeCode), a = rows.get(awayCode);
+    if (!h || !a || homeCode === awayCode) return;
+    h.played++; a.played++;
+    h.gf += homeGoals; h.ga += awayGoals; a.gf += awayGoals; a.ga += homeGoals;
+    if (homeGoals > awayGoals) { h.won++; a.lost++; h.points += 3; }
+    else if (homeGoals < awayGoals) { a.won++; h.lost++; a.points += 3; }
+    else { h.draw++; a.draw++; h.points++; a.points++; }
+  };
+  for (const fx of team.competition.fixtures || []) {
+    if (fx.status === "finished" && fx.homeGoals != null && fx.awayGoals != null) {
+      apply(fx.homeCode, fx.awayCode, num(fx.homeGoals), num(fx.awayGoals));
+    }
+  }
+  for (const m of team.matches || []) {
+    if (m.competitionId !== LEAGUE.id || m.status !== "finished" || m.gf == null || m.ga == null) continue;
+    const code = leagueCodeForName(m.opponentCode) || leagueCodeForName(m.opponent);
+    if (!code || code === "ANS") continue;
+    if (m.location === "away") apply(code, "ANS", num(m.ga), num(m.gf));
+    else apply("ANS", code, num(m.gf), num(m.ga));
+  }
+  const arr = [...rows.values()];
+  arr.forEach(x => { x.gd = x.gf - x.ga; });
+  return arr.sort((a, b) => b.points - a.points || b.gd - a.gd || b.gf - a.gf || a.order - b.order);
+}
+function upsertLeagueResult(team, input) {
+  if (!isObj(team) || !isObj(team.competition) || team.competition.id !== LEAGUE.id) throw new Error("no_league");
+  const round = Number(input && input.round);
+  const homeCode = String((input && input.homeCode) || "").toUpperCase();
+  const awayCode = String((input && input.awayCode) || "").toUpperCase();
+  if (!Number.isInteger(round) || round < 1 || round > LEAGUE.rounds || !leagueTeamByCode(homeCode) || !leagueTeamByCode(awayCode) || homeCode === awayCode) throw new Error("invalid_fixture");
+  if (homeCode === "ANS" || awayCode === "ANS") throw new Error("our_match");
+  const clearing = input.homeGoals == null || input.homeGoals === "" || input.awayGoals == null || input.awayGoals === "";
+  const fx = normalizeLeagueFixture({
+    round, homeCode, awayCode,
+    homeGoals: clearing ? null : clampInt(input.homeGoals, 0, 99, 0),
+    awayGoals: clearing ? null : clampInt(input.awayGoals, 0, 99, 0),
+    source: "coach-entry"
+  });
+  const fixtures = team.competition.fixtures;
+  const at = fixtures.findIndex(x => x.round === round &&
+    [x.homeCode, x.awayCode].sort().join("-") === [homeCode, awayCode].sort().join("-"));
+  if (at >= 0) fixtures[at] = fx; else fixtures.push(fx);
+  sortLeagueFixtures(fixtures);
+  return fx;
+}
+function leagueAdminBundle(team, exportedAt) {
+  const comp = isObj(team) && isObj(team.competition) && team.competition.id === LEAGUE.id
+    ? normalizeLeagueCompetition(team.competition) : seedLeagueCompetition();
+  const nounStarMatches = (team && Array.isArray(team.matches) ? team.matches : [])
+    .filter(m => m.competitionId === LEAGUE.id)
+    .map(m => {
+      const code = leagueCodeForName(m.opponentCode) || leagueCodeForName(m.opponent);
+      const away = m.location === "away";
+      const finished = m.status === "finished" && m.gf != null && m.ga != null;
+      return {
+        id: m.id, competitionId: LEAGUE.id,
+        round: m.round === "" || m.round == null ? null : clampInt(m.round, 1, LEAGUE.rounds, 0) || null,
+        homeCode: away ? code : "ANS", awayCode: away ? "ANS" : code,
+        opponentCode: code, opponent: String(m.opponent || ""),
+        date: m.date || "", time: m.time || "", venue: String(m.venue || ""),
+        location: away ? "away" : "home", status: m.status || "upcoming",
+        homeGoals: finished ? num(away ? m.ga : m.gf) : null,
+        awayGoals: finished ? num(away ? m.gf : m.ga) : null,
+        goalsFor: m.gf == null ? null : num(m.gf), goalsAgainst: m.ga == null ? null : num(m.ga)
+      };
+    })
+    .sort((a, b) => (a.round || 99) - (b.round || 99) || String(a.date).localeCompare(String(b.date)));
+  const otherFixtures = comp.fixtures.map(fx => ({ ...fx }));
+  const results = [
+    ...otherFixtures.filter(fx => fx.status === "finished")
+      .map(fx => ({ round: fx.round, homeCode: fx.homeCode, awayCode: fx.awayCode, homeGoals: fx.homeGoals, awayGoals: fx.awayGoals, source: fx.source })),
+    ...nounStarMatches.filter(m => m.homeGoals != null && m.awayGoals != null && m.homeCode && m.awayCode)
+      .map(m => ({ round: m.round, homeCode: m.homeCode, awayCode: m.awayCode, homeGoals: m.homeGoals, awayGoals: m.awayGoals, source: "noun-star-coach" }))
+  ].sort((a, b) => (a.round || 99) - (b.round || 99));
+  const standings = (leagueStandings({ ...team, competition: comp }) || [])
+    .map((x, i) => ({ position: i + 1, code: x.code, name: x.name, ours: x.ours, played: x.played,
+      won: x.won, draw: x.draw, lost: x.lost, goalsFor: x.gf, goalsAgainst: x.ga,
+      goalDifference: x.gd, points: x.points }));
+  return {
+    app: "NOUN STAR COACH PRO",
+    type: "noun-star-league-admin-bundle",
+    version: 1,
+    exportedAt: exportedAt || new Date().toISOString(),
+    competition: {
+      id: comp.id, name: comp.name, league: comp.league, group: comp.group, season: comp.season,
+      rounds: comp.rounds, format: comp.format, homeVenue: comp.homeVenue, bye: comp.bye,
+      clubSiteUrl: comp.clubSiteUrl, clubMatchesUrl: comp.clubMatchesUrl, sourceUrl: comp.sourceUrl
+    },
+    teams: clone(comp.teams),
+    matches: { nounStar: nounStarMatches, otherTeams: otherFixtures },
+    fixtures: otherFixtures,
+    results,
+    standings,
+    note: "حزمة يدوية للإدارة: لا توجد مزامنة تلقائية مع موقع النادي حالياً. النتائج هي المسجلة في تطبيق المدرب فقط."
+  };
+}
 
 function dedupeById(arr, warnings, label) {
   const seen = new Set(), out = [];
@@ -875,6 +1140,12 @@ function normalizeTeam(rawTeam, ti, warnings) {
     m.substitutionEvents = (Array.isArray(m.substitutionEvents) ? m.substitutionEvents : []).filter(isObj)
       .map(e => ({ pid: mapPid(e.pid), minute: clampInt(e.minute, 0, 150, 0), detail: String(e.detail || "").slice(0, 300) }))
       .filter(e => playerIds.has(e.pid));
+    m.round = m.round === "" || m.round == null ? "" : clampInt(m.round, 0, 99, 0);
+    m.venue = String(m.venue || "").slice(0, 140);
+    m.subs = String(m.subs || "").slice(0, 1000);
+    m.notes = String(m.notes || "").slice(0, 1000);
+    m.competitionId = safeId(m.competitionId, "");
+    m.opponentCode = String(m.opponentCode || "").toUpperCase().slice(0, 12);
     m.elapsedSeconds = clampInt(m.elapsedSeconds, 0, 20000, 0);
     m.clockRunning = false; // never resume a clock silently after reopen/import
     if (isObj(m.lineup)) m.lineup = normalizeLineup(m.lineup, mapPid, playerIds);
@@ -904,6 +1175,7 @@ function normalizeTeam(rawTeam, ti, warnings) {
   t.table = dedupeById(t.table, warnings, "table");
   let oursSeen = false;
   for (const x of t.table) { if (x.ours && oursSeen) x.ours = false; if (x.ours) oursSeen = true; }
+  t.competition = normalizeLeagueCompetition(t.competition);
 
   // Training sessions + attendance migration
   t.trainingSessions = t.trainingSessions.filter(isObj).map((s, i) => {
@@ -1020,6 +1292,15 @@ function mergeDB(currentRaw, incomingRaw) {
     union(old.trainingSessions, nt.trainingSessions, "sessionsAdded");
     union(old.exercises, nt.exercises, "exercisesAdded");
     union(old.table, nt.table, "rowsAdded");
+    if (nt.competition) {
+      if (!old.competition) old.competition = nt.competition;
+      else for (const fx of nt.competition.fixtures) {
+        const at = old.competition.fixtures.findIndex(x => x.round === fx.round &&
+          [x.homeCode, x.awayCode].sort().join("-") === [fx.homeCode, fx.awayCode].sort().join("-"));
+        if (at < 0) old.competition.fixtures.push(fx);
+        else if (old.competition.fixtures[at].status !== "finished" && fx.status === "finished") old.competition.fixtures[at] = fx;
+      }
+    }
     for (const [mid, l] of Object.entries(nt.lineups)) if (!old.lineups[mid]) old.lineups[mid] = l; else stats.skipped++;
     for (const k of ["coach","league","season"]) if (!old.settings[k] && nt.settings[k]) old.settings[k] = nt.settings[k];
   }
@@ -1049,6 +1330,8 @@ function playerStats(team, p) {
 }
 
 function sortedStandings(team, sync) {
+  const league = leagueStandings(team);
+  if (league) return league;
   const arr = team.table.map(x => ({ ...x }));
   if (sync) {
     const ours = arr.find(x => x.ours);
@@ -1104,8 +1387,9 @@ function lineupWarnings(team, lineup) {
   return warnings;
 }
 
-return { EXERCISE_CATEGORIES, ATTENDANCE_VALUES, clone, esc, num, normalizeDB, summarizeDB, mergeDB,
-  playerStats, sortedStandings, attendanceStats, ratingAnalysis, lineupWarnings, normName };
+return { EXERCISE_CATEGORIES, ATTENDANCE_VALUES, LEAGUE, clone, esc, num, normalizeDB, summarizeDB, mergeDB,
+  playerStats, sortedStandings, attendanceStats, ratingAnalysis, lineupWarnings, normName,
+  ensureLeague, leagueStandings, upsertLeagueResult, leagueAdminBundle, normalizeLeagueCompetition };
 })();
 if (typeof module !== "undefined" && module.exports) module.exports = NSLogic;
 
@@ -1117,7 +1401,7 @@ const STATUS=["ready","injured","suspended","absent"], FORMS=["4-3-3","4-4-2","4
 let lang="ar",activeTab="lineup",current="home",editingPhoto="",toastTimer;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)], t=k=>I18N.ar[k]||k, val=(o,k)=>o?.[k]??"";
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36)}
-function blankTeam(name){return {id:uid(),name,players:[],matches:[],table:[],lineups:{},trainingSessions:[],exercises:[],settings:{coach:"",league:"",season:"",threshold:5}}}
+function blankTeam(name){return {id:uid(),name,players:[],matches:[],table:[],competition:null,lineups:{},trainingSessions:[],exercises:[],settings:{coach:"",league:"",season:"",threshold:5}}}
 let db={version:1,teams:[blankTeam("الفريق الأول")],activeTeam:null};db.activeTeam=db.teams[0].id;
 function team(){return db.teams.find(x=>x.id===db.activeTeam)||db.teams[0]}
 function save(){try{localStorage.setItem("nounStarCoach_v1",JSON.stringify(db));toast(t("saved"))}catch(e){toast("مساحة التخزين ممتلئة",true)}}
@@ -1143,11 +1427,11 @@ function bind(){
 function saveSilent(){try{localStorage.setItem("nounStarCoach_v1",JSON.stringify(db))}catch(e){}}
 function go(id){current=id;$$(".section").forEach(x=>x.classList.toggle("active",x.id===id));$$("[data-go]").forEach(x=>x.classList.toggle("active",x.dataset.go===id));if(id==="more")renderMore();if(id==="home")renderHome();if(id==="players")renderPlayers();if(id==="matches")renderMatches();if(id==="standings")renderStandings()}
 function setTab(id){activeTab=id;$$("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));["lineup","discipline","training","reports","settings"].forEach(x=>$("#tab-"+x).classList.toggle("hidden",x!==id));renderMore()}
-function renderAll(){renderTeamSelect();renderHome();renderPlayers();renderMatches();renderStandings();renderMore();applyText()}
+function renderAll(){try{if(NSLogic.ensureLeague(db).changed)saveSilent()}catch(e){}renderTeamSelect();renderHome();renderPlayers();renderMatches();renderStandings();renderMore();applyText()}
 function renderTeamSelect(){let s=$("#teamSelect");s.innerHTML=db.teams.map(x=>`<option value="${x.id}" ${x.id===db.activeTeam?"selected":""}>${esc(x.name)}</option>`).join("")}
 function applyText(){ $$("[data-i]").forEach(el=>{let k=el.dataset.i;if(!I18N.ar[k])return;let svg=el.querySelector("svg");if(svg){el.childNodes.forEach(n=>{if(n.nodeType===3)n.textContent=""});el.append(document.createTextNode(t(k)))}else el.textContent=t(k)});$("#playerSearch").placeholder=t("search");$("#seasonTag").textContent=team().settings.season||"—"}
 function statCard(n,k){const icons={ready:"i-users",injured:"i-pulse",suspended:"i-ban",absent:"i-userx",played:"i-ball",wins:"i-trophy",draws:"i-shield",losses:"i-x",goalsFor:"i-goal",points:"i-star"};return `<div class="stat stat-${k}"><span class="stat-icon"><svg class="ui-icon" aria-hidden="true"><use href="#${icons[k]||"i-chart"}"/></svg></span><strong>${n}</strong><span>${t(k)}</span></div>`}
-function renderHome(){let ps=team().players,ready=ps.filter(p=>p.status==="ready").length,inj=ps.filter(p=>p.status==="injured").length,sus=ps.filter(p=>p.status==="suspended").length,abs=ps.filter(p=>p.status==="absent").length;$("#homeStats").innerHTML=[statCard(ready,"ready"),statCard(inj,"injured"),statCard(sus,"suspended"),statCard(abs,"absent")].join("");let upcoming=team().matches.filter(m=>m.status==="upcoming").sort((a,b)=>(a.date||"").localeCompare(b.date||""))[0];$("#nextMatch").innerHTML=upcoming?`<strong>${esc(upcoming.opponent)}</strong><div class="muted">${esc(upcoming.date||"—")} ${esc(upcoming.time||"")} · ${esc(upcoming.venue||"")}</div><div class="row" style="margin-top:8px"><span class="pill">${upcoming.lineup?.approved?t("approved"):("التشكيلة غير معتمدة")}</span><button class="secondary small" onclick="go('more');setTab('lineup');$('#lineupMatch').value='${upcoming.id}';renderLineup()">${t("lineup")}</button></div>`:`<div class="empty">${t("noMatch")}</div>`;let last=team().matches.filter(m=>m.status==="finished"&&m.gf!=null).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];$("#lastResult").innerHTML=last?`<strong>${esc(last.opponent)} · ${last.gf} - ${last.ga}</strong><div class="muted">${esc(last.date||"")}</div>`:`<div class="empty">${t("noData")}</div>`;let rank=sortedTable().findIndex(x=>x.ours);$("#homeRank").innerHTML=rank>=0?`<strong>${rank+1}</strong> / ${sortedTable().length}`:`<div class="empty">${t("noData")}</div>`;let tops=ps.map(p=>({p,...statFor(p)})).filter(x=>x.goals).sort((a,b)=>b.goals-a.goals).slice(0,5);$("#topScorers").innerHTML=tops.length?tops.map(x=>`<div class="row between"><span>${esc(playerName(x.p))}</span><b>${x.goals}</b></div>`).join(""):`<div class="empty">${t("noData")}</div>`;let cards=allCards().filter(x=>x.yellow||x.red).sort((a,b)=>b.yellow-a.yellow);$("#homeCards").innerHTML=cards.length?cards.slice(0,5).map(x=>`<div class="row between"><span>${esc(playerName(x.p))}</span><span><i class="card-mark yellow"></i> ${x.yellow} · <i class="card-mark red"></i> ${x.red}</span></div>`).join(""):`<div class="empty">${t("noData")}</div>`;renderPerformanceChart()}
+function renderHome(){renderLeagueHome();let ps=team().players,ready=ps.filter(p=>p.status==="ready").length,inj=ps.filter(p=>p.status==="injured").length,sus=ps.filter(p=>p.status==="suspended").length,abs=ps.filter(p=>p.status==="absent").length;$("#homeStats").innerHTML=[statCard(ready,"ready"),statCard(inj,"injured"),statCard(sus,"suspended"),statCard(abs,"absent")].join("");let upcoming=team().matches.filter(m=>m.status==="upcoming").sort((a,b)=>(a.date||"").localeCompare(b.date||""))[0];$("#nextMatch").innerHTML=upcoming?`<strong>${esc(upcoming.opponent)}</strong><div class="muted">${esc(upcoming.date||"—")} ${esc(upcoming.time||"")} · ${esc(upcoming.venue||"")}</div><div class="row" style="margin-top:8px"><span class="pill">${upcoming.lineup?.approved?t("approved"):("التشكيلة غير معتمدة")}</span><button class="secondary small" onclick="go('more');setTab('lineup');$('#lineupMatch').value='${upcoming.id}';renderLineup()">${t("lineup")}</button></div>`:`<div class="empty">${t("noMatch")}</div>`;let last=team().matches.filter(m=>m.status==="finished"&&m.gf!=null).sort((a,b)=>(b.date||"").localeCompare(a.date||""))[0];$("#lastResult").innerHTML=last?`<strong>${esc(last.opponent)} · ${last.gf} - ${last.ga}</strong><div class="muted">${esc(last.date||"")}</div>`:`<div class="empty">${t("noData")}</div>`;renderHomeRank();let tops=ps.map(p=>({p,...statFor(p)})).filter(x=>x.goals).sort((a,b)=>b.goals-a.goals).slice(0,5);$("#topScorers").innerHTML=tops.length?tops.map(x=>`<div class="row between"><span>${esc(playerName(x.p))}</span><b>${x.goals}</b></div>`).join(""):`<div class="empty">${t("noData")}</div>`;let cards=allCards().filter(x=>x.yellow||x.red).sort((a,b)=>b.yellow-a.yellow);$("#homeCards").innerHTML=cards.length?cards.slice(0,5).map(x=>`<div class="row between"><span>${esc(playerName(x.p))}</span><span><i class="card-mark yellow"></i> ${x.yellow} · <i class="card-mark red"></i> ${x.red}</span></div>`).join(""):`<div class="empty">${t("noData")}</div>`;renderPerformanceChart()}
 
 function renderPerformanceChart(){
  const host=$("#performanceChart"),title=$("#performanceTitle");if(!host)return;
@@ -1192,13 +1476,34 @@ function deletePlayer(id){if(!confirm(t("deleteConfirm")))return;const tm=team()
 function matchFormOptions(){return [["upcoming",t("upcoming")],["finished",t("finished")],["postponed",t("postponed")],["cancelled",t("cancelled")]]}
 function parseEvents(s,type){return String(s||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>{let [num,min,reason]=x.split(":");let p=team().players.find(p=>String(p.num)===num);return p?{pid:p.id,minute:min||"",reason:reason||"",type}:null}).filter(Boolean)}
 function parseGoals(s){return String(s||"").split(",").map(x=>x.trim()).filter(Boolean).map(x=>{let [num,min]=x.split(":");let p=team().players.find(p=>String(p.num)===num);return p?{pid:p.id,minute:min||""}:null}).filter(Boolean)}
-function openMatch(id){let m=team().matches.find(x=>x.id===id)||{};openModal(id?t("edit"):t("addMatch"),`<form id="matchForm" class="grid">
-${field("opponent",t("opponent"),m.opponent||"")}${field("competition",t("competition"),m.competition||"")}
-${field("season",t("season"),m.season||team().settings.season||"")}${field("round",t("round"),m.round||"","number")}
+function openMatch(id){
+ let m=team().matches.find(x=>x.id===id)||{};
+ const comp=leagueComp();
+ const others=comp?comp.teams.filter(x=>!x.ours):[];
+ const wasLeague=!!comp&&(!id||m.competitionId===comp.id||NSLogic.normName(m.competition)===NSLogic.normName(comp.name));
+ const knownCode=comp?(others.find(x=>x.code===m.opponentCode||NSLogic.normName(x.name)===NSLogic.normName(m.opponent))||{}).code||"":"";
+ const opponentField=comp
+  ? `<div class="field"><label>${t("opponent")}</label><select name="opponentCode" id="matchOpponentCode">
+      <option value="">اختر الخصم</option>
+      ${others.map(x=>`<option value="${x.code}" ${knownCode===x.code?"selected":""}>${x.code} — ${esc(x.name)}</option>`).join("")}
+      <option value="__other" ${id&&!knownCode&&m.opponent?"selected":""}>اسم آخر</option></select>
+     <input name="opponentOther" id="matchOpponentOther" placeholder="اسم الخصم" value="${esc(id&&!knownCode?(m.opponent||""):"")}" style="margin-top:6px"></div>`
+  : field("opponent",t("opponent"),m.opponent||"");
+ const competitionField=comp
+  ? `<div class="field"><label>${t("competition")}</label><select name="competitionChoice" id="matchCompetitionChoice">
+      <option value="${comp.id}" ${wasLeague?"selected":""}>${esc(comp.name)} — ${esc(comp.group)}</option>
+      <option value="__other" ${id&&!wasLeague?"selected":""}>منافسة أخرى</option></select>
+     <input name="competitionOther" id="matchCompetitionOther" placeholder="اسم المنافسة" value="${esc(id&&!wasLeague?(m.competition||""):"")}" style="margin-top:6px"></div>`
+  : field("competition",t("competition"),m.competition||"");
+ const seasonDefault=m.season||(wasLeague?comp.season:(team().settings.season||""));
+ const venueDefault=m.venue||(wasLeague&&(m.location||"home")==="home"?comp.homeVenue:"");
+ openModal(id?t("edit"):t("addMatch"),`<form id="matchForm" class="grid">
+${opponentField}${competitionField}
+${field("season",t("season"),seasonDefault)}${field("round",comp?"الدورة (1–14)":t("round"),m.round||"","number",comp?'min="1" max="14" step="1"':"")}
 ${field("date",t("date"),m.date||"","date")}${field("time",t("time"),m.time||"","time")}
-${field("venue",t("venue"),m.venue||"")}${selectField("location",t("location"),[["home",t("home")],["away",t("away")]],m.location||"home")}
+${field("venue",t("venue"),venueDefault)}${selectField("location",t("location"),[["home",t("home")],["away",t("away")]],m.location||"home")}
 ${selectField("status",t("status"),matchFormOptions(),m.status||"upcoming")}
-${field("gf",t("result"),m.gf??"","text","placeholder='0 - 0'")}
+${field("gf",t("result"),m.gf!=null&&m.ga!=null?m.gf+" - "+m.ga:"","text","placeholder='0 - 0'")}
 <div class="span2"><label>${t("scorersField")}</label><input name="scorers" value="${(m.scorers||[]).map(x=>`${team().players.find(p=>p.id===x.pid)?.num||""}:${x.minute}`).join(",")}"></div>
 <div class="span2"><label>${t("assists")}</label><input name="assists" value="${(m.assists||[]).map(x=>`${team().players.find(p=>p.id===x.pid)?.num||""}:${x.minute}`).join(",")}"></div>
 <div class="span2"><label>${t("events")} (${t("yellow")})</label><input name="yellow" value="${(m.cards||[]).filter(x=>x.type==="yellow").map(x=>`${team().players.find(p=>p.id===x.pid)?.num||""}:${x.minute}:${x.reason||""}`).join(",")}"></div>
@@ -1206,13 +1511,169 @@ ${field("gf",t("result"),m.gf??"","text","placeholder='0 - 0'")}
 <div class="span2"><label>${t("subs")}</label><textarea name="subs">${esc(m.subs||"")}</textarea></div>
 <div class="span2"><label>${t("notes")}</label><textarea name="notes">${esc(m.notes||"")}</textarea></div>
 <div class="span2 form-actions"><button type="button" class="mutedbtn" onclick="closeModal()">${t("cancel")}</button><button class="primary">${t("save")}</button></div></form>`);
-$("#matchForm").onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),res=String(f.get("gf")||"").match(/(\d+)\s*[-:]\s*(\d+)/);let obj={...m,id:id||uid(),opponent:f.get("opponent"),competition:f.get("competition"),season:f.get("season"),round:f.get("round"),date:f.get("date"),time:f.get("time"),venue:f.get("venue"),location:f.get("location"),status:f.get("status"),gf:res?+res[1]:null,ga:res?+res[2]:null,scorers:parseGoals(f.get("scorers")),assists:parseGoals(f.get("assists")),cards:[...parseEvents(f.get("yellow"),"yellow"),...parseEvents(f.get("red"),"red")],subs:f.get("subs"),notes:f.get("notes")};obj.liveEvents=reconcileLiveEvents(m,obj);let i=team().matches.findIndex(x=>x.id===id);i<0?team().matches.push(obj):team().matches[i]=obj;closeModal();save();renderAll()};
+ const syncMatchForm=()=>{
+  if(!comp)return;
+  const oc=$("#matchOpponentCode"),oo=$("#matchOpponentOther"),cc=$("#matchCompetitionChoice"),co=$("#matchCompetitionOther");
+  if(oo)oo.style.display=oc&&oc.value==="__other"?"":"none";
+  if(co)co.style.display=cc&&cc.value==="__other"?"":"none";
+ };
+ if(comp){
+  $("#matchOpponentCode").onchange=syncMatchForm;
+  $("#matchCompetitionChoice").onchange=syncMatchForm;
+  const loc=$('#matchForm [name="location"]'),ven=$('#matchForm [name="venue"]');
+  if(loc&&ven)loc.onchange=()=>{if(loc.value==="home"&&!ven.value.trim())ven.value=comp.homeVenue;};
+  syncMatchForm();
+ }
+ $("#matchForm").onsubmit=e=>{
+  e.preventDefault();
+  let f=new FormData(e.target),res=String(f.get("gf")||"").match(/(\d+)\s*[-:]\s*(\d+)/);
+  let opponent=String(f.get("opponent")||"").trim(),opponentCode="",competition=String(f.get("competition")||"").trim(),competitionId="";
+  if(comp){
+   const code=String(f.get("opponentCode")||"");
+   if(code==="__other"){opponent=String(f.get("opponentOther")||"").trim();}
+   else if(code){const hit=others.find(x=>x.code===code);opponentCode=code;opponent=hit?hit.name:code;}
+   if(String(f.get("competitionChoice")||"")===comp.id){competition=comp.name;competitionId=comp.id;}
+   else competition=String(f.get("competitionOther")||"").trim();
+   if(competitionId===comp.id){
+    const round=+f.get("round");
+    if(!Number.isInteger(round)||round<1||round>14){toast("حدّد الدورة بين 1 و14 لمباراة المنافسة",true);return;}
+    if(!opponent){toast("اختر الخصم من فرق المجموعة أو اكتب اسماً آخر",true);return;}
+   }
+  }
+  if(!opponent){toast("اكتب اسم الخصم",true);return;}
+  let obj={...m,id:id||uid(),opponent,opponentCode,competition,competitionId,season:f.get("season"),round:f.get("round")===""?"":+f.get("round"),date:f.get("date"),time:f.get("time"),venue:f.get("venue"),location:f.get("location"),status:f.get("status"),gf:res?+res[1]:null,ga:res?+res[2]:null,scorers:parseGoals(f.get("scorers")),assists:parseGoals(f.get("assists")),cards:[...parseEvents(f.get("yellow"),"yellow"),...parseEvents(f.get("red"),"red")],subs:f.get("subs"),notes:f.get("notes")};
+  obj.liveEvents=reconcileLiveEvents(m,obj);
+  let i=team().matches.findIndex(x=>x.id===id);i<0?team().matches.push(obj):team().matches[i]=obj;
+  closeModal();save();renderAll();
+ };
 }
 function deleteMatch(id){if(!confirm(t("deleteConfirm")))return;team().matches=team().matches.filter(x=>x.id!==id);delete team().lineups[id];save();renderAll()}
-function renderMatches(){let ms=[...team().matches].sort((a,b)=>(a.date||"").localeCompare(b.date||""));$("#matchList").innerHTML=ms.length?ms.map(m=>`<div class="item"><div class="avatar"><svg class="ui-icon" style="width:25px;height:25px"><use href="#i-ball"/></svg></div><div class="item-main"><strong>${esc(m.opponent)} · ${m.status==="finished"?`${m.gf??"—"} - ${m.ga??"—"}`:t(m.status)}</strong><small>${esc(m.date||"—")} ${esc(m.time||"")} · ${esc(m.competition||"")} · ${t(m.location||"home")}</small></div><div class="actions"><button class="primary small" onclick="openMatchCenter('${m.id}')">${"المباراة"}</button><button class="mutedbtn small" onclick="openMatch('${m.id}')">${t("edit")}</button><button class="danger small" onclick="deleteMatch('${m.id}')">${t("delete")}</button></div></div>`).join(""):`<div class="empty">${t("noMatches")}</div>`;let msf=team().matches.filter(m=>m.status==="finished"&&m.gf!=null);let w=msf.filter(m=>m.gf>m.ga).length,d=msf.filter(m=>m.gf===m.ga).length,l=msf.filter(m=>m.gf<m.ga).length,gf=msf.reduce((a,m)=>a+m.gf,0),ga=msf.reduce((a,m)=>a+m.ga,0);$("#seasonStats").innerHTML=[statCard(w,"wins"),statCard(d,"draws"),statCard(l,"losses"),statCard(`${gf} / ${ga}`,"goalsFor")].join("")}
+function renderMatches(){let ms=[...team().matches].sort((a,b)=>(a.date||"").localeCompare(b.date||""));$("#matchList").innerHTML=ms.length?ms.map(m=>`<div class="item"><div class="avatar"><svg class="ui-icon" style="width:25px;height:25px"><use href="#i-ball"/></svg></div><div class="item-main"><strong>${esc(m.opponent)} · ${m.status==="finished"?`${m.gf??"—"} - ${m.ga??"—"}`:t(m.status)}</strong><small>${esc(m.date||"—")} ${esc(m.time||"")} · ${esc(m.competition||"")}${m.round?` · الدورة ${esc(m.round)}`:""} · ${t(m.location||"home")}</small></div><div class="actions"><button class="primary small" onclick="openMatchCenter('${m.id}')">${"المباراة"}</button><button class="mutedbtn small" onclick="openMatch('${m.id}')">${t("edit")}</button><button class="danger small" onclick="deleteMatch('${m.id}')">${t("delete")}</button></div></div>`).join(""):`<div class="empty">${t("noMatches")}</div>`;let msf=team().matches.filter(m=>m.status==="finished"&&m.gf!=null);let w=msf.filter(m=>m.gf>m.ga).length,d=msf.filter(m=>m.gf===m.ga).length,l=msf.filter(m=>m.gf<m.ga).length,gf=msf.reduce((a,m)=>a+m.gf,0),ga=msf.reduce((a,m)=>a+m.ga,0);$("#seasonStats").innerHTML=[statCard(w,"wins"),statCard(d,"draws"),statCard(l,"losses"),statCard(`${gf} / ${ga}`,"goalsFor")].join("")}
 function sortedTable(){return NSLogic.sortedStandings(team(),!!($("#syncLeague")&&$("#syncLeague").checked))}
-function renderStandings(){let arr=sortedTable();$("#standingsTable").innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>#</th><th>${t("team")}</th><th>${t("playedShort")}</th><th>${t("won")}</th><th>${t("draw")}</th><th>${t("lost")}</th><th>${t("for")}</th><th>${t("against")}</th><th>${t("points")}</th><th class="no-print"></th></tr></thead><tbody>${arr.map((x,i)=>`<tr class="${x.ours?"highlight":""}"><td>${i+1}</td><td>${esc(x.name)}</td><td>${x.played||0}</td><td>${x.won||0}</td><td>${x.draw||0}</td><td>${x.lost||0}</td><td>${x.gf||0}</td><td>${x.ga||0}</td><td><b>${x.points??((x.won||0)*3+(x.draw||0))}</b></td><td class="no-print"><button class="mutedbtn small" onclick="openTeamRow('${x.id}')" aria-label="تعديل"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-edit"/></svg></button><button class="danger small" onclick="deleteTeamRow('${x.id}')" aria-label="حذف"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-trash"/></svg></button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">${t("noData")}</div>`;renderHomeRank()}
-function renderHomeRank(){let arr=sortedTable(),i=arr.findIndex(x=>x.ours);$("#homeRank").innerHTML=i>=0?`<strong>${i+1}</strong> / ${arr.length}`:`<div class="empty">${t("noData")}</div>`}
+function leagueComp(){const c=team()&&team().competition;return c&&c.id===NSLogic.LEAGUE.id?c:null}
+let leagueSyncMessage="";
+function leagueCardHTML(showStandingsBtn){
+ const c=leagueComp();if(!c)return "";
+ const meta=[["المنافسة",c.name],["العصبة",c.league],["المجموعة",c.group],["الموسم",c.season],
+  ["الدورات",c.format],["راحة نون ستار","الدورة الأولى · "+c.bye.dates],["ملعبنا",c.homeVenue],
+  ["فرق المجموعة",c.teams.map(x=>x.code).join(" · ")]];
+ return `<div class="card league-card">
+  <div class="league-head"><h3><svg class="ui-icon head-icon" aria-hidden="true"><use href="#i-trophy"/></svg>${esc(c.name)}</h3><span class="pill">الفريق الأول · ${esc(c.group)}</span></div>
+  <div class="league-meta">${meta.map(x=>`<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("")}</div>
+  <p class="subtle" style="margin:0">الترتيب يبدأ من الصفر، ولا تُحتسب إلا مباريات نون ستار ونتائج الفرق الأخرى المسجلة في هذا التطبيق. لا نتائج منشورة للدورة الأولى بعد.</p>
+  <div class="league-links">
+   ${showStandingsBtn?`<button class="primary" type="button" onclick="go('standings')">الترتيب وبرنامج الدورة الأولى</button>`:""}
+   <a href="${esc(c.clubSiteUrl)}" target="_blank" rel="noopener noreferrer">موقع النادي</a>
+   <a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener noreferrer">مصدر العصبة</a>
+  </div></div>`;
+}
+function renderLeagueHome(){const host=$("#leagueCardHome");if(host)host.innerHTML=leagueCardHTML(true)}
+function leagueFixtureHTML(fx){
+ const c=leagueComp(),name=code=>{const x=c.teams.find(z=>z.code===code);return x?x.name:code};
+ const finished=fx.status==="finished"&&fx.homeGoals!=null;
+ return `<div class="league-fixture"><div class="fx-main">
+   <b><span class="league-code">${esc(fx.homeCode)}</span> ${esc(name(fx.homeCode))} ضد <span class="league-code">${esc(fx.awayCode)}</span> ${esc(name(fx.awayCode))}</b>
+   <small>الدورة ${fx.round}${fx.round===1?" · برنامج موثق من العصبة":""} · ${finished?"نتيجة مسجلة في التطبيق":"بلا نتيجة بعد"}</small></div>
+   <span class="league-score">${finished?fx.homeGoals+" - "+fx.awayGoals:"—"}</span>
+   <button class="secondary small no-print" type="button" onclick="openLeagueResult('${fx.id}')">${finished?"تعديل النتيجة":"إدخال النتيجة"}</button></div>`;
+}
+function renderLeaguePanel(){
+ const host=$("#leaguePanel");if(!host)return;
+ const c=leagueComp();
+ const addBtn=$("#addTableRowBtn"),manualRow=$("#manualStandingsRow");
+ if(addBtn)addBtn.style.display=c?"none":"";
+ if(manualRow)manualRow.style.display=c?"none":"";
+ if(!c){host.innerHTML="";return;}
+ const fixtures=[...c.fixtures];
+ const status=leagueSyncMessage||"المزامنة التلقائية غير متاحة حالياً: موقع النادي لا يتيح جلباً مباشراً من متصفح المدرب (لا JSON عام ولا ترويسة CORS). بيانات المنافسة هنا محلية على هذا الجهاز.";
+ host.innerHTML=leagueCardHTML(false)+`
+ <div class="card"><div class="row between"><h3>برنامج ونتائج الفرق الأخرى</h3>
+  <button class="primary small no-print" type="button" onclick="openLeagueResult()">إدخال نتيجة فرق أخرى</button></div>
+  <p class="subtle">الدورة الأولى: نون ستار راحة (${esc(c.bye.dates)}). المباريات الثلاث الموثقة بلا نتائج منشورة — أدخل النتيجة هنا عند توفرها وسيتحدث الترتيب.</p>
+  <div class="league-fixtures">${fixtures.map(leagueFixtureHTML).join("")}</div></div>
+ <div class="card no-print"><h3>المزامنة مع موقع النادي</h3>
+  <div class="notice" id="leagueSyncStatus" role="status">${esc(status)}</div>
+  <div class="league-actions">
+   <button class="primary" type="button" onclick="syncLeagueWithClubSite()">مزامنة مع موقع النادي</button>
+   <a class="secondary" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:13px;font-weight:750;text-decoration:none" href="${esc(c.clubMatchesUrl)}" target="_blank" rel="noopener noreferrer">فتح صفحة مباريات الموقع</a>
+   <button class="secondary" type="button" onclick="exportLeagueAdminBundle()">تصدير حزمة للإدارة</button>
+  </div>
+  <p class="subtle">«حزمة للإدارة» ملف JSON فيه المنافسة والفرق والمباريات والنتائج والترتيب وتاريخ التصدير، لتسليمه للإدارة وإدخاله في موقع النادي.</p></div>`;
+}
+function openLeagueResult(fixtureId){
+ const c=leagueComp();if(!c)return;
+ const fx=c.fixtures.find(x=>x.id===fixtureId)||{};
+ const others=c.teams.filter(x=>!x.ours);
+ const opts=sel=>others.map(x=>`<option value="${x.code}" ${sel===x.code?"selected":""}>${x.code} — ${esc(x.name)}</option>`).join("");
+ openModal(fixtureId?"نتيجة مباراة من المجموعة":"إدخال نتيجة فرق أخرى",`<form id="leagueResultForm" class="grid">
+  <div class="field"><label>الفريق الأول (المستضيف)</label><select name="homeCode">${opts(fx.homeCode||others[0].code)}</select></div>
+  <div class="field"><label>الفريق الثاني (الزائر)</label><select name="awayCode">${opts(fx.awayCode||others[1].code)}</select></div>
+  ${field("round","الدورة (1–14)",fx.round||1,"number",'min="1" max="14" step="1" required')}
+  ${field("homeGoals","أهداف المستضيف",fx.homeGoals??"","number",'min="0" max="99" step="1" required')}
+  ${field("awayGoals","أهداف الزائر",fx.awayGoals??"","number",'min="0" max="99" step="1" required')}
+  <div class="span2"><p class="subtle" style="margin:0">نتائج نون ستار تُسجل من «المباريات» لا من هنا، حتى لا تُحتسب مرتين.</p></div>
+  <div class="span2 form-actions">
+   ${fx.status==="finished"?`<button type="button" class="danger" id="leagueResultClear">حذف النتيجة</button>`:""}
+   <button type="button" class="mutedbtn" onclick="closeModal()">إلغاء</button>
+   <button class="primary">حفظ النتيجة</button></div></form>`);
+ const clearBtn=$("#leagueResultClear");
+ if(clearBtn)clearBtn.onclick=()=>{
+  try{NSLogic.upsertLeagueResult(team(),{round:fx.round,homeCode:fx.homeCode,awayCode:fx.awayCode,homeGoals:null,awayGoals:null});
+  closeModal();save();renderStandings();renderHome();}catch(e){toast("تعذر حذف النتيجة",true)}
+ };
+ $("#leagueResultForm").onsubmit=e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  const homeCode=f.get("homeCode"),awayCode=f.get("awayCode");
+  if(homeCode===awayCode){toast("اختر فريقين مختلفين",true);return;}
+  try{
+   NSLogic.upsertLeagueResult(team(),{round:+f.get("round"),homeCode,awayCode,homeGoals:+f.get("homeGoals"),awayGoals:+f.get("awayGoals")});
+  }catch(err){toast("تحقق من الدورة والفريقين والنتيجة",true);return;}
+  closeModal();save();renderStandings();renderHome();
+ };
+}
+async function syncLeagueWithClubSite(){
+ const c=leagueComp();if(!c)return;
+ const setStatus=msg=>{leagueSyncMessage=msg;const el=$("#leagueSyncStatus");if(el)el.textContent=msg;};
+ setStatus("جارٍ محاولة الجلب من موقع النادي…");
+ let fetched=false;
+ try{
+  const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
+  const timer=ctrl?setTimeout(()=>ctrl.abort(),8000):null;
+  const res=await fetch(c.clubMatchesUrl,{mode:"cors",cache:"no-store",signal:ctrl?ctrl.signal:undefined});
+  if(timer)clearTimeout(timer);
+  const type=(res.headers&&res.headers.get&&res.headers.get("content-type"))||"";
+  if(res.ok&&/json/i.test(type)){await res.json();fetched=true;}
+ }catch(e){fetched=false;}
+ if(fetched){
+  setStatus("وصل رد JSON من موقع النادي، لكن لا توجد بعد صيغة مزامنة معتمدة لدمجه تلقائياً. لم تتغير بياناتك؛ صدّر «حزمة للإدارة» أو افتح صفحة مباريات الموقع.");
+ }else{
+  setStatus("تعذّر الجلب المباشر: موقع النادي لا يتيح حالياً بيانات قابلة للجلب من متصفح المدرب (لا JSON عام ولا ترويسة CORS)، أو لا يوجد اتصال. لم تتغير بياناتك. افتح صفحة مباريات الموقع للاطلاع، أو صدّر «حزمة للإدارة» لإدخالها في موقع النادي.");
+ }
+}
+function exportLeagueAdminBundle(){
+ const c=leagueComp();if(!c)return;
+ const bundle=NSLogic.leagueAdminBundle(team(),new Date().toISOString());
+ const blob=new Blob([JSON.stringify(bundle,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="noun-star-league-admin-bundle-"+new Date().toISOString().slice(0,10)+".json";
+ document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+ toast("تم تجهيز حزمة الإدارة");
+}
+function renderStandings(){
+ renderLeaguePanel();
+ const c=leagueComp();
+ let arr=sortedTable();
+ $("#standingsTable").innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>#</th><th>${t("team")}</th><th>${t("playedShort")}</th><th>${t("won")}</th><th>${t("draw")}</th><th>${t("lost")}</th><th>${t("for")}</th><th>${t("against")}</th><th>${t("points")}</th>${c?"":'<th class="no-print"></th>'}</tr></thead><tbody>${arr.map((x,i)=>`<tr class="${x.ours?"highlight":""}"><td>${i+1}</td><td>${x.code?`<span class="league-code">${esc(x.code)}</span> `:""}${esc(x.name)}</td><td>${x.played||0}</td><td>${x.won||0}</td><td>${x.draw||0}</td><td>${x.lost||0}</td><td>${x.gf||0}</td><td>${x.ga||0}</td><td><b>${x.points??((x.won||0)*3+(x.draw||0))}</b></td>${c?"":`<td class="no-print"><button class="mutedbtn small" onclick="openTeamRow('${x.id}')" aria-label="تعديل"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-edit"/></svg></button><button class="danger small" onclick="deleteTeamRow('${x.id}')" aria-label="حذف"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-trash"/></svg></button></td>`}</tr>`).join("")}</tbody></table></div>${c?'<p class="subtle">ترتيب محسوب من النتائج المسجلة في التطبيق فقط (نقاط، ثم فارق الأهداف، ثم الأهداف المسجلة).</p>':""}`:`<div class="empty">${t("noData")}</div>`;
+ renderHomeRank();
+}
+function renderHomeRank(){
+ const host=$("#homeRank");if(!host)return;
+ let arr=sortedTable(),i=arr.findIndex(x=>x.ours);
+ if(i<0){host.innerHTML=`<div class="empty">${t("noData")}</div>`;return;}
+ if(leagueComp()&&arr.every(x=>!x.played)){host.innerHTML=`<strong>0 نقطة</strong><div class="muted">لم تُسجل نتائج منافسة بعد · ${arr.length} فرق في المجموعة</div>`;return;}
+ host.innerHTML=`<strong>${i+1}</strong> / ${arr.length}<div class="muted">${arr[i].points??0} نقطة · لعب ${arr[i].played||0}</div>`;
+}
 function openTeamRow(id){let x=team().table.find(a=>a.id===id)||{};openModal(id?t("edit"):t("addTeam"),`<form id="tableForm" class="grid">${field("name",t("teamName"),x.name||"")}${field("played",t("played"),x.played||0,"number")}${field("won",t("won"),x.won||0,"number")}${field("draw",t("draw"),x.draw||0,"number")}${field("lost",t("lost"),x.lost||0,"number")}${field("gf",t("for"),x.gf||0,"number")}${field("ga",t("against"),x.ga||0,"number")}${field("points",t("manualPoints"),x.points??"","number")}<div class="field checkline"><input type="checkbox" name="ours" ${x.ours?"checked":""}><label>${t("teamFirst")}</label></div><div class="span2 form-actions"><button type="button" class="mutedbtn" onclick="closeModal()">${t("cancel")}</button><button class="primary">${t("save")}</button></div></form>`);$("#tableForm").onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),o={id:id||uid(),name:f.get("name"),played:+f.get("played"),won:+f.get("won"),draw:+f.get("draw"),lost:+f.get("lost"),gf:+f.get("gf"),ga:+f.get("ga"),points:f.get("points")===""?undefined:+f.get("points"),ours:f.has("ours")};if(o.ours)team().table.forEach(z=>z.ours=false);let i=team().table.findIndex(z=>z.id===id);i<0?team().table.push(o):team().table[i]=o;closeModal();save();renderStandings()}}
 function deleteTeamRow(id){if(confirm(t("deleteConfirm"))){team().table=team().table.filter(x=>x.id!==id);save();renderStandings()}}
 function renderMore(){renderLineup();renderDiscipline();renderTraining();let f=$("#settingsForm"),s=team().settings;f.coach.value=s.coach||"";f.league.value=s.league||"";f.season.value=s.season||"";f.threshold.value=s.threshold||5}
