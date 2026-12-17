@@ -1,6 +1,6 @@
 /* NOUN STAR COACH PRO service worker.
    Bump CACHE_VERSION on every release so coaches get the new version. */
-const CACHE_VERSION = "noun-star-coach-v4";
+const CACHE_VERSION = "noun-star-coach-v5";
 const CORE = [
   "./",
   "./index.html",
@@ -58,4 +58,8 @@ self.addEventListener("fetch", event => {
       return hit || network;
     })
   );
+});
+
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
