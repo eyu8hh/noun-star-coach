@@ -432,6 +432,87 @@ body.dark .empty:before{background:#24365f url("data:image/svg+xml,%3Csvg xmlns=
   .brand h1{font-size:1rem}
   .brand small{font-size:.55rem;letter-spacing:1.3px}
 }
+
+/* ===== حقيبة المدرب (Coach Bag) ===== */
+.bottomnav{align-items:stretch}
+.bottomnav button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px}
+.bottomnav button b{display:block;line-height:1.15}
+@media(max-width:430px){.bottomnav button b{font-size:.6rem}.bottomnav .nav-icon{width:20px;height:20px}}
+.bag-hero{background:linear-gradient(125deg,var(--blue),var(--navy));color:#fff;border-radius:20px;padding:16px;display:flex;gap:14px;align-items:center;margin:18px 0 12px}
+.bag-hero img{width:58px;height:58px;object-fit:contain;border-radius:12px;background:#000;flex:none}
+.bag-hero h2{margin:0;font-size:1.3rem;font-weight:900}
+.bag-hero small{display:block;opacity:.8;letter-spacing:1.2px;font-size:.68rem;font-weight:700}
+.bag-hero p{margin:4px 0 0;font-size:.84rem;opacity:.92}
+.bag-chips{display:flex;gap:7px;overflow:auto;padding:2px 0 10px}
+.bag-chips button{white-space:nowrap;background:#e9ecf5;color:#48516a;min-height:38px;padding:7px 13px}
+.bag-chips button.active{background:var(--blue);color:#fff}
+body.dark .bag-chips button{background:#202b45;color:#d2dcf2}
+body.dark .bag-chips button.active{background:var(--blue);color:#fff}
+.bag-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:700px){.bag-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bag-card{text-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);width:100%;font-weight:400}
+.bag-card .bag-code{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--mist);color:var(--blue);font-weight:900;font-variant-numeric:tabular-nums;flex:none}
+.bag-card strong{display:block;color:var(--navy);font-size:1rem}
+body.dark .bag-card strong{color:#dce5ff}
+.bag-card small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}
+.bag-form-head{display:flex;gap:12px;align-items:center;background:linear-gradient(125deg,var(--blue),var(--navy));color:#fff;border-radius:20px;padding:14px 16px;margin:18px 0 12px}
+.bag-form-head img{width:52px;height:52px;object-fit:contain;border-radius:11px;background:#000;flex:none}
+.bag-form-head h2{margin:0;font-size:1.15rem;font-weight:900}
+.bag-form-head small{display:block;opacity:.82;font-size:.72rem}
+.bag-section-title{margin:18px 0 4px;color:var(--navy);font-size:1.02rem;font-weight:900;border-bottom:2px solid var(--mist);padding-bottom:6px}
+body.dark .bag-section-title{color:#dce5ff;border-color:#293550}
+.bag-fields{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+@media(min-width:700px){.bag-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.bag-wide{grid-column:1/-1}}
+.bag-stars{display:flex;gap:4px;align-items:center}
+.bag-stars button{min-height:40px;width:42px;padding:6px;background:#eef0f6;color:#aeb7c8;border-radius:10px}
+.bag-stars button.on{background:#fff3d9;color:#d9930d}
+body.dark .bag-stars button{background:#202b45}
+.bag-stars button svg{width:22px;height:22px;fill:currentColor;display:block;margin:auto}
+.bag-multi{display:flex;flex-wrap:wrap;gap:7px}
+.bag-multi button{min-height:38px;padding:7px 12px;background:#eef0f6;color:#404a62;border:1px solid var(--line)}
+.bag-multi button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+body.dark .bag-multi button{background:#202b45;color:#d2dcf2}
+body.dark .bag-multi button.on{background:var(--blue);color:#fff}
+.bag-tablewrap{overflow:auto;border:1px solid var(--line);border-radius:13px;background:var(--card)}
+.bag-tablewrap table{min-width:560px}
+.bag-tablewrap td{padding:5px;vertical-align:top}
+.bag-tablewrap td input,.bag-tablewrap td select,.bag-tablewrap td textarea{min-height:38px;padding:7px 8px;font-size:.84rem;border-radius:9px}
+.bag-tablewrap td textarea{min-height:38px}
+.bag-rowlabel{font-weight:800;font-size:.82rem;white-space:nowrap;padding:10px 8px!important;color:var(--navy)}
+body.dark .bag-rowlabel{color:#dce5ff}
+.bag-pitch{position:relative;border-radius:14px;overflow:hidden;border:3px solid #ffffff75;background:repeating-linear-gradient(90deg,#237b53 0,#237b53 44px,#267f56 44px,#267f56 88px);aspect-ratio:4/3;touch-action:none;cursor:crosshair}
+.bag-pitch.half{aspect-ratio:4/2.1}
+.bag-pitch:before{content:"";position:absolute;inset:9px;border:1.5px solid #ffffffa8;border-radius:5px;pointer-events:none}
+.bag-pitch .bag-pitch-mid{position:absolute;top:9px;bottom:9px;left:50%;width:0;border-left:1.5px solid #ffffffa8;pointer-events:none}
+.bag-pitch .bag-pitch-circle{position:absolute;width:74px;height:74px;border:1.5px solid #ffffffa8;border-radius:50%;left:calc(50% - 37px);top:calc(50% - 37px);pointer-events:none}
+.bag-marker{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;display:grid;place-items:center;font-size:.66rem;font-weight:900;color:#fff;border:2px solid #fff;box-shadow:0 2px 7px #0005;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;z-index:2;padding:0;min-height:30px}
+.bag-marker.own{background:#0A0E7D}
+.bag-marker.opp{background:#c43d4c}
+.bag-marker.ball{background:#fff;color:#17245C}
+.bag-marker.cone{background:#e07b24;border-radius:6px;clip-path:polygon(50% 0,100% 100%,0 100%);border:0}
+.bag-marker.sel{outline:3px solid #f4cc62;outline-offset:2px;z-index:3}
+.bag-marker small{position:absolute;top:30px;left:50%;transform:translateX(-50%);background:#000a;color:#fff;padding:1px 6px;border-radius:6px;font-size:.62rem;white-space:nowrap;pointer-events:none}
+.bag-tools{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0}
+.bag-tools button{min-height:38px;padding:7px 12px;background:#eef0f6;color:#404a62;border:1px solid var(--line);font-size:.82rem}
+.bag-tools button.on{background:var(--blue);color:#fff}
+body.dark .bag-tools button{background:#202b45;color:#d2dcf2}
+body.dark .bag-tools button.on{background:var(--blue);color:#fff}
+.bag-sig{width:100%;height:140px;border:1px dashed #c9cfde;border-radius:12px;background:#fff;touch-action:none;display:block}
+.bag-photo{max-width:100%;max-height:260px;border-radius:12px;display:block;margin-top:8px}
+.bag-saved-actions{display:flex;gap:5px;flex-wrap:wrap}
+#bagPrintArea{display:none}
+.bag-print-pitch{position:relative;border:2px solid #237b53;border-radius:10px;background:#e9f4ee;aspect-ratio:4/3;margin:8px 0;overflow:hidden}
+.bag-print-pitch.half{aspect-ratio:4/2.1}
+.bag-print-marker{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;display:grid;place-items:center;font-size:.6rem;font-weight:900;color:#fff;border:1.5px solid #fff}
+@media print{
+ body.printing-bag .app,body.printing-bag .bottomnav,body.printing-bag .modal,body.printing-bag #toast{display:none!important}
+ body.printing-bag #bagPrintArea{display:block!important}
+ #bagPrintArea .report-doc{border:none;border-radius:0;margin:0;padding:0}
+ #bagPrintArea table{page-break-inside:auto}
+ #bagPrintArea tr{page-break-inside:avoid}
+}
+
+
 </style>
 <style>
 /* Quick actions + install + drag & drop */
@@ -511,7 +592,7 @@ body.dark .league-links a{background:#293958;color:#e3eaff}
 <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 10v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
 <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m12 7 3.8 2.8-1.45 4.5h-4.7L8.2 9.8 12 7Zm0 0V2.5M8.2 9.8l-5.1-1.6m6.55 6.1-2 5.7m6.7-5.7 4.9 2.9m-4.45-7.4 4.2-3.5"/></symbol>
 <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11m8-11v11"/></symbol>
-<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V6.5A2.5 2.5 0 0 1 11.5 4h1A2.5 2.5 0 0 1 15 6.5V8M3 13h18M12 11.5v3"/></symbol>
 <symbol id="i-goal" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5v14m8-14v14M4 9h4m8 0h4M4 15h4m8 0h4"/></symbol>
 <symbol id="i-assist" viewBox="0 0 24 24"><path d="M4 17 10 11l4 4 6-8M14 7h6v6"/></symbol>
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16-.8 4.8L8 20l11-11a2.8 2.8 0 0 0-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol>
@@ -777,12 +858,14 @@ function openPlayerRating(){} /* replaced by COACH PRO extension */
   <div class="notice" data-i="privacyNote">لا تدخل إلا المعلومات المسموح لك بحفظها أو نشرها. بيانات التطبيق محلية على الجهاز.</div>
  </div>
 </section>
-</main><div class="footer-note">FORZA NOUN STAR · <span data-i="localOnly">تطبيق محلي للمدربين</span> · <span id="appVersion">إصدار التطبيق 6</span></div>
+<section id="bag" class="section"><div id="bagRoot"></div></section>
+</main><div class="footer-note">FORZA NOUN STAR · <span data-i="localOnly">تطبيق محلي للمدربين</span> · <span id="appVersion">إصدار التطبيق 7</span></div>
 </div>
 <nav class="bottomnav no-print" aria-label="التنقل الرئيسي">
- <button class="active" data-go="home"><svg class="ui-icon nav-icon"><use href="#i-home"/></svg><b data-i="dashboard">الرئيسية</b></button><button data-go="players"><svg class="ui-icon nav-icon"><use href="#i-users"/></svg><b data-i="players">اللاعبون</b></button><button data-go="matches"><svg class="ui-icon nav-icon"><use href="#i-ball"/></svg><b data-i="matches">المباريات</b></button><button data-go="standings"><svg class="ui-icon nav-icon"><use href="#i-table"/></svg><b data-i="standings">الترتيب</b></button><button data-go="more"><svg class="ui-icon nav-icon"><use href="#i-more"/></svg><b data-i="more">المزيد</b></button>
+ <button class="active" data-go="home"><svg class="ui-icon nav-icon"><use href="#i-home"/></svg><b data-i="dashboard">الرئيسية</b></button><button data-go="players"><svg class="ui-icon nav-icon"><use href="#i-users"/></svg><b data-i="players">اللاعبون</b></button><button data-go="matches"><svg class="ui-icon nav-icon"><use href="#i-ball"/></svg><b data-i="matches">المباريات</b></button><button data-go="standings"><svg class="ui-icon nav-icon"><use href="#i-table"/></svg><b data-i="standings">الترتيب</b></button><button data-go="bag" aria-label="حقيبة المدرب"><svg class="ui-icon nav-icon"><use href="#i-bag"/></svg><b>حقيبة المدرب</b></button><button data-go="more"><svg class="ui-icon nav-icon"><use href="#i-more"/></svg><b data-i="more">المزيد</b></button>
 </nav>
 <div id="reportPrintArea" aria-hidden="true"></div>
+<div id="bagPrintArea" aria-hidden="true"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="dialog"><div class="dialog-head"><h3 id="modalTitle"></h3><button class="mutedbtn small" onclick="closeModal()" aria-label="إغلاق"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div><div id="modalBody"></div></div></div>
 <div id="toast" role="status" aria-live="polite" class="hidden" style="position:fixed;z-index:50;bottom:86px;left:50%;transform:translateX(-50%);background:#151b32;color:white;padding:11px 16px;border-radius:12px;max-width:90vw;text-align:center"></div>
 <script>
@@ -1240,6 +1323,8 @@ function normalizeDB(raw) {
   db.teams = dedupeById(db.teams, warnings, "teams");
   if (!db.teams.length) throw new Error("invalid_backup");
   db.activeTeam = db.teams.some(t => t.id === src.activeTeam) ? src.activeTeam : db.teams[0].id;
+  if (isObj(src.bag)) db.bag = src.bag; // coach bag forms survive migration/import-merge
+  if (isObj(src.sync)) db.sync = src.sync;
   return { db, warnings };
 }
 
@@ -1428,7 +1513,7 @@ window.addEventListener('pagehide',()=>{if(matchClockHandle){clearInterval(match
 function init(){load();document.documentElement.lang="ar";document.body.dir="rtl";applyTheme((()=>{try{return localStorage.getItem("nounStarCoach_theme")==="dark"}catch(e){return false}})());if(!db.teams.some(x=>x.id===db.activeTeam))db.activeTeam=db.teams[0].id;$("#clubLogo").src=LOGO_DATA_URL||"";renderAll();bind();initClubSync()}
 function bind(){
  $("#themeBtn").onclick=toggleTheme;
- $("#teamSelect").onchange=e=>{db.activeTeam=e.target.value;saveSilent();renderAll()};
+ $("#teamSelect").onchange=e=>{db.activeTeam=e.target.value;saveSilent();renderAll();if(current==="bag"&&window.renderBag)renderBag()};
  $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  $$("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
  $("#playerSearch").oninput=renderPlayers;$("#playerFilter").onchange=renderPlayers;$("#statusFilter").onchange=renderPlayers;
@@ -1437,7 +1522,7 @@ function bind(){
  $("#importFile").onchange=importJSON;$("#syncLeague").onchange=()=>{saveSilent();renderStandings()};
 }
 function saveSilent(){try{localStorage.setItem("nounStarCoach_v1",JSON.stringify(db))}catch(e){}}
-function go(id){current=id;$$(".section").forEach(x=>x.classList.toggle("active",x.id===id));$$("[data-go]").forEach(x=>x.classList.toggle("active",x.dataset.go===id));if(id==="more")renderMore();if(id==="home")renderHome();if(id==="players")renderPlayers();if(id==="matches")renderMatches();if(id==="standings")renderStandings()}
+function go(id){current=id;$$(".section").forEach(x=>x.classList.toggle("active",x.id===id));$$("[data-go]").forEach(x=>x.classList.toggle("active",x.dataset.go===id));if(id==="more")renderMore();if(id==="home")renderHome();if(id==="players")renderPlayers();if(id==="matches")renderMatches();if(id==="standings")renderStandings();if(id==="bag"&&window.renderBag)renderBag()}
 function setTab(id){activeTab=id;$$("[data-tab]").forEach(x=>x.classList.toggle("active",x.dataset.tab===id));["lineup","discipline","training","reports","settings"].forEach(x=>$("#tab-"+x).classList.toggle("hidden",x!==id));renderMore()}
 function renderAll(){try{if(NSLogic.ensureLeague(db).changed)saveSilent()}catch(e){}renderTeamSelect();renderHome();renderPlayers();renderMatches();renderStandings();renderMore();applyText()}
 function renderTeamSelect(){let s=$("#teamSelect");s.innerHTML=db.teams.map(x=>`<option value="${x.id}" ${x.id===db.activeTeam?"selected":""}>${esc(x.name)}</option>`).join("")}
@@ -1853,7 +1938,7 @@ async function pushStandings(){const ses=await ensureSession();if(!ses)return nu
  }catch(e){return{denied:e.status===403||e.status===401}}}
 
 /* ---- First-team player sync (authenticated only; no private details) ---- */
-const APP_VERSION=6;
+const APP_VERSION=7;
 function firstTeam(){return db.teams.find(tm=>tm.competition)||db.teams.find(tm=>/الأول/.test(tm.name||""))||db.teams[0]}
 function playerHash(p){return JSON.stringify([p.ar||"",String(p.num??""),p.pos||"",p.pos2||"",p.status||"ready"])}
 function scanPlayerQueue(){const x=syncState(),tm=firstTeam();if(!tm)return;
@@ -1920,7 +2005,7 @@ async function forceAppUpdate(){
 async function syncWithClub(){if(clubSyncBusy)return;
  if(!navigator.onLine){clubSyncMsg="دون اتصال: بياناتك محفوظة على الجهاز وستتزامن عند عودة الاتصال.";renderClubSync();return}
  clubSyncBusy=true;clubSyncMsg="جارٍ المزامنة مع موقع النادي…";renderClubSync();
- try{const pulled=await pullClub();const internal=await pullInternalMatches();const pulledPlayers=await pullPlayers();const pushed=await pushClub();const pushedPlayers=await pushPlayers();const st=await pushStandings();
+ try{const pulled=await pullClub();const internal=await pullInternalMatches();const pulledPlayers=await pullPlayers();const pushed=await pushClub();const pushedPlayers=await pushPlayers();const bagRes=window.bagSync?await window.bagSync(false).catch(()=>null):null;const st=await pushStandings();
   const linked=!!await ensureSession();
   syncState().diagnostics={public:pulled.publicCount||0,internal:internal.internalCount||0,players:(pulledPlayers.added||0)+(pulledPlayers.updated||0),standings:pulled.standings||0,linked,at:new Date().toISOString()};
   syncState().lastSync=new Date().toISOString();
@@ -1936,7 +2021,7 @@ async function syncWithClub(){if(clubSyncBusy)return;
    +(st&&st.denied?"، وترتيب المجموعة يكتبه المدير فقط في موقع النادي":"")+".";
   if(linked&&!(pulled.publicCount||0)&&!(internal.total||0)&&!((pulledPlayers.added||0)+(pulledPlayers.updated||0)))msg+=" قاعدة موقع النادي لا تحتوي بيانات بعد: إدخال المدرب لم يصل الموقع (محلي على هاتفه أو لم يدفع بعد). خطوة المدرب: ربط حسابه في التطبيق ثم «مزامنة الآن» حتى يفرغ الانتظار.";
   if(!linked)msg+=" بيانات المدرب الداخلية (اللاعبون ونتائج المباريات غير المنشورة) لا تظهر دون ربط حساب المدير/المدرب.";
-  if(syncState().conflicts.length||syncState().playerConflicts.length)msg+=" توجد تعارضات تحتاج قرارك أسفله.";
+  if(bagRes&&bagRes.pushed)msg+=" وحقيبة المدرب: دُفع "+bagRes.pushed+" وسُحب "+(bagRes.pulled||0)+".";if(bagRes&&bagRes.queued)msg+=" حقيبة المدرب: "+bagRes.queued+" نموذج بانتظار المزامنة (التفاصيل في تبويب الحقيبة).";if(syncState().conflicts.length||syncState().playerConflicts.length)msg+=" توجد تعارضات تحتاج قرارك أسفله.";
   clubSyncMsg=msg;
  }catch(e){clubSyncMsg="تعذرت المزامنة: "+(/failed to fetch|network|abort/i.test(e.message||"")?"تعذر الوصول إلى موقع النادي، تحقق من الاتصال":(e.message||"خطأ اتصال"))+". بياناتك المحلية لم تتغير وستُعاد المحاولة عند عودة الاتصال."}
  clubSyncBusy=false;saveSilent();renderAll()}
@@ -2770,4 +2855,723 @@ document.addEventListener("keydown",e=>{
 });
 })();
 </script>
+<script>
+/* ===== حقيبة المدرب — Coach Bag (20 forms, local-first + club sync) =====
+   Definitions mirror src/lib/coach-bag.ts in the club site repo (same ids),
+   so a form filled here syncs to the same coach_bag_forms table.
+   Local records live in db.bag inside nounStarCoach_v1 (export/import keeps
+   them; normalizeDB preserves the bag). Nothing here wipes players/matches. */
+(function(){
+"use strict";
+const BAG_DEFS = {"forms":[{"id":"session-plan","code":"01","title":"خطة الحصة التدريبية","category":"planning","description":"خطط لحصة تدريبية خطوة بخطوة.","fields":[{"id":"coach","label":"المدرب","type":"text"},{"id":"team","label":"الفريق","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"level","label":"المستوى","type":"text"},{"id":"date","label":"التاريخ","type":"date"},{"id":"time","label":"الوقت","type":"time"},{"id":"durationMinutes","label":"المدة (دقيقة)","type":"number"},{"id":"venue","label":"المكان","type":"text"},{"id":"playerCount","label":"عدد اللاعبين","type":"number"},{"id":"sessionNumber","label":"رقم الحصة","type":"number"},{"id":"mainTopic","label":"الموضوع الرئيسي","type":"text"},{"id":"secondaryGoal","label":"الهدف الثانوي","type":"text"},{"id":"gameMoments","label":"لحظة اللعب","type":"multiselect","options":["الاستحواذ على الكرة","دون كرة","التحول الهجومي","التحول الدفاعي","الكرات الثابتة"]},{"id":"equipment","label":"المعدات","type":"table","columns":[{"id":"included","label":"متوفرة","type":"select","options":["نعم","لا"]},{"id":"quantity","label":"العدد","type":"number"},{"id":"itemName","label":"اسم المعدة (لأخرى)","type":"text"}],"fixedRows":["كرات","أقماع","صدريات","مرمى صغير","أعمدة","حواجز","سلالم","أخرى"]},{"id":"warmupDuration","label":"المدة (دقيقة)","type":"number","section":"1 · الإحماء"},{"id":"warmupPitch","label":"الرسم","type":"pitch","section":"1 · الإحماء"},{"id":"warmupOrganisation","label":"التنظيم والقواعد","type":"long","section":"1 · الإحماء"},{"id":"warmupTeachingPoints","label":"النقاط التعليمية","type":"long","section":"1 · الإحماء"},{"id":"mainDrill1Duration","label":"المدة (دقيقة)","type":"number","section":"2 · التمرين الرئيسي"},{"id":"mainDrill1Pitch","label":"الرسم","type":"pitch","section":"2 · التمرين الرئيسي"},{"id":"mainDrill1Organisation","label":"التنظيم والقواعد","type":"long","section":"2 · التمرين الرئيسي"},{"id":"mainDrill1TeachingPoints","label":"النقاط التعليمية","type":"long","section":"2 · التمرين الرئيسي"},{"id":"mainDrill2Duration","label":"المدة (دقيقة)","type":"number","section":"3 · التمرين الرئيسي"},{"id":"mainDrill2Pitch","label":"الرسم","type":"pitch","section":"3 · التمرين الرئيسي"},{"id":"mainDrill2Organisation","label":"التنظيم والقواعد","type":"long","section":"3 · التمرين الرئيسي"},{"id":"mainDrill2TeachingPoints","label":"النقاط التعليمية","type":"long","section":"3 · التمرين الرئيسي"},{"id":"finalMatchDuration","label":"المدة (دقيقة)","type":"number","section":"4 · المباراة الختامية"},{"id":"finalMatchPitch","label":"الرسم","type":"pitch","section":"4 · المباراة الختامية"},{"id":"finalMatchOrganisation","label":"التنظيم والقواعد","type":"long","section":"4 · المباراة الختامية"},{"id":"finalMatchTeachingPoints","label":"النقاط التعليمية","type":"long","section":"4 · المباراة الختامية"},{"id":"cooldown","label":"التهدئة والاسترجاع","type":"long","section":"بعد الحصة"},{"id":"totalDurationMinutes","label":"المدة الإجمالية (دقيقة)","type":"number","section":"بعد الحصة"},{"id":"absentInjuredPlayers","label":"اللاعبون الغائبون / المصابون","type":"text","section":"بعد الحصة"},{"id":"goalAchievement","label":"تحقق الهدف","type":"rating","section":"بعد الحصة"},{"id":"intensity","label":"الشدة","type":"select","options":["منخفضة","متوسطة","مرتفعة"],"section":"بعد الحصة"},{"id":"nextTimeChanges","label":"ما يجب تغييره في المرة القادمة","type":"long","section":"بعد الحصة"}]},{"id":"drill-card","code":"02","title":"بطاقة التمرين","category":"planning","description":"تمرين واحد بكل تفاصيله.","fields":[{"id":"drillName","label":"اسم التمرين","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"level","label":"المستوى","type":"text"},{"id":"goalTopic","label":"الهدف / الموضوع","type":"text"},{"id":"playerCount","label":"عدد اللاعبين","type":"number"},{"id":"area","label":"المساحة (م × م)","type":"text"},{"id":"durationMinutes","label":"المدة (دقيقة)","type":"number"},{"id":"equipment","label":"المعدات","type":"text"},{"id":"recovery","label":"الاسترجاع","type":"text"},{"id":"setsReps","label":"المجموعات × التكرارات","type":"text"},{"id":"gameMoments","label":"لحظة اللعب","type":"multiselect","options":["الاستحواذ على الكرة","دون كرة","التحول الهجومي","التحول الدفاعي","الكرات الثابتة"]},{"id":"pitch","label":"الرسم","type":"pitch"},{"id":"organisation","label":"التنظيم","type":"long"},{"id":"rulesInstructions","label":"القواعد / التعليمات","type":"long"},{"id":"teachingPoints","label":"النقاط التعليمية","type":"long"},{"id":"progression","label":"التدرج (+)","type":"long"},{"id":"simplification","label":"التبسيط (−)","type":"long"},{"id":"successCriteria","label":"معايير النجاح","type":"long"}]},{"id":"weekly-program","code":"03","title":"البرنامج التدريبي الأسبوعي","category":"planning","description":"أسبوع التدريب حول مباراتك.","fields":[{"id":"team","label":"الفريق","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"coach","label":"المدرب","type":"text"},{"id":"weekNumber","label":"رقم الأسبوع","type":"number"},{"id":"fromDate","label":"من","type":"date"},{"id":"toDate","label":"إلى","type":"date"},{"id":"nextOpponent","label":"المباراة القادمة: المنافس","type":"text"},{"id":"nextMatchDate","label":"تاريخ المباراة القادمة","type":"date"},{"id":"homeAway","label":"داخل / خارج الأرض","type":"select","options":["داخل الأرض","خارج الأرض"]},{"id":"weekGoal","label":"هدف الأسبوع","type":"text"},{"id":"weekTable","label":"جدول الأسبوع","type":"table","columns":[{"id":"matchDay","label":"اليوم بالنسبة للمباراة","type":"text"},{"id":"sessionType","label":"نوع الحصة","type":"select","options":["تدريب","مباراة","استرجاع","راحة"]},{"id":"mainTopic","label":"الموضوع الرئيسي","type":"text"},{"id":"content","label":"المحتوى","type":"text"},{"id":"minutes","label":"دقيقة","type":"number"},{"id":"intensity","label":"الشدة","type":"select","options":["منخفضة","متوسطة","مرتفعة"]},{"id":"notes","label":"ملاحظات","type":"text"}],"fixedRows":["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"]},{"id":"totalMinutes","label":"مجموع الدقائق","type":"number"},{"id":"sessionCount","label":"عدد الحصص","type":"number"},{"id":"unavailablePlayers","label":"اللاعبون غير المتاحين","type":"text"},{"id":"weekReview","label":"حصيلة الأسبوع","type":"long"}]},{"id":"season-plan","code":"04","title":"التخطيط للموسم","category":"planning","description":"المراحل والأولويات والمواعيد المهمة للموسم.","fields":[{"id":"team","label":"الفريق","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"season","label":"الموسم","type":"text"},{"id":"coach","label":"المدرب","type":"text"},{"id":"sportingGoals","label":"أهداف الموسم — رياضي (النتائج)","type":"text"},{"id":"playerDevelopmentGoals","label":"أهداف الموسم — تطوير اللاعبين","type":"text"},{"id":"teamClubGoals","label":"أهداف الموسم — الفريق / النادي","type":"text"},{"id":"seasonTable","label":"جدول الموسم","type":"table","columns":[{"id":"month","label":"الشهر","type":"text"},{"id":"phase","label":"المرحلة","type":"select","options":["PRE ما قبل الموسم","COMP المنافسة","TRANS انتقالية","راحة"]},{"id":"tactical","label":"تكتيكي","type":"text"},{"id":"technical","label":"تقني","type":"text"},{"id":"physical","label":"بدني","type":"text"},{"id":"mentalSocial","label":"ذهني / اجتماعي","type":"text"},{"id":"matchesTests","label":"المباريات والاختبارات","type":"text"}],"rows":12},{"id":"keyDates","label":"المواعيد المهمة","type":"long"}]},{"id":"player-evaluation","code":"05","title":"تقييم اللاعب","category":"evaluation","description":"تقني · تكتيكي · بدني · ذهني. كل معيار: تقييم 1–5 مع تعليق.","playerLinked":true,"fields":[{"id":"player","label":"اللاعب","type":"text"},{"id":"birthDate","label":"تاريخ الميلاد","type":"date"},{"id":"position","label":"المركز","type":"text"},{"id":"preferredFoot","label":"القدم المفضلة","type":"select","options":["يمين","يسار"]},{"id":"team","label":"الفريق","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"period","label":"الفترة","type":"text"},{"id":"date","label":"التاريخ","type":"date"},{"id":"evaluator","label":"المقيِّم","type":"text"},{"id":"receptionControl","label":"الاستقبال والتحكم بالكرة","type":"ratingComment","section":"الجانب التقني"},{"id":"passing","label":"التمرير (القصير والطويل)","type":"ratingComment","section":"الجانب التقني"},{"id":"dribbling","label":"المراوغة واللعب الفردي","type":"ratingComment","section":"الجانب التقني"},{"id":"finishing","label":"التسديد واللمسة الأخيرة","type":"ratingComment","section":"الجانب التقني"},{"id":"heading","label":"ضرب الكرة بالرأس","type":"ratingComment","section":"الجانب التقني"},{"id":"weakerFoot","label":"القدم الأضعف","type":"ratingComment","section":"الجانب التقني"},{"id":"receivingUnderPressure","label":"الاستلام تحت الضغط","type":"ratingComment","section":"الجانب التقني"},{"id":"positioning","label":"التمركز","type":"ratingComment","section":"الجانب التكتيكي"},{"id":"decisionMaking","label":"اتخاذ القرار","type":"ratingComment","section":"الجانب التكتيكي"},{"id":"scanning","label":"الاستطلاع وقراءة اللعب","type":"ratingComment","section":"الجانب التكتيكي"},{"id":"offBallMovement","label":"التحرك دون كرة","type":"ratingComment","section":"الجانب التكتيكي"},{"id":"defending","label":"الدفاع (الضغط، التغطية)","type":"ratingComment","section":"الجانب التكتيكي"},{"id":"transitionReaction","label":"رد الفعل في التحولات","type":"ratingComment","section":"الجانب التكتيكي"},{"id":"speed","label":"السرعة","type":"ratingComment","section":"الجانب البدني"},{"id":"agilityCoordination","label":"الرشاقة والتوافق","type":"ratingComment","section":"الجانب البدني"},{"id":"endurance","label":"التحمل","type":"ratingComment","section":"الجانب البدني"},{"id":"strengthDuels","label":"القوة والالتحامات","type":"ratingComment","section":"الجانب البدني"},{"id":"mobilityFlexibility","label":"الحركية والمرونة","type":"ratingComment","section":"الجانب البدني"},{"id":"behaviourEffort","label":"السلوك والمجهود","type":"ratingComment","section":"الجانب الذهني والاجتماعي"},{"id":"concentration","label":"التركيز","type":"ratingComment","section":"الجانب الذهني والاجتماعي"},{"id":"selfConfidence","label":"الثقة بالنفس","type":"ratingComment","section":"الجانب الذهني والاجتماعي"},{"id":"communication","label":"التواصل","type":"ratingComment","section":"الجانب الذهني والاجتماعي"},{"id":"teamwork","label":"العمل الجماعي","type":"ratingComment","section":"الجانب الذهني والاجتماعي"},{"id":"disciplineRespect","label":"الانضباط والاحترام","type":"ratingComment","section":"الجانب الذهني والاجتماعي"},{"id":"willingnessToLearn","label":"الرغبة في التعلم","type":"ratingComment","section":"الجانب الذهني والاجتماعي"},{"id":"strengths","label":"نقاط القوة","type":"long","section":"الخلاصة"},{"id":"improvements","label":"نقاط التحسين","type":"long","section":"الخلاصة"},{"id":"nextGoals","label":"أهداف الفترة القادمة","type":"long","section":"الخلاصة"},{"id":"overallRating","label":"التقييم العام","type":"rating","section":"الخلاصة"},{"id":"nextEvaluationDate","label":"التقييم القادم","type":"date","section":"الخلاصة"},{"id":"coachSignature","label":"توقيع المدرب","type":"signature","section":"الخلاصة"},{"id":"playerSignature","label":"توقيع اللاعب","type":"signature","section":"الخلاصة"}]},{"id":"goalkeeper-evaluation","code":"06","title":"تقييم حارس المرمى","category":"evaluation","description":"معايير خاصة بحراس المرمى. كل معيار: تقييم 1–5 مع تعليق.","playerLinked":true,"fields":[{"id":"player","label":"اللاعب","type":"text"},{"id":"birthDate","label":"تاريخ الميلاد","type":"date"},{"id":"position","label":"المركز","type":"text"},{"id":"preferredFoot","label":"القدم المفضلة","type":"select","options":["يمين","يسار"]},{"id":"team","label":"الفريق","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"period","label":"الفترة","type":"text"},{"id":"date","label":"التاريخ","type":"date"},{"id":"evaluator","label":"المقيِّم","type":"text"},{"id":"readyPosition","label":"وضعية الاستعداد","type":"ratingComment","section":"الإمساك بالكرة"},{"id":"catching","label":"الإمساك (W، الكرات الأرضية، الصدر)","type":"ratingComment","section":"الإمساك بالكرة"},{"id":"parrying","label":"الإبعاد والتحويل","type":"ratingComment","section":"الإمساك بالكرة"},{"id":"diving","label":"الارتماء (المنخفض والعالي)","type":"ratingComment","section":"الإمساك بالكرة"},{"id":"positioningAngle","label":"التمركز وتغطية الزاوية","type":"ratingComment","section":"التمركز وحركة القدمين"},{"id":"footwork","label":"حركة القدمين (الجانبية والمتقاطعة)","type":"ratingComment","section":"التمركز وحركة القدمين"},{"id":"setBeforeShot","label":"الثبات قبل التسديدة","type":"ratingComment","section":"التمركز وحركة القدمين"},{"id":"crossesCatching","label":"التقاط الكرات العرضية","type":"ratingComment","section":"الكرات العرضية والمواجهة الفردية"},{"id":"punching","label":"الإبعاد باللكم","type":"ratingComment","section":"الكرات العرضية والمواجهة الفردية"},{"id":"comeOrStay","label":"القرار: الخروج أو البقاء","type":"ratingComment","section":"الكرات العرضية والمواجهة الفردية"},{"id":"oneOnOne","label":"المواجهة الفردية (الانقضاض)","type":"ratingComment","section":"الكرات العرضية والمواجهة الفردية"},{"id":"throwing","label":"الرمي باليد","type":"ratingComment","section":"توزيع الكرة"},{"id":"kicking","label":"الركل (ضربة المرمى، الطائرة)","type":"ratingComment","section":"توزيع الكرة"},{"id":"passingBuildUp","label":"التمرير والبناء من الخلف","type":"ratingComment","section":"توزيع الكرة"},{"id":"communicationOrganising","label":"التواصل وتنظيم الدفاع","type":"ratingComment","section":"الجانب الذهني والقيادي"},{"id":"concentration","label":"التركيز","type":"ratingComment","section":"الجانب الذهني والقيادي"},{"id":"reactionAfterError","label":"رد الفعل بعد الخطأ","type":"ratingComment","section":"الجانب الذهني والقيادي"},{"id":"bravery","label":"الشجاعة","type":"ratingComment","section":"الجانب الذهني والقيادي"},{"id":"strengths","label":"نقاط القوة","type":"long","section":"الخلاصة"},{"id":"improvements","label":"نقاط التحسين","type":"long","section":"الخلاصة"},{"id":"nextGoals","label":"أهداف الفترة القادمة","type":"long","section":"الخلاصة"},{"id":"overallRating","label":"التقييم العام","type":"rating","section":"الخلاصة"},{"id":"nextEvaluationDate","label":"التقييم القادم","type":"date","section":"الخلاصة"},{"id":"coachSignature","label":"توقيع المدرب","type":"signature","section":"الخلاصة"},{"id":"playerSignature","label":"توقيع اللاعب","type":"signature","section":"الخلاصة"}]},{"id":"individual-development-plan","code":"07","title":"خطة التطوير الفردي","category":"evaluation","description":"أهداف وإجراءات ومراجعات واضحة لكل لاعب.","playerLinked":true,"fields":[{"id":"player","label":"اللاعب","type":"text"},{"id":"position","label":"المركز","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"coach","label":"المدرب","type":"text"},{"id":"fromDate","label":"من","type":"date"},{"id":"toDate","label":"إلى","type":"date"},{"id":"team","label":"الفريق","type":"text"},{"id":"season","label":"الموسم","type":"text"},{"id":"currentStrengths","label":"نقطة الانطلاق — نقاط القوة الحالية","type":"long"},{"id":"developmentPriorities","label":"نقطة الانطلاق — الأولويات التي يجب تطويرها","type":"long"},{"id":"goalsTable","label":"جدول الأهداف","type":"table","columns":[{"id":"goal","label":"الهدف (محدد وقابل للقياس)","type":"text"},{"id":"actions","label":"الإجراءات / التمارين","type":"text"},{"id":"support","label":"الدعم المطلوب","type":"text"},{"id":"deadline","label":"الموعد النهائي","type":"date"},{"id":"progressPercent","label":"نسبة التقدم","type":"number"}],"rows":3},{"id":"reviewsTable","label":"جدول المراجعات","type":"table","columns":[{"id":"reviewDate","label":"تاريخ المراجعة","type":"date"},{"id":"progressObserved","label":"التقدم الملاحظ","type":"text"},{"id":"nextStep","label":"الخطوة التالية","type":"text"}],"rows":3},{"id":"playerCommentsCommitment","label":"تعليقات اللاعب والتزامه","type":"long"},{"id":"playerSignature","label":"توقيع اللاعب","type":"signature"},{"id":"coachSignature","label":"توقيع المدرب","type":"signature"},{"id":"guardianSignature","label":"توقيع الولي / الوصي","type":"signature"}]},{"id":"player-medical-card","code":"08","title":"بطاقة اللاعب والمعلومات الطبية","category":"admin","description":"سري — يحفظ في مكان آمن.","sensitive":true,"playerLinked":true,"fields":[{"id":"lastName","label":"اللقب","type":"text","section":"المعلومات الشخصية"},{"id":"firstName","label":"الاسم","type":"text","section":"المعلومات الشخصية"},{"id":"photo","label":"صورة","type":"photo","section":"المعلومات الشخصية"},{"id":"birthDate","label":"تاريخ الميلاد","type":"date","section":"المعلومات الشخصية"},{"id":"nationality","label":"الجنسية","type":"text","section":"المعلومات الشخصية"},{"id":"phone","label":"الهاتف","type":"text","section":"المعلومات الشخصية"},{"id":"address","label":"العنوان","type":"text","section":"المعلومات الشخصية"},{"id":"email","label":"البريد الإلكتروني","type":"text","section":"المعلومات الشخصية"},{"id":"schoolProfession","label":"المدرسة / المهنة","type":"text","section":"المعلومات الشخصية"},{"id":"licenceNumber","label":"رقم الرخصة","type":"text","section":"المعلومات الشخصية"},{"id":"ageGroup","label":"الفئة العمرية","type":"text","section":"المعلومات الشخصية"},{"id":"position","label":"المركز / المراكز","type":"text","section":"كرة القدم"},{"id":"preferredFoot","label":"القدم المفضلة","type":"select","options":["يمين","يسار"],"section":"كرة القدم"},{"id":"shirtNumber","label":"رقم القميص","type":"number","section":"كرة القدم"},{"id":"heightCm","label":"الطول (سم)","type":"number","section":"كرة القدم"},{"id":"weightKg","label":"الوزن (كغ)","type":"number","section":"كرة القدم"},{"id":"previousClubs","label":"الأندية السابقة","type":"text","section":"كرة القدم"},{"id":"guardianName","label":"الاسم","type":"text","section":"الولي / الوصي (للقاصرين)"},{"id":"guardianRelation","label":"صلة القرابة","type":"text","section":"الولي / الوصي (للقاصرين)"},{"id":"guardianPhone","label":"الهاتف","type":"text","section":"الولي / الوصي (للقاصرين)"},{"id":"guardianEmail","label":"البريد الإلكتروني","type":"text","section":"الولي / الوصي (للقاصرين)"},{"id":"emergencyName","label":"الاسم","type":"text","section":"جهة الاتصال في حالات الطوارئ"},{"id":"emergencyRelation","label":"صلة القرابة","type":"text","section":"جهة الاتصال في حالات الطوارئ"},{"id":"emergencyPhone","label":"الهاتف","type":"text","section":"جهة الاتصال في حالات الطوارئ"},{"id":"bloodType","label":"فصيلة الدم","type":"select","options":["A+","A−","B+","B−","AB+","AB−","O+","O−"],"section":"المعلومات الطبية"},{"id":"allergies","label":"الحساسية","type":"text","section":"المعلومات الطبية"},{"id":"chronicConditions","label":"أمراض مزمنة (الربو، السكري…)","type":"text","section":"المعلومات الطبية"},{"id":"currentMedication","label":"الأدوية الحالية","type":"text","section":"المعلومات الطبية"},{"id":"previousInjuriesSurgeries","label":"الإصابات / العمليات السابقة","type":"text","section":"المعلومات الطبية"},{"id":"lastMedicalCheck","label":"آخر فحص طبي","type":"date","section":"المعلومات الطبية"},{"id":"doctor","label":"الطبيب (الاسم والهاتف)","type":"text","section":"المعلومات الطبية"},{"id":"insuranceNumber","label":"رقم التأمين","type":"text","section":"المعلومات الطبية"},{"id":"consentFirstAid","label":"أوافق على تقديم الإسعافات الأولية والرعاية الطبية الطارئة عند الحاجة","type":"check","section":"الموافقات"},{"id":"consentMedia","label":"أوافق على التقاط الصور / الفيديوهات لأغراض تواصل النادي","type":"check","section":"الموافقات"},{"id":"confirmAccuracy","label":"أؤكد صحة المعلومات المذكورة أعلاه","type":"check","section":"الموافقات"},{"id":"playerSignature","label":"توقيع اللاعب","type":"signature","section":"الموافقات"},{"id":"guardianSignature","label":"توقيع الولي / الوصي","type":"signature","section":"الموافقات"},{"id":"date","label":"التاريخ","type":"date","section":"الموافقات"},{"id":"additionalInfo","label":"معلومات إضافية (للمدرب)","type":"long"}]},{"id":"attendance-register","code":"09","title":"سجل الحضور","category":"followup","description":"حضور التدريبات لمدة شهر.","fields":[{"id":"team","label":"الفريق","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"month","label":"الشهر","type":"text"},{"id":"season","label":"الموسم","type":"text"},{"id":"coach","label":"المدرب","type":"text"},{"id":"sessionDates","label":"تواريخ الحصص","type":"table","columns":[{"id":"sessionDate","label":"تاريخ الحصة","type":"date"}],"fixedRows":["حصة 1","حصة 2","حصة 3","حصة 4","حصة 5","حصة 6","حصة 7","حصة 8","حصة 9","حصة 10","حصة 11","حصة 12","حصة 13","حصة 14","حصة 15","حصة 16"]},{"id":"attendanceTable","label":"جدول الحضور","type":"table","columns":[{"id":"player","label":"اللاعب","type":"text"},{"id":"session1","label":"حصة 1","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session2","label":"حصة 2","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session3","label":"حصة 3","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session4","label":"حصة 4","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session5","label":"حصة 5","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session6","label":"حصة 6","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session7","label":"حصة 7","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session8","label":"حصة 8","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session9","label":"حصة 9","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session10","label":"حصة 10","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session11","label":"حصة 11","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session12","label":"حصة 12","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session13","label":"حصة 13","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session14","label":"حصة 14","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session15","label":"حصة 15","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"session16","label":"حصة 16","type":"select","options":["P حاضر","A غائب","E غياب بعذر","I مصاب","L متأخر"]},{"id":"presentTotal","label":"حاضر (المجموع)","type":"number","computed":"count of sessions marked P"},{"id":"attendancePercent","label":"%","type":"number","computed":"presentTotal / sessions held * 100"}],"rows":20}]},{"id":"match-sheet","code":"10","title":"ورقة المباراة","category":"match","description":"التشكيلة والبدلاء وخطة المباراة.","fields":[{"id":"competition","label":"المسابقة","type":"text"},{"id":"opponent","label":"المنافس","type":"text"},{"id":"date","label":"التاريخ","type":"date"},{"id":"kickoffTime","label":"انطلاق المباراة","type":"time"},{"id":"venue","label":"الملعب","type":"text"},{"id":"homeAway","label":"داخل الأرض / خارج الأرض","type":"select","options":["داخل الأرض","خارج الأرض"]},{"id":"meetingTime","label":"وقت التجمع","type":"time"},{"id":"kit","label":"الطقم","type":"text"},{"id":"formation","label":"الخطة","type":"text"},{"id":"lineupPitch","label":"التشكيلة الأساسية","type":"pitch"},{"id":"startersTable","label":"جدول الأساسيين","type":"table","columns":[{"id":"number","label":"الرقم","type":"number"},{"id":"player","label":"اللاعب","type":"text"},{"id":"position","label":"المركز","type":"text"},{"id":"roleInstructions","label":"الدور / التعليمات","type":"text"}],"rows":11},{"id":"captain","label":"القائد / نائب القائد","type":"text"},{"id":"keyMessages","label":"الرسائل الرئيسية للفريق","type":"long"},{"id":"substitutesTable","label":"جدول البدلاء","type":"table","columns":[{"id":"number","label":"الرقم","type":"number"},{"id":"player","label":"اللاعب","type":"text"},{"id":"position","label":"المركز","type":"text"}],"rows":9},{"id":"substitutionsTable","label":"جدول التبديلات","type":"table","columns":[{"id":"minute","label":"الدقيقة","type":"number"},{"id":"playerOut","label":"خروج","type":"text"},{"id":"playerIn","label":"دخول","type":"text"}],"rows":9},{"id":"setPieceTakersTable","label":"منفذو الكرات الثابتة","type":"table","columns":[{"id":"taker","label":"المنفذ(ون)","type":"text"}],"fixedRows":["الركنيات (اليسار)","الركنيات (اليمين)","الضربات الحرة (المباشرة)","الضربات الحرة (الجانبية)","ركلات الجزاء","رميات التماس الطويلة"]},{"id":"halfTimeNotes","label":"ملاحظات الاستراحة","type":"long"},{"id":"fullTimeNotes","label":"ملاحظات نهاية المباراة","type":"long"},{"id":"result","label":"النتيجة","type":"text"},{"id":"scorers","label":"الهدافون","type":"text"}]},{"id":"match-report","code":"11","title":"تقرير المباراة","category":"match","description":"النتيجة والوقائع الرئيسية والتحليل.","fields":[{"id":"competition","label":"المسابقة","type":"text"},{"id":"opponent","label":"المنافس","type":"text"},{"id":"date","label":"التاريخ","type":"date"},{"id":"venue","label":"الملعب","type":"text"},{"id":"halfTimeScore","label":"الشوط الأول (النتيجة)","type":"text"},{"id":"finalScore","label":"النتيجة النهائية","type":"text"},{"id":"formation","label":"الخطة","type":"text"},{"id":"weatherPitch","label":"الطقس / أرضية الملعب","type":"text"},{"id":"goalsTable","label":"جدول الأهداف","type":"table","columns":[{"id":"minute","label":"الدقيقة","type":"number"},{"id":"team","label":"الفريق","type":"select","options":["نحن","المنافس"]},{"id":"scorer","label":"المسجل","type":"text"},{"id":"assist","label":"صاحب التمريرة الحاسمة","type":"text"},{"id":"method","label":"الطريقة","type":"select","options":["لعب مفتوح","كرة ثابتة","جزاء"]}],"rows":6},{"id":"statsTable","label":"جدول الإحصائيات","type":"table","columns":[{"id":"us","label":"نحن","type":"number"},{"id":"them","label":"المنافس","type":"number"}],"fixedRows":["التسديدات","التسديدات على المرمى","الفرص الخطيرة","الركنيات","الأخطاء","التسلل","الاستحواذ (تقديري) %"]},{"id":"cardsInjuriesTable","label":"جدول البطاقات والإصابات","type":"table","columns":[{"id":"minute","label":"الدقيقة","type":"number"},{"id":"player","label":"اللاعب","type":"text"},{"id":"type","label":"أصفر / أحمر / إصابة","type":"select","options":["أصفر","أحمر","إصابة"]}],"rows":7},{"id":"momentsAnalysisTable","label":"التحليل حسب لحظات اللعب","type":"table","columns":[{"id":"worked","label":"ما نجح","type":"long"},{"id":"improve","label":"ما يجب تحسينه","type":"long"}],"fixedRows":["الاستحواذ على الكرة","دون كرة","التحول الهجومي","التحول الدفاعي","الكرات الثابتة"]},{"id":"playerRatingsTable","label":"جدول تقييم اللاعبين","type":"table","columns":[{"id":"player","label":"اللاعب","type":"text"},{"id":"minute","label":"الدقيقة","type":"number"},{"id":"rating","label":"التقييم 1–10","type":"number"},{"id":"comment","label":"تعليق","type":"text"}],"rows":18},{"id":"manOfMatch","label":"أفضل لاعب في المباراة","type":"text"},{"id":"nextSessionPriority","label":"أولوية الحصة القادمة","type":"text"},{"id":"generalComment","label":"تعليق عام","type":"long"}]},{"id":"opponent-scouting-report","code":"12","title":"تقرير رصد المنافس","category":"match","description":"اعرف منافسك قبل أن تواجهه.","fields":[{"id":"opponent","label":"المنافس","type":"text"},{"id":"competition","label":"المسابقة","type":"text"},{"id":"scout","label":"الراصد","type":"text"},{"id":"scoutedMatch","label":"المباراة المرصودة","type":"text"},{"id":"date","label":"التاريخ","type":"date"},{"id":"usualFormation","label":"الخطة المعتادة","type":"text"},{"id":"formationPitch","label":"الخطة وأنماط اللعب","type":"pitch"},{"id":"playingStyle","label":"أسلوب اللعب","type":"long"},{"id":"coachBench","label":"المدرب / سلوك الدكة","type":"long"},{"id":"formResults","label":"المستوى / آخر النتائج","type":"long"},{"id":"pitchConditions","label":"أرضية الملعب / الظروف","type":"text"},{"id":"keyPlayersTable","label":"جدول اللاعبين المؤثرين","type":"table","columns":[{"id":"number","label":"الرقم","type":"number"},{"id":"name","label":"الاسم","type":"text"},{"id":"position","label":"المركز","type":"text"},{"id":"strengths","label":"نقاط القوة","type":"text"},{"id":"weaknesses","label":"نقاط الضعف","type":"text"}],"rows":6},{"id":"buildUp","label":"البناء","type":"long","section":"عند الاستحواذ"},{"id":"progression","label":"التقدم","type":"long","section":"عند الاستحواذ"},{"id":"finalThird","label":"الثلث الأخير","type":"long","section":"عند الاستحواذ"},{"id":"defensiveBlock","label":"كتلة الدفاع","type":"select","options":["ضغط عالٍ","كتلة متوسطة","كتلة منخفضة"],"section":"دون كرة"},{"id":"pressingTriggers","label":"محفزات الضغط","type":"long","section":"دون كرة"},{"id":"spacesLeft","label":"المساحات التي يتركونها","type":"long","section":"دون كرة"},{"id":"afterLosingBall","label":"بعد فقدان الكرة","type":"long","section":"التحولات"},{"id":"afterWinningBall","label":"بعد استرجاع الكرة","type":"long","section":"التحولات"},{"id":"attackingSetPieces","label":"هجومية","type":"long","section":"الكرات الثابتة"},{"id":"defensiveSetPieces","label":"دفاعية","type":"long","section":"الكرات الثابتة"},{"id":"howWeAttack","label":"كيف نهاجمهم","type":"long","section":"خطتنا للمباراة"},{"id":"howWeDefend","label":"كيف ندافع","type":"long","section":"خطتنا للمباراة"}]},{"id":"set-pieces-plan","code":"13","title":"خطة الكرات الثابتة","category":"match","description":"الخطط والأدوار هجومياً ودفاعياً.","fields":[{"id":"cornerRightPitch","label":"ركنية — اليمين — الرسم","type":"pitch","section":"هجومياً","halfPitch":true},{"id":"cornerRightPlanSignal","label":"ركنية — اليمين — الخطة / الإشارة","type":"text","section":"هجومياً"},{"id":"cornerRightKeyRoles","label":"ركنية — اليمين — الأدوار الرئيسية","type":"long","section":"هجومياً"},{"id":"cornerLeftPitch","label":"ركنية — اليسار — الرسم","type":"pitch","section":"هجومياً","halfPitch":true},{"id":"cornerLeftPlanSignal","label":"ركنية — اليسار — الخطة / الإشارة","type":"text","section":"هجومياً"},{"id":"cornerLeftKeyRoles","label":"ركنية — اليسار — الأدوار الرئيسية","type":"long","section":"هجومياً"},{"id":"freeKickWidePitch","label":"ضربة حرة — جانبية — الرسم","type":"pitch","section":"هجومياً","halfPitch":true},{"id":"freeKickWidePlanSignal","label":"ضربة حرة — جانبية — الخطة / الإشارة","type":"text","section":"هجومياً"},{"id":"freeKickWideKeyRoles","label":"ضربة حرة — جانبية — الأدوار الرئيسية","type":"long","section":"هجومياً"},{"id":"freeKickCentralPitch","label":"ضربة حرة — في المحور — الرسم","type":"pitch","section":"هجومياً","halfPitch":true},{"id":"freeKickCentralPlanSignal","label":"ضربة حرة — في المحور — الخطة / الإشارة","type":"text","section":"هجومياً"},{"id":"freeKickCentralKeyRoles","label":"ضربة حرة — في المحور — الأدوار الرئيسية","type":"long","section":"هجومياً"},{"id":"defensiveSystem","label":"نظام الدفاع","type":"select","options":["دفاع منطقة","رجل لرجل","مختلط"],"section":"دفاعياً"},{"id":"defendingCornersPitch","label":"الدفاع في الركنيات — الرسم","type":"pitch","section":"دفاعياً","halfPitch":true},{"id":"defendingCornersPlanSignal","label":"الدفاع في الركنيات — الخطة / الإشارة","type":"text","section":"دفاعياً"},{"id":"defendingCornersKeyRoles","label":"الدفاع في الركنيات — الأدوار الرئيسية","type":"long","section":"دفاعياً"},{"id":"defendingFreeKicksPitch","label":"الدفاع في الضربات الحرة — الرسم","type":"pitch","section":"دفاعياً","halfPitch":true},{"id":"defendingFreeKicksPlanSignal","label":"الدفاع في الضربات الحرة — الخطة / الإشارة","type":"text","section":"دفاعياً"},{"id":"defendingFreeKicksKeyRoles","label":"الدفاع في الضربات الحرة — الأدوار الرئيسية","type":"long","section":"دفاعياً"},{"id":"penaltyOrderTable","label":"ترتيب منفذي ركلات الجزاء","type":"table","columns":[{"id":"player","label":"اللاعب","type":"text"}],"fixedRows":["1","2","3","4","5"]},{"id":"longThrowPlan","label":"رميات التماس — خطة الرمية الطويلة","type":"long"},{"id":"rolesTable","label":"جدول الأدوار","type":"table","columns":[{"id":"player","label":"اللاعب","type":"text"},{"id":"attackingCorners","label":"الركنيات الهجومية","type":"text"},{"id":"defensiveCorners","label":"الركنيات الدفاعية","type":"text"},{"id":"freeKicks","label":"الضربات الحرة","type":"text"}],"rows":8}]},{"id":"season-statistics","code":"14","title":"إحصائيات الموسم ودقائق اللعب","category":"followup","description":"تابع كل لاعب طوال الموسم.","fields":[{"id":"team","label":"الفريق","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"season","label":"الموسم","type":"text"},{"id":"matchesPlayed","label":"المباريات الملعوبة","type":"number"},{"id":"totalAvailableMinutes","label":"مجموع الدقائق المتاحة","type":"number"},{"id":"statsTable","label":"جدول الإحصائيات","type":"table","columns":[{"id":"number","label":"الرقم","type":"number"},{"id":"player","label":"اللاعب","type":"text"},{"id":"position","label":"المركز","type":"text"},{"id":"callUps","label":"الاستدعاءات","type":"number"},{"id":"starts","label":"أساسي","type":"number"},{"id":"subAppearances","label":"دخول كبديل","type":"number"},{"id":"minutes","label":"الدقائق","type":"number"},{"id":"minutesPercent","label":"نسبة الدقائق","type":"number","computed":"minutes / totalAvailableMinutes * 100"},{"id":"goals","label":"الأهداف","type":"number"},{"id":"assists","label":"التمريرات الحاسمة","type":"number"},{"id":"yellowCards","label":"إنذار","type":"number"},{"id":"redCards","label":"طرد","type":"number"},{"id":"cleanSheets","label":"شباك نظيفة (حارس)","type":"number"},{"id":"averageRating","label":"متوسط التقييم","type":"number"}],"rows":22}]},{"id":"physical-tests","code":"15","title":"سجل الاختبارات البدنية","category":"evaluation","description":"اختبارات موحدة لمتابعة التطور.","fields":[{"id":"team","label":"الفريق","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"testDate","label":"تاريخ الاختبار","type":"date"},{"id":"testNumber","label":"رقم الاختبار","type":"number"},{"id":"surfaceWeather","label":"الأرضية والطقس","type":"text"},{"id":"tester","label":"المختبر (المشرف على الاختبار)","type":"text"},{"id":"testsTable","label":"جدول الاختبارات","type":"table","columns":[{"id":"player","label":"اللاعب","type":"text"},{"id":"heightCm","label":"الطول (سم)","type":"number"},{"id":"weightKg","label":"الوزن (كغ)","type":"number"},{"id":"sprint10m","label":"عدو 10م (ث)","type":"number"},{"id":"sprint30m","label":"عدو 30م (ث)","type":"number"},{"id":"agilitySeconds","label":"اختبار الرشاقة (ث)","type":"number"},{"id":"verticalJumpCm","label":"الوثب العمودي (سم)","type":"number"},{"id":"standingLongJumpCm","label":"الوثب الطويل من الثبات (سم)","type":"number"},{"id":"endurance","label":"اختبار التحمل (المستوى / م)","type":"text"},{"id":"flexibilityCm","label":"المرونة (سم)","type":"number"},{"id":"notes","label":"ملاحظات","type":"text"}],"rows":20}]},{"id":"training-load-readiness","code":"16","title":"الحمل التدريبي والجاهزية","category":"followup","description":"مقياس الجهد المدرك للحصة والجاهزية اليومية للاعب. نموذج أسبوعي لكل لاعب.","playerLinked":true,"fields":[{"id":"player","label":"اللاعب","type":"text"},{"id":"team","label":"الفريق","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"weekFrom","label":"الأسبوع من","type":"date"},{"id":"weekTo","label":"إلى","type":"date"},{"id":"weekTable","label":"جدول الأسبوع","type":"table","columns":[{"id":"session","label":"الحصة","type":"text"},{"id":"sessionMinutes","label":"دقيقة الحصة","type":"number"},{"id":"effort","label":"الجهد 0–10 (CR-10)","type":"number"},{"id":"load","label":"الحمل (دقيقة × الجهد)","type":"number","computed":"sessionMinutes * effort"},{"id":"sleep","label":"النوم","type":"rating"},{"id":"fatigue","label":"التعب","type":"rating"},{"id":"muscleSoreness","label":"الألم العضلي","type":"rating"},{"id":"stress","label":"التوتر","type":"rating"},{"id":"mood","label":"المزاج","type":"rating"},{"id":"notes","label":"ملاحظات","type":"text"}],"fixedRows":["الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت","الأحد"]},{"id":"weeklyLoad","label":"الحمل الأسبوعي (وحدة)","type":"number"},{"id":"previousWeekLoad","label":"الأسبوع السابق (وحدة)","type":"number"},{"id":"changePercent","label":"نسبة التغير","type":"number"},{"id":"coachComment","label":"تعليق المدرب","type":"text"},{"id":"notes","label":"ملاحظات","type":"long"}]},{"id":"injury-return-report","code":"17","title":"تقرير الإصابة والعودة إلى اللعب","category":"followup","description":"سجّل الحادثة وكل مرحلة من مراحل العودة.","sensitive":true,"playerLinked":true,"fields":[{"id":"player","label":"اللاعب","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"injuryDate","label":"التاريخ","type":"date"},{"id":"injuryTime","label":"الوقت","type":"time"},{"id":"context","label":"سياق الإصابة","type":"select","options":["تدريب","مباراة"]},{"id":"venue","label":"المكان","type":"text"},{"id":"reportedBy","label":"المُبلِّغ","type":"text"},{"id":"injuryLocation","label":"مكان الإصابة","type":"multiselect","options":["الرأس / الوجه","الرقبة","الكتف","الذراع / المرفق","المعصم / اليد","الظهر","الورك / الفخذ الداخلي","الفخذ (الأمامي)","الفخذ (الخلفي)","الركبة","الساق / ربلة الساق","الكاحل","القدم"]},{"id":"side","label":"الجهة","type":"select","options":["يسار","يمين"]},{"id":"mechanism","label":"آلية الإصابة","type":"select","options":["باحتكاك","دون احتكاك"]},{"id":"whatHappened","label":"ماذا حدث؟","type":"long"},{"id":"immediateActions","label":"الإجراءات الفورية","type":"multiselect","options":["تقديم الإسعافات الأولية","إخراجه من اللعب","ثلج / ضغط","معاينة من طبيب / معالج","نقل إلى المستشفى","إبلاغ الولي"]},{"id":"diagnosis","label":"التشخيص (من مختص صحي)","type":"text"},{"id":"expectedAbsence","label":"مدة الغياب المتوقعة","type":"text"},{"id":"returnTable","label":"جدول العودة إلى اللعب","type":"table","columns":[{"id":"startDate","label":"البداية","type":"date"},{"id":"endDate","label":"الإنهاء","type":"date"},{"id":"supervisedBy","label":"بإشراف","type":"text"}],"fixedRows":["1 الراحة والعلاج","2 نشاط خفيف دون كرة ودون احتكاك","3 تدريب فردي بالكرة","4 تدريب جماعي دون احتكاك","5 تدريب كامل","6 العودة إلى المباريات"]},{"id":"medicalClearance","label":"الإذن الطبي (توقيع)","type":"signature"},{"id":"coachSignature","label":"توقيع المدرب","type":"signature"},{"id":"signatureDate","label":"التاريخ","type":"date"}]},{"id":"player-parent-meeting","code":"18","title":"لقاء اللاعب / الولي","category":"admin","description":"توثيق واضح لكل لقاء فردي.","sensitive":true,"playerLinked":true,"fields":[{"id":"date","label":"التاريخ","type":"date"},{"id":"player","label":"اللاعب","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"coach","label":"المدرب","type":"text"},{"id":"attendees","label":"الحاضرون","type":"text"},{"id":"meetingType","label":"نوع اللقاء","type":"select","options":["مراجعة التطور","مشكلة","ملاحظات"]},{"id":"positives","label":"النقاط الإيجابية","type":"long"},{"id":"topicsDiscussed","label":"المواضيع التي نوقشت","type":"long"},{"id":"playerView","label":"رأي اللاعب","type":"long"},{"id":"guardianView","label":"رأي الولي","type":"long"},{"id":"actionsTable","label":"جدول الإجراءات المتفق عليها","type":"table","columns":[{"id":"action","label":"الإجراء المتفق عليه","type":"text"},{"id":"responsible","label":"المسؤول","type":"text"},{"id":"dueDate","label":"الموعد","type":"date"}],"rows":5},{"id":"nextMeeting","label":"اللقاء القادم","type":"date"},{"id":"notes","label":"ملاحظات","type":"text"},{"id":"playerSignature","label":"توقيع اللاعب","type":"signature"},{"id":"guardianSignature","label":"توقيع الولي / الوصي","type":"signature"},{"id":"coachSignature","label":"توقيع المدرب","type":"signature"}]},{"id":"coach-self-evaluation","code":"19","title":"التقييم الذاتي للمدرب","category":"evaluation","description":"خمس دقائق بعد الحصة لتدرب بشكل أفضل. كل معيار: تقييم 1–5 مع ملاحظات.","fields":[{"id":"date","label":"التاريخ","type":"date"},{"id":"team","label":"الفريق","type":"text"},{"id":"ageGroup","label":"الفئة العمرية","type":"text"},{"id":"topic","label":"الموضوع","type":"text"},{"id":"goalAchievement","label":"تحقيق هدف الحصة","type":"ratingComment","section":"تدريبي"},{"id":"organisationTransitions","label":"التنظيم والانتقال بين التمارين","type":"ratingComment","section":"تدريبي"},{"id":"activePlayingTime","label":"وقت اللعب الفعلي (انتظار قليل)","type":"ratingComment","section":"تدريبي"},{"id":"suitableIntensity","label":"شدة مناسبة للمجموعة","type":"ratingComment","section":"تدريبي"},{"id":"playerEngagement","label":"انخراط اللاعبين واستمتاعهم","type":"ratingComment","section":"تدريبي"},{"id":"explanationClarity","label":"وضوح الشرح والعرض","type":"ratingComment","section":"تدريبي"},{"id":"feedbackQuality","label":"ملاحظات دقيقة وإيجابية","type":"ratingComment","section":"تدريبي"},{"id":"questioning","label":"استخدام الأسئلة (الاكتشاف الموجَّه)","type":"ratingComment","section":"تدريبي"},{"id":"individualAttention","label":"الاهتمام الفردي بكل لاعب","type":"ratingComment","section":"تدريبي"},{"id":"safety","label":"السلامة","type":"ratingComment","section":"تدريبي"},{"id":"checklist","label":"قائمة تحقق","type":"multiselect","options":["خطة مكتوبة","المعدات جاهزة","البداية في الموعد","فترات شرب الماء","الختام بمباراة","نقاش ختامي مع اللاعبين"],"section":"قبل الحصة وأثناءها"},{"id":"whatWorked","label":"ما الذي نجح؟","type":"long","section":"قبل الحصة وأثناءها"},{"id":"whatToChange","label":"ما الذي سأغيره؟","type":"long","section":"قبل الحصة وأثناءها"},{"id":"standoutPlayers","label":"لاعبون تميزوا / يحتاجون دعماً","type":"long","section":"قبل الحصة وأثناءها"},{"id":"nextSessionAdjustments","label":"تعديلات للحصة القادمة","type":"long","section":"قبل الحصة وأثناءها"}]},{"id":"tactical-board","code":"20","title":"اللوحة التكتيكية","category":"planning","description":"ملاعب فارغة لرسم الخطط والتحركات والتمارين.","fields":[{"id":"topic","label":"الموضوع","type":"text","section":"الصفحة 1"},{"id":"team","label":"الفريق","type":"text","section":"الصفحة 1"},{"id":"date","label":"التاريخ","type":"date","section":"الصفحة 1"},{"id":"fullPitch","label":"ملعب كامل عمودي","type":"pitch","section":"الصفحة 1"},{"id":"notes","label":"ملاحظات","type":"long","section":"الصفحة 1"},{"id":"topic2","label":"الموضوع","type":"text","section":"الصفحة 2"},{"id":"team2","label":"الفريق","type":"text","section":"الصفحة 2"},{"id":"date2","label":"التاريخ","type":"date","section":"الصفحة 2"},{"id":"halfPitchRight","label":"نصف ملعب (يمين)","type":"pitch","section":"الصفحة 2","halfPitch":true},{"id":"halfPitchLeft","label":"نصف ملعب (يسار)","type":"pitch","section":"الصفحة 2","halfPitch":true},{"id":"notesRight","label":"ملاحظات (تحت نصف الملعب الأول)","type":"long","section":"الصفحة 2"},{"id":"notesLeft","label":"ملاحظات (تحت نصف الملعب الثاني)","type":"long","section":"الصفحة 2"},{"id":"trainingAreaRight","label":"منطقة تدريب منقطة (يمين)","type":"pitch","section":"الصفحة 2"},{"id":"trainingAreaLeft","label":"منطقة تدريب منقطة (يسار)","type":"pitch","section":"الصفحة 2"}]}],"categories":[{"id":"planning","labelAr":"التخطيط","labelFr":"Planification"},{"id":"evaluation","labelAr":"التقييم والتطوير","labelFr":"Évaluation et développement"},{"id":"match","labelAr":"يوم المباراة","labelFr":"Jour de match"},{"id":"followup","labelAr":"المتابعة","labelFr":"Suivi"},{"id":"admin","labelAr":"الإدارة","labelFr":"Administration"}]};
+const FORMS = BAG_DEFS.forms, CATS = BAG_DEFS.categories;
+const defById = id => FORMS.find(f => f.id === id) || null;
+const catLabel = id => (CATS.find(c => c.id === id) || {}).labelAr || id;
+let view = "list", editingId = null;
+let search = "", catFilter = "", savedSearch = "", savedFilter = "";
+let pitchTool = "own", selMarker = null; // {fieldId, index}
+let saveTimer = null, lastSavedAt = "";
+
+function bagState(){
+  if(!db.bag || typeof db.bag !== "object") db.bag = {};
+  const b = db.bag;
+  b.forms = Array.isArray(b.forms) ? b.forms : [];
+  b.deletions = Array.isArray(b.deletions) ? b.deletions : [];
+  b.catMap = (b.catMap && typeof b.catMap === "object") ? b.catMap : {};
+  return b;
+}
+function emptyData(def){
+  const data = {};
+  def.fields.forEach(f => {
+    if(f.type === "table"){
+      const n = (f.fixedRows && f.fixedRows.length) || f.rows || 1;
+      data[f.id] = Array.from({length:n}, (_,i) => {
+        const row = {};
+        if(f.fixedRows) row._label = f.fixedRows[i];
+        (f.columns||[]).forEach(c => row[c.id] = c.type==="number" ? null : c.type==="rating" ? 0 : "");
+        return row;
+      });
+    }
+    else if(f.type === "multiselect") data[f.id] = [];
+    else if(f.type === "check") data[f.id] = false;
+    else if(f.type === "rating") data[f.id] = 0;
+    else if(f.type === "ratingComment") data[f.id] = {rating:0, comment:""};
+    else if(f.type === "pitch") data[f.id] = {markers:[]};
+    else if(f.type === "number") data[f.id] = null;
+    else data[f.id] = "";
+  });
+  return data;
+}
+function formHash(rec){ return JSON.stringify([rec.formType, rec.title, rec.status, rec.data]); }
+function isDirty(rec){ return formHash(rec) !== rec.syncHash; }
+function dirtyCount(){ const b=bagState(); return b.forms.filter(isDirty).length + b.deletions.length; }
+function currentRec(){ return bagState().forms.find(r => r.id === editingId) || null; }
+function teamForms(){
+  const tm = team();
+  return bagState().forms.filter(r => !r.teamId || r.teamId === tm.id);
+}
+function persist(){
+  try{ localStorage.setItem("nounStarCoach_v1", JSON.stringify(db)); }
+  catch(e){ toast("مساحة التخزين ممتلئة: صدّر نسخة احتياطية وخفف الصور", true); }
+  lastSavedAt = new Date().toLocaleTimeString("ar", {hour:"2-digit", minute:"2-digit"});
+  const el = $("#bagSavedAt"); if(el) el.textContent = "حُفظ على الجهاز " + lastSavedAt;
+}
+function persistSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(persist, 350); }
+function touch(rec){ rec.updatedAt = new Date().toISOString(); persistSoon(); }
+
+/* ---------- computed table columns ---------- */
+function computeCell(def, field, row, colId){
+  const rows = (currentRec() && currentRec().data[field.id]) || [];
+  if(colId === "load"){
+    const a = Number(row.sessionMinutes), b = Number(row.effort);
+    return (row.sessionMinutes!=null && row.sessionMinutes!=="" && row.effort!=null && row.effort!=="") ? a*b : "";
+  }
+  if(colId === "presentTotal"){
+    let n = 0;
+    Object.keys(row).forEach(k => { if(/^session\d+$/.test(k) && String(row[k]).trim().toUpperCase().startsWith("P")) n++; });
+    return n;
+  }
+  if(colId === "attendancePercent"){
+    const held = rows.length ? Object.keys(rows[0]).filter(k=>/^session\d+$/.test(k)).length : 0;
+    // sessions actually held = columns where at least one player has a mark
+    let heldCols = 0;
+    for(let i=1;i<=held;i++){ if(rows.some(r => String(r["session"+i]||"").trim())) heldCols++; }
+    if(!heldCols) return "";
+    return Math.round(computeCell(def, field, row, "presentTotal") / heldCols * 100) + "%";
+  }
+  if(colId === "minutesPercent"){
+    const total = rows.reduce((a,r)=>Math.max(a, Number(r.minutes)||0), 0);
+    if(!total || row.minutes==null || row.minutes==="") return "";
+    return Math.round(Number(row.minutes)/total*100) + "%";
+  }
+  return row[colId] ?? "";
+}
+
+/* ---------- field renderers (editor) ---------- */
+const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.4L12 17.4l-5.8 3 1.1-6.4L2.6 9.4l6.5-.9z"/></svg>';
+function starsHtml(fieldId, value, extra){
+  let h = '<div class="bag-stars" role="radiogroup" aria-label="تقييم من 5">';
+  for(let i=1;i<=5;i++) h += `<button type="button" class="${value>=i?"on":""}" data-bag-star="${esc(fieldId)}" data-val="${i}" ${extra||""} aria-label="${i} من 5">${STAR}</button>`;
+  return h + `<span class="subtle">${value?value+" / 5":""}</span></div>`;
+}
+function fieldHtml(def, f, rec){
+  const v = rec.data[f.id];
+  const wide = ["long","table","pitch","signature","photo","ratingComment","multiselect"].includes(f.type);
+  let inner = "";
+  if(f.type === "text") inner = `<input data-bag-field="${f.id}" value="${esc(v||"")}">`;
+  else if(f.type === "long") inner = `<textarea data-bag-field="${f.id}">${esc(v||"")}</textarea>`;
+  else if(f.type === "date") inner = `<input type="date" data-bag-field="${f.id}" value="${esc(v||"")}">`;
+  else if(f.type === "time") inner = `<input type="time" data-bag-field="${f.id}" value="${esc(v||"")}">`;
+  else if(f.type === "number") inner = `<input type="number" inputmode="decimal" step="any" data-bag-field="${f.id}" value="${v==null?"":esc(v)}">`;
+  else if(f.type === "select") inner = `<select data-bag-field="${f.id}"><option value="">—</option>${(f.options||[]).map(o=>`<option ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
+  else if(f.type === "check") inner = `<label class="checkline"><input type="checkbox" data-bag-field="${f.id}" ${v?"checked":""}><span>${esc(f.label)}</span></label>`;
+  else if(f.type === "multiselect"){
+    const arr = Array.isArray(v) ? v : [];
+    inner = `<div class="bag-multi">${(f.options||[]).map(o=>`<button type="button" class="${arr.includes(o)?"on":""}" data-bag-multi="${f.id}" data-val="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  }
+  else if(f.type === "rating") inner = starsHtml(f.id, Number(v)||0);
+  else if(f.type === "ratingComment"){
+    const rc = (v && typeof v === "object") ? v : {rating:0, comment:""};
+    inner = starsHtml(f.id, Number(rc.rating)||0, 'data-rc="1"') +
+      `<input style="margin-top:7px" data-bag-rc-comment="${f.id}" placeholder="تعليق" value="${esc(rc.comment||"")}">`;
+  }
+  else if(f.type === "table") inner = tableHtml(def, f, rec);
+  else if(f.type === "pitch") inner = pitchHtml(f, rec);
+  else if(f.type === "signature") inner =
+    `<canvas class="bag-sig" data-bag-sig="${f.id}" width="640" height="220" aria-label="لوحة التوقيع"></canvas>
+     <div class="bag-tools"><button type="button" data-bag-sig-clear="${f.id}">مسح التوقيع</button><span class="subtle">وقّع بإصبعك داخل الإطار</span></div>`;
+  else if(f.type === "photo") inner =
+    `<input type="file" accept="image/*" data-bag-photo="${f.id}">
+     ${v?`<img class="bag-photo" src="${v}" alt="صورة النموذج"><div class="bag-tools"><button type="button" data-bag-photo-clear="${f.id}">حذف الصورة</button></div>`:""}`;
+  const label = f.type === "check" ? "" : `<label>${esc(f.label)}</label>`;
+  return `<div class="field ${wide?"bag-wide":""}">${label}${inner}</div>`;
+}
+function cellInput(def, f, row, ri, c){
+  const v = row[c.id];
+  const at = `data-bag-cell="${f.id}" data-row="${ri}" data-col="${c.id}" aria-label="${esc(c.label)}"`;
+  if(c.computed) return `<input readonly tabindex="-1" data-bag-computed="${f.id}" data-row="${ri}" data-col="${c.id}" value="${esc(computeCell(def,f,row,c.id))}">`;
+  if(c.type === "select") return `<select ${at}><option value="">—</option>${(c.options||[]).map(o=>`<option ${v===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
+  if(c.type === "date") return `<input type="date" ${at} value="${esc(v||"")}">`;
+  if(c.type === "time") return `<input type="time" ${at} value="${esc(v||"")}">`;
+  if(c.type === "number") return `<input type="number" inputmode="decimal" step="any" ${at} value="${v==null?"":esc(v)}">`;
+  if(c.type === "rating") return `<select ${at}><option value="0">—</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${Number(v)===n?"selected":""}>${n}</option>`).join("")}</select>`;
+  if(c.type === "long") return `<textarea ${at}>${esc(v||"")}</textarea>`;
+  return `<input ${at} value="${esc(v||"")}">`;
+}
+function tableHtml(def, f, rec){
+  const rows = Array.isArray(rec.data[f.id]) ? rec.data[f.id] : [];
+  const cols = f.columns || [];
+  const head = (f.fixedRows ? "<th></th>" : "") + cols.map(c=>`<th>${esc(c.label)}</th>`).join("") + (f.fixedRows ? "" : "<th></th>");
+  const body = rows.map((row,ri) =>
+    `<tr>${f.fixedRows?`<td class="bag-rowlabel">${esc(row._label||f.fixedRows[ri]||"")}</td>`:""}` +
+    cols.map(c=>`<td>${cellInput(def,f,row,ri,c)}</td>`).join("") +
+    (f.fixedRows?"":`<td><button type="button" class="danger small" data-bag-row-del="${f.id}" data-row="${ri}" aria-label="حذف الصف">حذف</button></td>`) +
+    `</tr>`).join("");
+  return `<div class="bag-tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>` +
+    (f.fixedRows ? "" : `<div class="bag-tools"><button type="button" data-bag-row-add="${f.id}">+ إضافة صف</button></div>`);
+}
+const MARKER_LABEL = {own:"لاعبنا", opp:"الخصم", ball:"كرة", cone:"قمع"};
+function pitchHtml(f, rec){
+  const markers = (rec.data[f.id] && rec.data[f.id].markers) || [];
+  const tools = Object.keys(MARKER_LABEL).map(k =>
+    `<button type="button" class="${pitchTool===k?"on":""}" data-bag-tool="${k}">+ ${MARKER_LABEL[k]}</button>`).join("");
+  const sel = selMarker && selMarker.fieldId === f.id ? markers[selMarker.index] : null;
+  return `<div class="bag-pitch ${f.halfPitch?"half":""}" data-bag-pitch="${f.id}" role="application" aria-label="ملعب تكتيكي: اضغط لوضع علامة واسحبها لتحريكها">
+    <div class="bag-pitch-mid"></div><div class="bag-pitch-circle"></div>
+    ${markers.map((m,i)=>`<button type="button" class="bag-marker ${m.type} ${selMarker&&selMarker.fieldId===f.id&&selMarker.index===i?"sel":""}" data-bag-marker="${f.id}" data-idx="${i}" style="left:${m.x}%;top:${m.y}%" aria-label="${MARKER_LABEL[m.type]||m.type}">${m.type==="ball"?"":esc(m.label||"")}${m.label&&m.type!=="ball"?"":(m.label?`<small>${esc(m.label)}</small>`:"")}</button>`).join("")}
+    </div>
+    <div class="bag-tools">${tools}
+      ${sel?`<input style="width:130px;min-height:38px" data-bag-marker-label="${f.id}" placeholder="اسم/رقم العلامة" value="${esc(sel.label||"")}">
+      <button type="button" class="danger" data-bag-marker-del="${f.id}">حذف العلامة</button>`:""}
+      ${markers.length?`<button type="button" data-bag-pitch-clear="${f.id}">مسح الملعب</button>`:""}
+    </div>
+    <p class="subtle">اختر نوع العلامة ثم اضغط على الملعب لوضعها، واسحبها لتحريكها.</p>`;
+}
+
+/* ---------- list view ---------- */
+function syncStatusHtml(){
+  const b = bagState(), ses = (typeof clubSession === "function") ? clubSession() : null;
+  const dirty = dirtyCount();
+  const last = b.lastSync ? new Date(b.lastSync).toLocaleString("ar") : "لم تتم بعد";
+  let msg = b.msg || "";
+  if(!msg){
+    if(!ses) msg = "نماذجك محفوظة على هذا الجهاز. اربط حساب المدرب/المدير من «الترتيب ← المزامنة مع موقع النادي» لتتزامن الحقيبة مع موقع النادي عند الاتصال.";
+    else if(!navigator.onLine) msg = "دون اتصال: العمل محلي، وستتزامن النماذج عند عودة الاتصال.";
+    else msg = "الحساب مرتبط: تُدفع نماذجك وتُسحب نماذج فئتك من موقع النادي عند المزامنة.";
+  }
+  return `<div class="card"><h3>حالة الحقيبة والمزامنة</h3>
+    <div class="notice ${b.msgError?"error":""}" role="status">${esc(msg)}</div>
+    <p class="subtle">الفريق الحالي: ${esc(team().name)} · نماذج محفوظة: ${teamForms().length} · بانتظار المزامنة: ${dirty} · آخر مزامنة: ${esc(last)} · الحساب: ${ses?esc(ses.email||"مرتبط"):"غير مرتبط"}</p>
+    <div class="row"><button class="primary small" type="button" data-bag-sync>مزامنة الحقيبة الآن</button>
+    ${ses?"":`<button class="secondary small" type="button" data-bag-gosync>ربط الحساب</button>`}</div></div>`;
+}
+function renderList(){
+  const q = search.trim().toLowerCase();
+  const forms = FORMS.filter(f =>
+    (!catFilter || f.category === catFilter) &&
+    (!q || (f.title+" "+f.description+" "+f.code).toLowerCase().includes(q)));
+  const cards = forms.map(f => `<button type="button" class="bag-card" data-bag-new="${f.id}">
+      <span class="row" style="align-items:flex-start"><span class="bag-code">${f.code}</span>
+      <span style="min-width:0;flex:1"><strong>${esc(f.title)}</strong><small>${esc(f.description)}</small>
+      <span class="row" style="margin-top:6px"><span class="pill">${esc(catLabel(f.category))}</span><span class="pill">${f.fields.length} حقلاً</span>${f.sensitive?'<span class="pill warn">حساس: لك وللمدير فقط</span>':""}</span>
+      </span></span></button>`).join("");
+  const sq = savedSearch.trim().toLowerCase();
+  const saved = teamForms()
+    .filter(r => (!savedFilter || r.status === savedFilter || r.formType === savedFilter) &&
+      (!sq || (r.title+" "+(defById(r.formType)||{}).title).toLowerCase().includes(sq)))
+    .sort((a,b) => (b.updatedAt||"").localeCompare(a.updatedAt||""));
+  const savedHtml = saved.length ? saved.map(r => {
+    const def = defById(r.formType);
+    return `<div class="item"><div class="avatar">${def?def.code:"؟"}</div>
+      <div class="item-main"><strong>${esc(r.title)}</strong>
+      <small>${esc(def?def.title:r.formType)} · ${r.status==="complete"?"مكتمل":"مسودة"} · ${new Date(r.updatedAt||r.createdAt).toLocaleString("ar")}
+      ${r.remoteId && !isDirty(r) ? ' · <span class="pill good">متزامن</span>' : ' · <span class="pill warn">على الجهاز</span>'}
+      ${r.conflict?' · <span class="pill bad">نسخة أحدث في الموقع</span>':""}</small></div>
+      <div class="bag-saved-actions">
+        <button class="primary small" type="button" data-bag-open="${r.id}">فتح</button>
+        <button class="mutedbtn small" type="button" data-bag-copy="${r.id}">نسخ</button>
+        <button class="secondary small" type="button" data-bag-print="${r.id}">طباعة</button>
+        <button class="secondary small" type="button" data-bag-export="${r.id}">JSON</button>
+        <button class="danger small" type="button" data-bag-del="${r.id}">حذف</button>
+      </div></div>`;
+  }).join("") : `<div class="empty">لا نماذج محفوظة بعد لهذا الفريق. اختر نموذجاً من الأعلى وابدأ.</div>`;
+  return `
+  <div class="bag-hero"><img src="${LOGO_DATA_URL}" alt="شعار نون ستار">
+    <div><small>NOUN STAR FOOTBALL CLUB</small><h2>حقيبة المدرب</h2>
+    <p>عشرون نموذجاً للتدريب والمباريات والتقييم والمتابعة، تعمل دون اتصال وتتزامن مع موقع النادي بحسابك.</p></div></div>
+  ${syncStatusHtml()}
+  <div class="card"><h3>النماذج العشرون</h3>
+    <div class="searchrow"><input id="bagSearch" placeholder="بحث في النماذج" aria-label="بحث في النماذج" value="${esc(search)}"></div>
+    <div class="bag-chips"><button type="button" class="${!catFilter?"active":""}" data-bag-cat="">الكل</button>
+    ${CATS.map(c=>`<button type="button" class="${catFilter===c.id?"active":""}" data-bag-cat="${c.id}">${esc(c.labelAr)}</button>`).join("")}</div>
+    <div class="bag-grid">${cards || '<div class="empty">لا نموذج يطابق البحث.</div>'}</div></div>
+  <div class="card"><h3>نماذجي المحفوظة</h3>
+    <div class="searchrow"><input id="bagSavedSearch" placeholder="بحث في المحفوظة" aria-label="بحث في المحفوظة" value="${esc(savedSearch)}">
+    <select id="bagSavedFilter" aria-label="فلترة المحفوظة">
+      <option value="">الكل</option><option value="draft" ${savedFilter==="draft"?"selected":""}>مسودات</option>
+      <option value="complete" ${savedFilter==="complete"?"selected":""}>مكتملة</option>
+      ${FORMS.map(f=>`<option value="${f.id}" ${savedFilter===f.id?"selected":""}>${f.code} ${esc(f.title)}</option>`).join("")}
+    </select></div>
+    <div class="list">${savedHtml}</div></div>`;
+}
+
+/* ---------- editor view ---------- */
+function renderEditor(){
+  const rec = currentRec(); if(!rec){ view="list"; return renderList(); }
+  const def = defById(rec.formType);
+  let body = "", lastSection = null, openGrid = false;
+  def.fields.forEach(f => {
+    if(f.section && f.section !== lastSection){
+      if(openGrid) body += "</div>";
+      body += `<h3 class="bag-section-title">${esc(f.section)}</h3><div class="bag-fields">`;
+      openGrid = true; lastSection = f.section;
+    } else if(!openGrid){ body += '<div class="bag-fields">'; openGrid = true; }
+    body += fieldHtml(def, f, rec);
+  });
+  if(openGrid) body += "</div>";
+  return `
+  <div class="bag-form-head"><img src="${LOGO_DATA_URL}" alt="شعار نون ستار">
+    <div style="min-width:0"><small>NOUN STAR FOOTBALL CLUB · حقيبة المدرب · نموذج ${def.code}</small>
+    <h2>${esc(def.title)}</h2><small>${esc(team().name)} · ${esc(catLabel(def.category))}${def.sensitive?" · حساس: يظهر لك وللمدير فقط في موقع النادي":""}</small></div></div>
+  <div class="card">
+    <div class="grid">
+      <div class="field"><label>عنوان النموذج المحفوظ</label><input id="bagTitle" value="${esc(rec.title)}" maxlength="200"></div>
+      <div class="field"><label>الحالة</label><select id="bagStatus">
+        <option value="draft" ${rec.status==="draft"?"selected":""}>مسودة</option>
+        <option value="complete" ${rec.status==="complete"?"selected":""}>مكتمل</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="mutedbtn small" type="button" data-bag-back>رجوع للحقيبة</button>
+      <button class="secondary small" type="button" data-bag-print="${rec.id}">طباعة / PDF</button>
+      <button class="secondary small" type="button" data-bag-export="${rec.id}">تصدير JSON</button>
+      <button class="mutedbtn small" type="button" data-bag-copy="${rec.id}">نسخ النموذج</button>
+      <button class="primary small" type="button" data-bag-sync>مزامنة الآن</button>
+      <button class="danger small" type="button" data-bag-del="${rec.id}">حذف</button>
+    </div>
+    <p class="subtle" id="bagSavedAt">${lastSavedAt?"حُفظ على الجهاز "+lastSavedAt:"الحفظ تلقائي على هذا الجهاز أثناء الكتابة"}</p>
+    ${rec.conflict?'<div class="notice error">توجد نسخة أحدث من هذا النموذج في موقع النادي. لم تُكتب فوق نسختك؛ راجعها في موقع النادي قبل المزامنة القادمة، فالمزامنة ستدفع نسختك هذه.</div>':""}
+    ${body}
+  </div>`;
+}
+window.renderBag = function(){
+  const root = $("#bagRoot"); if(!root) return;
+  bagState();
+  root.innerHTML = view === "editor" ? renderEditor() : renderList();
+  bindBag(root);
+  if(view === "editor") initSignatures();
+};
+
+/* ---------- actions ---------- */
+function newForm(formType){
+  const def = defById(formType); if(!def) return;
+  const today = new Date().toISOString().slice(0,10);
+  const rec = {
+    id: uid(), formType, title: def.title + " — " + today, status: "draft",
+    data: emptyData(def), teamId: team().id, teamName: team().name,
+    remoteId: null, syncHash: null, syncUpdatedAt: null, conflict: false,
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+  };
+  // Prefill coach/team/date where the form has those fields.
+  const st = team().settings || {};
+  if("coach" in rec.data && st.coach) rec.data.coach = st.coach;
+  if("team" in rec.data) rec.data.team = team().name;
+  if("date" in rec.data) rec.data.date = today;
+  bagState().forms.push(rec);
+  editingId = rec.id; view = "editor"; selMarker = null;
+  persist(); renderBag();
+  window.scrollTo({top:0});
+}
+function copyForm(id){
+  const src = bagState().forms.find(r=>r.id===id); if(!src) return;
+  const rec = JSON.parse(JSON.stringify(src));
+  rec.id = uid(); rec.remoteId = null; rec.syncHash = null; rec.syncUpdatedAt = null;
+  rec.conflict = false; rec.title = (src.title + " (نسخة)").slice(0,200);
+  rec.createdAt = rec.updatedAt = new Date().toISOString();
+  bagState().forms.push(rec); persist();
+  editingId = rec.id; view = "editor"; renderBag(); window.scrollTo({top:0});
+  toast("نُسخ النموذج");
+}
+function deleteForm(id){
+  const b = bagState(), rec = b.forms.find(r=>r.id===id); if(!rec) return;
+  if(!confirm("حذف «" + rec.title + "» نهائياً من هذا الجهاز" + (rec.remoteId ? " ومن موقع النادي عند المزامنة" : "") + "؟")) return;
+  if(rec.remoteId) b.deletions.push({remoteId: rec.remoteId, queuedAt: new Date().toISOString()});
+  b.forms = b.forms.filter(r=>r.id!==id);
+  if(editingId === id){ editingId = null; view = "list"; }
+  persist(); renderBag(); toast("حُذف النموذج");
+}
+function exportForm(id){
+  const rec = bagState().forms.find(r=>r.id===id); if(!rec) return;
+  const def = defById(rec.formType);
+  const payload = {
+    club: "NOUN STAR FOOTBALL CLUB", app: "NOUN STAR COACH PRO — حقيبة المدرب",
+    form_type: rec.formType, form_code: def?def.code:null, form_title: def?def.title:null,
+    title: rec.title, status: rec.status, team: rec.teamName || team().name,
+    remote_id: rec.remoteId || null, created_at: rec.createdAt, updated_at: rec.updatedAt,
+    exported_at: new Date().toISOString(), data: rec.data
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = "noun-star-coach-bag-" + rec.formType + "-" + new Date().toISOString().slice(0,10) + ".json";
+  a.click(); setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  toast("تم تجهيز ملف JSON");
+}
+
+/* ---------- print ---------- */
+function printValue(def, f, v){
+  if(v == null || v === "") return "—";
+  if(f.type === "check") return v ? "نعم" : "لا";
+  if(f.type === "multiselect") return (Array.isArray(v) && v.length) ? v.map(esc).join("، ") : "—";
+  if(f.type === "rating") return v ? v + " / 5" : "—";
+  if(f.type === "ratingComment"){
+    const rc = v || {};
+    return (rc.rating ? rc.rating + " / 5" : "—") + (rc.comment ? " — " + esc(rc.comment) : "");
+  }
+  if(f.type === "signature") return v ? `<img src="${v}" alt="التوقيع" style="max-height:90px;max-width:280px">` : "—";
+  if(f.type === "photo") return v ? `<img src="${v}" alt="صورة" style="max-width:100%;max-height:320px;border-radius:10px">` : "—";
+  if(f.type === "pitch"){
+    const markers = (v && v.markers) || [];
+    const colors = {own:"#0A0E7D", opp:"#c43d4c", ball:"#fff", cone:"#e07b24"};
+    return `<div class="bag-print-pitch ${f.halfPitch?"half":""}">${markers.map(m =>
+      `<span class="bag-print-marker" style="left:${m.x}%;top:${m.y}%;background:${colors[m.type]||"#333"};${m.type==="ball"?"color:#17245C;border-color:#999":""}">${esc(m.label||"")}</span>`).join("")}</div>` +
+      (markers.length ? "" : '<p class="subtle">ملعب فارغ</p>');
+  }
+  if(f.type === "table"){
+    const rows = Array.isArray(v) ? v : [], cols = f.columns || [];
+    const rec = currentRec();
+    const head = (f.fixedRows?"<th></th>":"") + cols.map(c=>`<th>${esc(c.label)}</th>`).join("");
+    const body = rows.map((row,ri) => `<tr>${f.fixedRows?`<td><b>${esc(row._label||f.fixedRows[ri]||"")}</b></td>`:""}` +
+      cols.map(c => {
+        let val = c.computed ? computeCell(def, f, row, c.id) : row[c.id];
+        if(c.type === "rating") val = val ? val + " / 5" : "";
+        return `<td>${val==null||val===""?"—":esc(val)}</td>`;
+      }).join("") + "</tr>").join("");
+    return `<div class="bag-tablewrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+  return esc(v).replace(/\n/g, "<br>");
+}
+function printForm(id){
+  const rec = bagState().forms.find(r=>r.id===id); if(!rec) return;
+  const def = defById(rec.formType);
+  const keepEditing = editingId; editingId = id; // computed cells read currentRec
+  let body = "", lastSection = null;
+  def.fields.forEach(f => {
+    if(f.section && f.section !== lastSection){ body += `<h3>${esc(f.section)}</h3>`; lastSection = f.section; }
+    body += `<p style="margin:8px 0"><b>${esc(f.label)}:</b> ${printValue(def, f, rec.data[f.id])}</p>`;
+  });
+  editingId = keepEditing;
+  $("#bagPrintArea").innerHTML = `<div class="report-doc">
+    <div class="report-head"><img src="${LOGO_DATA_URL}" alt="NOUN STAR">
+      <div><strong>NOUN STAR FOOTBALL CLUB</strong><small>حقيبة المدرب · نموذج ${def.code} · ${esc(catLabel(def.category))}</small></div>
+      <div class="report-meta">${esc(rec.teamName||team().name)}<br>${new Date().toLocaleDateString("ar")}</div></div>
+    <h2>${esc(def.title)}</h2>
+    <p class="subtle">${esc(rec.title)} · ${rec.status==="complete"?"مكتمل":"مسودة"}</p>
+    ${body}
+    <div class="report-foot">FORZA NOUN STAR · حقيبة المدرب · طُبع من تطبيق مدرب نون ستار</div></div>`;
+  document.body.classList.add("printing-bag");
+  const done = () => document.body.classList.remove("printing-bag");
+  window.addEventListener("afterprint", done, {once:true});
+  setTimeout(done, 4000);
+  window.print();
+}
+
+/* ---------- signatures & photo ---------- */
+function initSignatures(){
+  const rec = currentRec(); if(!rec) return;
+  $$("[data-bag-sig]").forEach(cv => {
+    const fid = cv.dataset.bagSig, ctx = cv.getContext("2d");
+    ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.strokeStyle = "#17245C";
+    const existing = rec.data[fid];
+    if(existing){ const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, cv.width, cv.height); img.src = existing; }
+    let drawing = false, last = null;
+    const pos = e => { const r = cv.getBoundingClientRect();
+      return {x:(e.clientX-r.left)*cv.width/r.width, y:(e.clientY-r.top)*cv.height/r.height}; };
+    cv.addEventListener("pointerdown", e => { drawing = true; last = pos(e); cv.setPointerCapture(e.pointerId); e.preventDefault(); });
+    cv.addEventListener("pointermove", e => { if(!drawing) return; const p = pos(e);
+      ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; e.preventDefault(); });
+    const end = () => { if(!drawing) return; drawing = false;
+      rec.data[fid] = cv.toDataURL("image/png"); touch(rec); };
+    cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  });
+}
+function handlePhoto(fid, file){
+  const rec = currentRec(); if(!rec || !file) return;
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(img.width*scale); cv.height = Math.round(img.height*scale);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    rec.data[fid] = cv.toDataURL("image/jpeg", 0.82);
+    URL.revokeObjectURL(url); touch(rec); renderBag();
+  };
+  img.src = url;
+}
+
+/* ---------- pitch interaction ---------- */
+function bindPitch(root){
+  root.querySelectorAll("[data-bag-pitch]").forEach(pitch => {
+    const fid = pitch.dataset.bagPitch;
+    let drag = null;
+    pitch.addEventListener("pointerdown", e => {
+      const rec = currentRec(); if(!rec) return;
+      const markerEl = e.target.closest("[data-bag-marker]");
+      const r = pitch.getBoundingClientRect();
+      const px = Math.min(97, Math.max(3, (e.clientX-r.left)/r.width*100));
+      const py = Math.min(94, Math.max(6, (e.clientY-r.top)/r.height*100));
+      if(markerEl){
+        const idx = Number(markerEl.dataset.idx);
+        selMarker = {fieldId: fid, index: idx};
+        drag = {idx, el: markerEl, moved: false};
+        pitch.setPointerCapture(e.pointerId);
+        root.querySelectorAll(".bag-marker").forEach(m=>m.classList.remove("sel"));
+        markerEl.classList.add("sel");
+      } else {
+        const markers = rec.data[fid].markers;
+        markers.push({type: pitchTool, x: Math.round(px*10)/10, y: Math.round(py*10)/10, label: ""});
+        selMarker = {fieldId: fid, index: markers.length-1};
+        touch(rec); renderBag();
+      }
+      e.preventDefault();
+    });
+    pitch.addEventListener("pointermove", e => {
+      if(!drag) return;
+      const rec = currentRec(); if(!rec) return;
+      const r = pitch.getBoundingClientRect();
+      const m = rec.data[fid].markers[drag.idx]; if(!m) return;
+      m.x = Math.round(Math.min(97, Math.max(3, (e.clientX-r.left)/r.width*100))*10)/10;
+      m.y = Math.round(Math.min(94, Math.max(6, (e.clientY-r.top)/r.height*100))*10)/10;
+      drag.el.style.left = m.x + "%"; drag.el.style.top = m.y + "%"; drag.moved = true;
+      e.preventDefault();
+    });
+    const end = () => { if(!drag) return; const rec = currentRec();
+      drag = null; if(rec) touch(rec); renderBag(); };
+    pitch.addEventListener("pointerup", end);
+    pitch.addEventListener("pointercancel", end);
+  });
+}
+
+/* ---------- binding ---------- */
+function refreshComputed(root){
+  const rec = currentRec(); if(!rec) return;
+  const def = defById(rec.formType);
+  root.querySelectorAll("[data-bag-computed]").forEach(inp => {
+    const f = def.fields.find(x=>x.id===inp.dataset.bagComputed);
+    const row = (rec.data[f.id]||[])[Number(inp.dataset.row)];
+    if(f && row) inp.value = computeCell(def, f, row, inp.dataset.col);
+  });
+}
+function bindBag(root){
+  const on = (sel, ev, fn) => root.querySelectorAll(sel).forEach(el => el.addEventListener(ev, e => fn(el, e)));
+  on("[data-bag-new]", "click", el => newForm(el.dataset.bagNew));
+  on("[data-bag-open]", "click", el => { editingId = el.dataset.bagOpen; view = "editor"; selMarker = null; renderBag(); window.scrollTo({top:0}); });
+  on("[data-bag-back]", "click", () => { view = "list"; editingId = null; persist(); renderBag(); });
+  on("[data-bag-copy]", "click", el => copyForm(el.dataset.bagCopy));
+  on("[data-bag-del]", "click", el => deleteForm(el.dataset.bagDel));
+  on("[data-bag-print]", "click", el => printForm(el.dataset.bagPrint));
+  on("[data-bag-export]", "click", el => exportForm(el.dataset.bagExport));
+  on("[data-bag-sync]", "click", () => window.bagSync(true));
+  on("[data-bag-gosync]", "click", () => { if(typeof goSync === "function") goSync(); });
+  on("[data-bag-cat]", "click", el => { catFilter = el.dataset.bagCat; renderBag();
+    const s = $("#bagSearch"); if(s) s.focus(); });
+  const bs = $("#bagSearch");
+  if(bs) bs.addEventListener("input", () => { search = bs.value; const p = bs.selectionStart;
+    renderBag(); const n = $("#bagSearch"); n.focus(); n.setSelectionRange(p,p); });
+  const ss = $("#bagSavedSearch");
+  if(ss) ss.addEventListener("input", () => { savedSearch = ss.value; const p = ss.selectionStart;
+    renderBag(); const n = $("#bagSavedSearch"); n.focus(); n.setSelectionRange(p,p); });
+  const sf = $("#bagSavedFilter");
+  if(sf) sf.addEventListener("change", () => { savedFilter = sf.value; renderBag(); });
+
+  const rec = currentRec(); if(!rec || view !== "editor") return;
+  const title = $("#bagTitle"), status = $("#bagStatus");
+  if(title) title.addEventListener("input", () => { rec.title = title.value.slice(0,200) || defById(rec.formType).title; touch(rec); });
+  if(status) status.addEventListener("change", () => { rec.status = status.value; touch(rec); toast(status.value==="complete"?"عُلّم النموذج مكتملاً":"عاد النموذج مسودة"); });
+
+  on("[data-bag-field]", "input", el => {
+    const fid = el.dataset.bagField;
+    if(el.type === "checkbox") rec.data[fid] = el.checked;
+    else if(el.type === "number") rec.data[fid] = el.value === "" ? null : Number(el.value);
+    else rec.data[fid] = el.value;
+    touch(rec);
+  });
+  on("[data-bag-rc-comment]", "input", el => {
+    const fid = el.dataset.bagRcComment;
+    if(!rec.data[fid] || typeof rec.data[fid] !== "object") rec.data[fid] = {rating:0, comment:""};
+    rec.data[fid].comment = el.value; touch(rec);
+  });
+  on("[data-bag-star]", "click", el => {
+    const fid = el.dataset.bagStar, val = Number(el.dataset.val);
+    if(el.dataset.rc){
+      if(!rec.data[fid] || typeof rec.data[fid] !== "object") rec.data[fid] = {rating:0, comment:""};
+      rec.data[fid].rating = rec.data[fid].rating === val ? 0 : val;
+    } else rec.data[fid] = rec.data[fid] === val ? 0 : val;
+    touch(rec); renderBag();
+  });
+  on("[data-bag-multi]", "click", el => {
+    const fid = el.dataset.bagMulti, val = el.dataset.val;
+    const arr = Array.isArray(rec.data[fid]) ? rec.data[fid] : (rec.data[fid] = []);
+    const i = arr.indexOf(val);
+    if(i >= 0) arr.splice(i,1); else arr.push(val);
+    touch(rec); renderBag();
+  });
+  on("[data-bag-cell]", "input", el => {
+    const fid = el.dataset.bagCell, ri = Number(el.dataset.row), col = el.dataset.col;
+    const row = (rec.data[fid]||[])[ri]; if(!row) return;
+    if(el.type === "number") row[col] = el.value === "" ? null : Number(el.value);
+    else if(el.tagName === "SELECT" && /^\d+$/.test(el.value) && col === "rating") row[col] = Number(el.value);
+    else row[col] = el.value;
+    // rating columns in tables are selects with numeric values
+    const def = defById(rec.formType), f = def.fields.find(x=>x.id===fid);
+    const c = f && (f.columns||[]).find(x=>x.id===col);
+    if(c && c.type === "rating") row[col] = Number(el.value) || 0;
+    touch(rec); refreshComputed(root);
+  });
+  on("[data-bag-row-add]", "click", el => {
+    const fid = el.dataset.bagRowAdd, def = defById(rec.formType);
+    const f = def.fields.find(x=>x.id===fid);
+    const row = {};
+    (f.columns||[]).forEach(c => row[c.id] = c.type==="number" ? null : c.type==="rating" ? 0 : "");
+    rec.data[fid].push(row); touch(rec); renderBag();
+  });
+  on("[data-bag-row-del]", "click", el => {
+    const fid = el.dataset.bagRowDel;
+    if(rec.data[fid].length <= 1){ toast("يبقى صف واحد على الأقل", true); return; }
+    rec.data[fid].splice(Number(el.dataset.row), 1); touch(rec); renderBag();
+  });
+  on("[data-bag-tool]", "click", el => { pitchTool = el.dataset.bagTool; renderBag(); });
+  on("[data-bag-marker-del]", "click", el => {
+    const fid = el.dataset.bagMarkerDel;
+    if(selMarker && selMarker.fieldId === fid){
+      rec.data[fid].markers.splice(selMarker.index, 1); selMarker = null;
+      touch(rec); renderBag();
+    }
+  });
+  on("[data-bag-pitch-clear]", "click", el => {
+    if(!confirm("مسح كل علامات هذا الملعب؟")) return;
+    rec.data[el.dataset.bagPitchClear].markers = []; selMarker = null;
+    touch(rec); renderBag();
+  });
+  const ml = root.querySelector("[data-bag-marker-label]");
+  if(ml) ml.addEventListener("input", () => {
+    const fid = ml.dataset.bagMarkerLabel;
+    if(selMarker && selMarker.fieldId === fid){
+      const m = rec.data[fid].markers[selMarker.index];
+      if(m){ m.label = ml.value.slice(0,24); touch(rec);
+        const el = root.querySelector('[data-bag-marker="' + fid + '"][data-idx="' + selMarker.index + '"]');
+        if(el && m.type !== "ball") el.textContent = m.label; }
+    }
+  });
+  on("[data-bag-sig-clear]", "click", el => {
+    rec.data[el.dataset.bagSigClear] = ""; touch(rec); renderBag();
+  });
+  on("[data-bag-photo]", "change", el => handlePhoto(el.dataset.bagPhoto, el.files[0]));
+  on("[data-bag-photo-clear]", "click", el => {
+    rec.data[el.dataset.bagPhotoClear] = ""; touch(rec); renderBag();
+  });
+  bindPitch(root);
+}
+
+/* ---------- club sync (coach_bag_forms) ---------- */
+let bagSyncBusy = false;
+async function resolveCategory(){
+  const tm = team(), b = bagState();
+  const cats = await clubFetch("/rest/v1/categories?select=id,code,name_ar,is_active", {}, true);
+  const seasons = await clubFetch("/rest/v1/seasons?select=id,label,status&order=created_at.desc", {}, true).catch(()=>[]);
+  const list = Array.isArray(cats) ? cats : [];
+  let cat = list.find(c => NSLogic.normName(c.name_ar) === NSLogic.normName(tm.name));
+  if(!cat && (tm.competition || /الأول/.test(tm.name||"")))
+    cat = list.find(c => /الأول/.test(c.name_ar||"") || /SENIOR|FIRST/i.test(c.code||""));
+  if(!cat) return null;
+  const season = (Array.isArray(seasons)?seasons:[]).find(z=>z.status==="active") || null;
+  b.catMap[tm.id] = {categoryId: cat.id, categoryName: cat.name_ar, seasonId: season?season.id:null};
+  return b.catMap[tm.id];
+}
+function playerRemoteId(rec){
+  const def = defById(rec.formType);
+  if(!def || !def.playerLinked) return null;
+  const name = String(rec.data.player || "").trim();
+  if(!name) return null;
+  const p = (team().players||[]).find(x => x.remotePlayerId &&
+    NSLogic.normName(x.ar || x.fr || "") === NSLogic.normName(name));
+  return p ? p.remotePlayerId : null;
+}
+window.bagSync = async function(manual){
+  const b = bagState();
+  const ses = (typeof clubSession === "function") ? clubSession() : null;
+  if(bagSyncBusy) return {skipped:"busy"};
+  if(!ses){
+    b.msg = "نماذجك محفوظة على هذا الجهاز فقط: اربط حساب المدرب/المدير من «الترتيب ← المزامنة مع موقع النادي» لتتزامن الحقيبة.";
+    b.msgError = false; persist();
+    if(manual){ toast("اربط حسابك أولاً لمزامنة الحقيبة", true); if(current==="bag") renderBag(); }
+    return {skipped:"no-session", queued: dirtyCount()};
+  }
+  if(!navigator.onLine){
+    b.msg = "دون اتصال: " + dirtyCount() + " نموذج بانتظار المزامنة، وستُدفع عند عودة الاتصال.";
+    b.msgError = false; persist();
+    if(manual && current==="bag") renderBag();
+    return {skipped:"offline", queued: dirtyCount()};
+  }
+  bagSyncBusy = true;
+  if(manual){ b.msg = "جارٍ مزامنة الحقيبة مع موقع النادي…"; b.msgError = false; if(current==="bag") renderBag(); }
+  try{
+    const link = await resolveCategory();
+    if(!link){
+      b.msg = "فئة «" + team().name + "» غير موجودة بهذا الاسم في موقع النادي، فبقيت نماذجها على هذا الجهاز. سمِّ الفريق في التطبيق كما هي في موقع النادي أو اطلب من المدير إنشاءها.";
+      b.msgError = true; persist();
+      if(current==="bag") renderBag();
+      return {skipped:"no-category", queued: dirtyCount()};
+    }
+    // Pull this category's forms (RLS: own + category scope; sensitive = creator/manager only)
+    const rows = await clubFetch("/rest/v1/coach_bag_forms?select=id,form_type,category_id,season_id,player_id,title,status,data,created_by,created_at,updated_at&category_id=eq." + link.categoryId + "&order=updated_at.desc&limit=500", {}, true);
+    let pulled = 0, conflicts = 0;
+    (Array.isArray(rows)?rows:[]).forEach(r => {
+      if(!defById(r.form_type)) return;
+      let rec = b.forms.find(x => x.remoteId === r.id);
+      if(!rec){
+        rec = {id: uid(), formType: r.form_type, title: r.title, status: r.status,
+          data: r.data || {}, teamId: team().id, teamName: team().name,
+          remoteId: r.id, createdAt: r.created_at, updatedAt: r.updated_at, conflict: false};
+        rec.syncHash = formHash(rec); rec.syncUpdatedAt = r.updated_at;
+        b.forms.push(rec); pulled++;
+      } else if(isDirty(rec)){
+        if(rec.syncUpdatedAt && r.updated_at > rec.syncUpdatedAt){ rec.conflict = true; conflicts++; }
+      } else if(r.updated_at !== rec.syncUpdatedAt){
+        rec.title = r.title; rec.status = r.status; rec.data = r.data || {};
+        rec.updatedAt = r.updated_at; rec.syncHash = formHash(rec); rec.syncUpdatedAt = r.updated_at;
+        rec.conflict = false; pulled++;
+      }
+    });
+    // Push deletions, then dirty forms of this team
+    let pushed = 0; const keepDeletions = [];
+    for(const d of b.deletions){
+      try{ await clubFetch("/rest/v1/coach_bag_forms?id=eq." + d.remoteId,
+        {method:"DELETE", headers:{Prefer:"return=minimal"}}, true); pushed++; }
+      catch(e){ if(e.status !== 404) keepDeletions.push(d); }
+    }
+    b.deletions = keepDeletions;
+    const mine = b.forms.filter(r => (!r.teamId || r.teamId === team().id) && isDirty(r));
+    for(const rec of mine){
+      const payload = {
+        form_type: rec.formType, category_id: link.categoryId,
+        season_id: link.seasonId, player_id: playerRemoteId(rec),
+        title: (rec.title || defById(rec.formType).title).slice(0,200),
+        status: rec.status === "complete" ? "complete" : "draft",
+        data: rec.data
+      };
+      if(rec.remoteId){
+        const updated = await clubFetch("/rest/v1/coach_bag_forms?id=eq." + rec.remoteId,
+          {method:"PATCH", headers:{Prefer:"return=representation"}, body: JSON.stringify(payload)}, true);
+        if(updated && updated[0]) rec.syncUpdatedAt = updated[0].updated_at;
+      } else {
+        const created = await clubFetch("/rest/v1/coach_bag_forms",
+          {method:"POST", headers:{Prefer:"return=representation"},
+           body: JSON.stringify({...payload, created_by: ses.userId || null})}, true);
+        if(created && created[0]){ rec.remoteId = created[0].id; rec.syncUpdatedAt = created[0].updated_at; }
+      }
+      rec.syncHash = formHash(rec); rec.conflict = false; pushed++;
+    }
+    b.lastSync = new Date().toISOString();
+    b.msg = "تمت مزامنة الحقيبة مع موقع النادي (فئة " + link.categoryName + "): دُفع " + pushed + " وسُحب " + pulled +
+      (conflicts ? "، وتوجد " + conflicts + " نسخة أحدث في الموقع لم تُكتب فوق نسختك" : "") + ".";
+    b.msgError = false; persist();
+    if(current==="bag") renderBag();
+    return {pushed, pulled, conflicts};
+  }catch(e){
+    const text = String(e.message || "");
+    if(e.status === 404 || /coach_bag_forms|PGRST205|schema cache/i.test(text))
+      b.msg = "جدول حقيبة المدرب غير مفعّل بعد في موقع النادي: نماذجك محفوظة على هذا الجهاز (" + dirtyCount() + " بانتظار المزامنة) وستتزامن تلقائياً بعد تفعيله.";
+    else if(e.status === 401 || e.status === 403)
+      b.msg = "صلاحية غير كافية في موقع النادي لحقيبة فئتك: بقيت النماذج على هذا الجهاز. اطلب من المدير منحك صلاحية حقيبة المدرب لفئتك.";
+    else if(/failed to fetch|network|abort/i.test(text))
+      b.msg = "تعذر الوصول إلى موقع النادي: النماذج محفوظة على الجهاز وستتزامن عند عودة الاتصال.";
+    else b.msg = "تعذرت مزامنة الحقيبة: " + text + ". نماذجك محفوظة على الجهاز.";
+    b.msgError = true; persist();
+    if(current==="bag") renderBag();
+    return {error: text, queued: dirtyCount()};
+  }finally{ bagSyncBusy = false; }
+};
+window.addEventListener("online", () => { setTimeout(() => window.bagSync(false), 1500); });
+})();
+</script>
+
 </body></html>
