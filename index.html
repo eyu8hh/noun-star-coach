@@ -788,6 +788,7 @@ function openPlayerRating(){} /* replaced by COACH PRO extension */
 </header>
 <main>
 <section id="home" class="section active">
+ <div id="backupReminder" class="no-print"></div>
  <div class="section-head"><div><h2 data-i="dashboard">لوحة القيادة</h2><p data-i="overview">نظرة عامة على الفريق</p></div><span class="pill" id="seasonTag">—</span></div>
  <div class="stats" id="homeStats"></div>
  <div id="leagueCardHome"></div>
@@ -824,16 +825,16 @@ function openPlayerRating(){} /* replaced by COACH PRO extension */
 <section id="players" class="section">
  <div class="section-head"><div><h2 data-i="players">اللاعبون</h2><p data-i="playersSub">قائمة الفريق وإحصائياته</p></div><button class="primary" onclick="openPlayer()"><svg class="ui-icon action-icon"><use href="#i-plus"/></svg> <span data-i="addPlayer">إضافة لاعب</span></button></div>
  <div class="searchrow"><input id="playerSearch" placeholder="بحث بالاسم أو الرقم" aria-label="بحث"><select id="playerFilter"><option value="">كل المراكز</option></select><select id="statusFilter"><option value="">كل الحالات</option></select></div>
- <div id="playersSyncNotice"></div><div id="playerList" class="list"></div>
+ <div id="playerList" class="list"></div>
 </section>
 <section id="matches" class="section">
  <div class="section-head"><div><h2 data-i="matches">المباريات</h2><p data-i="matchesSub">الجدول والنتائج والأحداث</p></div><button class="primary" onclick="openMatch()"><svg class="ui-icon action-icon"><use href="#i-plus"/></svg> <span data-i="addMatch">إضافة مباراة</span></button></div>
- <div id="matchesSyncNotice"></div><div class="stats" id="seasonStats"></div><div id="matchList" class="list" style="margin-top:12px"></div>
+ <div class="stats" id="seasonStats"></div><div id="matchList" class="list" style="margin-top:12px"></div>
 </section>
 <section id="standings" class="section">
  <div class="section-head"><div><h2 data-i="standings">ترتيب الدوري</h2><p data-i="standingsSub">يُحتسب تلقائياً حسب النقاط وفارق الأهداف</p></div><button class="primary" id="addTableRowBtn" onclick="openTeamRow()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i="addTeam">إضافة فريق</span></button></div>
  <div id="leaguePanel"></div>
- <div class="row between no-print" id="manualStandingsRow" style="margin-bottom:10px"><label class="checkline"><input type="checkbox" id="syncLeague"><span data-i="sync">مزامنة فريقنا من مباريات الدوري</span></label><button class="secondary small" onclick="printSection('standings')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-print"/></svg> <span data-i="print">طباعة</span></button></div>
+ <div class="row between no-print" id="manualStandingsRow" style="margin-bottom:10px"><label class="checkline"><input type="checkbox" id="syncLeague"><span data-i="sync">احتساب فريقنا من مباريات الدوري</span></label><button class="secondary small" onclick="printSection('standings')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-print"/></svg> <span data-i="print">طباعة</span></button></div>
  <div id="standingsTable"></div>
 </section>
 <section id="more" class="section">
@@ -885,13 +886,13 @@ function openPlayerRating(){} /* replaced by COACH PRO extension */
    <div class="field"><label data-i="threshold">عتبة الإيقاف بالإنذارات</label><input name="threshold" type="number" min="1" max="20"></div>
    <div class="span2"><button class="primary" type="submit"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-save"/></svg> <span data-i="save">حفظ الإعدادات</span></button></div>
   </form></div>
-  <div class="card"><h3 data-i="dataExchange">النسخ الاحتياطي والتبادل</h3><div class="row"><button class="primary" onclick="exportJSON()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-download"/></svg> <span data-i="export">تصدير JSON</span></button><button class="secondary" onclick="document.getElementById('importFile').click()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-upload"/></svg> <span data-i="import">استيراد JSON</span></button><input class="hidden" type="file" id="importFile" accept="application/json,.json"></div><div class="row" style="margin-top:8px"><button class="secondary" onclick="copySummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-copy"/></svg> <span data-i="copySummary">نسخ الملخص الشامل</span></button><button class="secondary" onclick="shareSummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-share"/></svg> <span data-i="whatsapp">واتساب</span></button><button class="secondary" onclick="emailSummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-mail"/></svg> <span data-i="email">البريد</span></button></div><p id="storageInfo" class="subtle"></p><p class="subtle" data-i="backupHint">بياناتك محفوظة محلياً على هذا الهاتف. خذ نسخة احتياطية دورية وانقلها إلى مكان آمن.</p></div>
+  <div class="card"><h3 data-i="dataExchange">النسخ الاحتياطي والتبادل</h3><div class="row"><button class="primary" onclick="exportJSON()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-download"/></svg> <span data-i="export">تصدير JSON</span></button><button class="secondary" onclick="document.getElementById('importFile').click()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-upload"/></svg> <span data-i="import">استيراد JSON</span></button><input class="hidden" type="file" id="importFile" accept="application/json,.json"></div><div class="row" style="margin-top:8px"><button class="secondary" onclick="copySummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-copy"/></svg> <span data-i="copySummary">نسخ الملخص الشامل</span></button><button class="secondary" onclick="shareSummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-share"/></svg> <span data-i="whatsapp">واتساب</span></button><button class="secondary" onclick="emailSummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-mail"/></svg> <span data-i="email">البريد</span></button></div><p id="backupStatus" class="subtle"></p><div class="row" style="margin-top:8px"><button class="secondary" onclick="shareBackup()">مشاركة النسخة الاحتياطية</button><button class="mutedbtn" onclick="forceAppUpdate()">تحديث التطبيق</button></div><p id="storageInfo" class="subtle"></p><p class="subtle" data-i="backupHint">بياناتك محفوظة محلياً على هذا الهاتف. خذ نسخة احتياطية دورية وانقلها إلى مكان آمن.</p></div>
   <div class="card"><h3 data-i="teamManagement">إدارة الفرق</h3><button class="primary" onclick="addTeam()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i="addTeam">إضافة فريق أو فئة</span></button><p class="subtle" data-i="teamHint">لكل فريق بيانات مستقلة تماماً.</p></div>
   <div class="notice" data-i="privacyNote">لا تدخل إلا المعلومات المسموح لك بحفظها أو نشرها. بيانات التطبيق محلية على الجهاز.</div>
  </div>
 </section>
 <section id="bag" class="section"><div id="bagRoot"></div></section>
-</main><div class="footer-note">FORZA NOUN STAR · <span data-i="localOnly">تطبيق محلي للمدربين</span> · <span id="appVersion">إصدار التطبيق 9</span></div>
+</main><div class="footer-note">FORZA NOUN STAR · <span data-i="localOnly">تطبيق محلي للمدربين</span> · <span id="appVersion">إصدار التطبيق 10</span></div>
 </div>
 <nav class="bottomnav no-print" aria-label="التنقل الرئيسي">
  <button class="active" data-go="home"><svg class="ui-icon nav-icon"><use href="#i-home"/></svg><b data-i="dashboard">الرئيسية</b></button><button data-go="players"><svg class="ui-icon nav-icon"><use href="#i-users"/></svg><b data-i="players">اللاعبون</b></button><button data-go="matches"><svg class="ui-icon nav-icon"><use href="#i-ball"/></svg><b data-i="matches">المباريات</b></button><button data-go="standings"><svg class="ui-icon nav-icon"><use href="#i-table"/></svg><b data-i="standings">الترتيب</b></button><button data-go="bag" aria-label="حقيبة المدرب"><svg class="ui-icon nav-icon"><use href="#i-bag"/></svg><b>حقيبة المدرب</b></button><button data-go="more"><svg class="ui-icon nav-icon"><use href="#i-more"/></svg><b data-i="more">المزيد</b></button>
@@ -936,8 +937,6 @@ const LEAGUE = {
   format: "14 دورة ذهاباً وإياباً",
   homeVenue: "ملعب القرب المصلى",
   bye: { round: 1, teamCode: "ANS", dates: "11–13 دجنبر 2026" },
-  clubSiteUrl: "https://nounstarfc.vercel.app",
-  clubMatchesUrl: "https://nounstarfc.vercel.app/ar/matches",
   sourceUrl: "https://www.facebook.com/Lrgof/posts/pfbid034PUfLMZPDFUdg66N4AvbmiNbToqPHZhuDzpUEqPwfY6Xvsv9er4zpiyf2xJyzzPql",
   teams: [
     { code: "ANS", name: "نون ستار", ours: true },
@@ -1356,12 +1355,11 @@ function normalizeDB(raw) {
   if (!db.teams.length) throw new Error("invalid_backup");
   db.activeTeam = db.teams.some(t => t.id === src.activeTeam) ? src.activeTeam : db.teams[0].id;
   if (isObj(src.bag)) db.bag = src.bag; // coach bag forms survive migration/import-merge
-  if (isObj(src.sync)) db.sync = src.sync;
   return { db, warnings };
 }
 
 function summarizeDB(db) {
-  const s = { teams: db.teams.length, players: 0, matches: 0, sessions: 0, exercises: 0, tableRows: 0, ratings: 0 };
+  const s = { teams: db.teams.length, players: 0, matches: 0, sessions: 0, exercises: 0, tableRows: 0, ratings: 0, forms: (db.bag && Array.isArray(db.bag.forms)) ? db.bag.forms.length : 0 };
   for (const t of db.teams) {
     s.players += t.players.length; s.matches += t.matches.length;
     s.sessions += t.trainingSessions.length; s.exercises += t.exercises.length;
@@ -1433,6 +1431,13 @@ function mergeDB(currentRaw, incomingRaw) {
     for (const [mid, l] of Object.entries(nt.lineups)) if (!old.lineups[mid]) old.lineups[mid] = l; else stats.skipped++;
     for (const k of ["coach","league","season"]) if (!old.settings[k] && nt.settings[k]) old.settings[k] = nt.settings[k];
   }
+  // Coach-bag forms: union by id, never drop either side.
+  const curForms = (cur.bag && Array.isArray(cur.bag.forms)) ? cur.bag.forms : [];
+  const incForms = (inc.bag && Array.isArray(inc.bag.forms)) ? inc.bag.forms : [];
+  const formIds = new Set(curForms.map(f => f.id));
+  stats.formsAdded = 0;
+  for (const f of incForms) { if (!formIds.has(f.id)) { curForms.push(f); formIds.add(f.id); stats.formsAdded++; } else stats.skipped++; }
+  cur.bag = { forms: curForms };
   return { db: normalizeDB(cur).db, stats };
 }
 
@@ -1524,7 +1529,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = NSLogic;
 
 </script>
 <script>
-const I18N={ar:{close:"إغلاق",dashboard:"لوحة القيادة",overview:"نظرة عامة على الفريق",nextMatch:"المباراة القادمة",lastResult:"آخر نتيجة",leaguePosition:"موقع الفريق في الترتيب",scorers:"الهدافون",cards:"البطاقات",players:"اللاعبون",playersSub:"قائمة الفريق وإحصائياته",addPlayer:"إضافة لاعب",matches:"المباريات",matchesSub:"الجدول والنتائج والأحداث",addMatch:"إضافة مباراة",standings:"ترتيب الدوري",standingsSub:"يُحتسب تلقائياً حسب النقاط وفارق الأهداف",more:"المزيد",moreSub:"التشكيلة والانضباط والإعدادات",lineup:"التشكيلة",discipline:"الانضباط",settings:"الإعدادات والتبادل",selectMatch:"اختر مباراة قادمة",coachName:"اسم المدرب",leagueName:"اسم الدوري",season:"الموسم",threshold:"عتبة الإيقاف بالإنذارات",save:"حفظ الإعدادات",dataExchange:"النسخ الاحتياطي والتبادل",export:"تصدير JSON",import:"استيراد JSON",copySummary:"نسخ الملخص الشامل",whatsapp:"واتساب",email:"البريد",backupHint:"بياناتك محفوظة محلياً على هذا الهاتف. خذ نسخة احتياطية دورية وانقلها إلى مكان آمن.",teamManagement:"إدارة الفرق",addTeam:"إضافة فريق",teamHint:"لكل فريق بيانات مستقلة تماماً.",privacyNote:"لا تدخل إلا المعلومات المسموح لك بحفظها أو نشرها. بيانات التطبيق محلية على الجهاز.",localOnly:"تطبيق محلي للمدربين",ready:"جاهز",injured:"مصاب",suspended:"موقوف",absent:"غائب",goalkeeper:"حارس مرمى",wins:"فوز",draws:"تعادل",losses:"هزيمة",goalsFor:"سجل",goalsAgainst:"استقبل",played:"لعب",points:"النقاط",print:"طباعة",sync:"مزامنة فريقنا من مباريات الدوري",search:"بحث بالاسم أو الرقم",allPositions:"كل المراكز",allStatuses:"كل الحالات",none:"لا توجد بيانات بعد.",home:"داخل الميدان",away:"خارج الميدان",upcoming:"قادمة",finished:"منتهية",postponed:"مؤجلة",cancelled:"ملغاة",starter:"أساسي",substitute:"احتياطي",excluded:"مستبعد",captain:"قائد",vice:"نائب القائد",formation:"الخطة",saveLineup:"حفظ التشكيلة",approve:"اعتماد التشكيلة نهائياً",copyLineup:"نسخ التشكيلة",custom:"مخصصة",deleteConfirm:"هل أنت متأكد من الحذف؟",saved:"تم الحفظ",added:"تمت الإضافة",updated:"تم التحديث",cancel:"إلغاء",edit:"تعديل",delete:"حذف",name:"الاسم",number:"رقم القميص",position:"المركز الأساسي",secondPosition:"المركز الثاني",foot:"القدم المفضلة",birth:"سنة الازدياد",height:"الطول (سم)",weight:"الوزن (كغ)",nationality:"الجنسية",status:"الحالة",photo:"الصورة (اختيارية)",notes:"ملاحظات",arabicName:"اسم اللاعب",right:"اليمنى",left:"اليسرى",both:"كلتاهما",match:"المباراة",opponent:"الخصم",competition:"المنافسة / الدوري",round:"الجولة",date:"التاريخ",time:"الوقت",venue:"الملعب",location:"الميدان",result:"النتيجة (لنا - لهم)",scorersField:"مسجلو الأهداف (رقم اللاعب:الدقيقة، مفصولة بفاصلة)",assists:"صانعو الأهداف (رقم اللاعب:الدقيقة)",yellow:"صفراء",red:"حمراء",events:"أحداث البطاقات (رقم اللاعب:الدقيقة:السبب؛ افصل بفاصلة)",subs:"التبديلات",addTeamName:"اسم الفريق",teamName:"اسم الفريق",playedShort:"لعب",won:"فاز",draw:"تعادل",lost:"خسر",for:"له",against:"عليه",manualPoints:"النقاط اليدوية (اختياري)",team:"الفريق",teamFirst:"الفريق الأول",noMatch:"لا توجد مباراة قادمة مسجلة.",noPlayers:"لم تتم إضافة لاعبين بعد.",noMatches:"لم تتم إضافة مباريات بعد.",notSet:"غير محدد",matchesCount:"المباريات",starts:"أساسي",goals:"الأهداف",assistsCount:"التمريرات",yellowCount:"صفراء",redCount:"حمراء",warning:"تنبيه",goalkeeperMissing:"لا يوجد حارس مرمى ضمن الأساسيين.",starterCount:"يجب أن يكون عدد الأساسيين 11.",duplicates:"هناك لاعب مكرر في الاختيارات.",unavailable:"يوجد لاعب مصاب أو موقوف أو غائب في التشكيلة.",reason:"سبب الاستبعاد",playersSelect:"اختر اللاعبين",lineupEmpty:"اختر مباراة قادمة أولاً.",thresholdNear:"اقترب من عتبة الإيقاف",thresholdReached:"بلغ عتبة الإيقاف",backupReplace:"استبدال كل البيانات الحالية؟ هذا الإجراء لا يمكن التراجع عنه.",merge:"دمج",replace:"استبدال",importError:"ملف النسخة الاحتياطية غير صالح.",addTeamPrompt:"اسم الفريق أو الفئة الجديدة",teamExists:"اسم الفريق موجود بالفعل.",all:"الكل",league:"الدوري",seasonSummary:"ملخص الموسم",noData:"لا توجد بيانات",player:"اللاعب",minute:"الدقيقة",manual:"تعديل يدوي",confirm:"تأكيد",approved:"تم اعتماد التشكيلة",select:"اختر",stats:"الإحصائيات",printLineup:"طباعة التشكيلة",exportDone:"تم تجهيز النسخة الاحتياطية",badNumber:"رقم القميص مستخدم بالفعل."}};
+const I18N={ar:{close:"إغلاق",dashboard:"لوحة القيادة",overview:"نظرة عامة على الفريق",nextMatch:"المباراة القادمة",lastResult:"آخر نتيجة",leaguePosition:"موقع الفريق في الترتيب",scorers:"الهدافون",cards:"البطاقات",players:"اللاعبون",playersSub:"قائمة الفريق وإحصائياته",addPlayer:"إضافة لاعب",matches:"المباريات",matchesSub:"الجدول والنتائج والأحداث",addMatch:"إضافة مباراة",standings:"ترتيب الدوري",standingsSub:"يُحتسب تلقائياً حسب النقاط وفارق الأهداف",more:"المزيد",moreSub:"التشكيلة والانضباط والإعدادات",lineup:"التشكيلة",discipline:"الانضباط",settings:"الإعدادات والتبادل",selectMatch:"اختر مباراة قادمة",coachName:"اسم المدرب",leagueName:"اسم الدوري",season:"الموسم",threshold:"عتبة الإيقاف بالإنذارات",save:"حفظ الإعدادات",dataExchange:"النسخ الاحتياطي والتبادل",export:"تصدير JSON",import:"استيراد JSON",copySummary:"نسخ الملخص الشامل",whatsapp:"واتساب",email:"البريد",backupHint:"بياناتك محفوظة محلياً على هذا الهاتف. خذ نسخة احتياطية دورية وانقلها إلى مكان آمن.",teamManagement:"إدارة الفرق",addTeam:"إضافة فريق",teamHint:"لكل فريق بيانات مستقلة تماماً.",privacyNote:"لا تدخل إلا المعلومات المسموح لك بحفظها أو نشرها. بيانات التطبيق محلية على الجهاز.",localOnly:"تطبيق محلي للمدربين",ready:"جاهز",injured:"مصاب",suspended:"موقوف",absent:"غائب",goalkeeper:"حارس مرمى",wins:"فوز",draws:"تعادل",losses:"هزيمة",goalsFor:"سجل",goalsAgainst:"استقبل",played:"لعب",points:"النقاط",print:"طباعة",sync:"احتساب فريقنا من مباريات الدوري",search:"بحث بالاسم أو الرقم",allPositions:"كل المراكز",allStatuses:"كل الحالات",none:"لا توجد بيانات بعد.",home:"داخل الميدان",away:"خارج الميدان",upcoming:"قادمة",finished:"منتهية",postponed:"مؤجلة",cancelled:"ملغاة",starter:"أساسي",substitute:"احتياطي",excluded:"مستبعد",captain:"قائد",vice:"نائب القائد",formation:"الخطة",saveLineup:"حفظ التشكيلة",approve:"اعتماد التشكيلة نهائياً",copyLineup:"نسخ التشكيلة",custom:"مخصصة",deleteConfirm:"هل أنت متأكد من الحذف؟",saved:"تم الحفظ",added:"تمت الإضافة",updated:"تم التحديث",cancel:"إلغاء",edit:"تعديل",delete:"حذف",name:"الاسم",number:"رقم القميص",position:"المركز الأساسي",secondPosition:"المركز الثاني",foot:"القدم المفضلة",birth:"سنة الازدياد",height:"الطول (سم)",weight:"الوزن (كغ)",nationality:"الجنسية",status:"الحالة",photo:"الصورة (اختيارية)",notes:"ملاحظات",arabicName:"اسم اللاعب",right:"اليمنى",left:"اليسرى",both:"كلتاهما",match:"المباراة",opponent:"الخصم",competition:"المنافسة / الدوري",round:"الجولة",date:"التاريخ",time:"الوقت",venue:"الملعب",location:"الميدان",result:"النتيجة (لنا - لهم)",scorersField:"مسجلو الأهداف (رقم اللاعب:الدقيقة، مفصولة بفاصلة)",assists:"صانعو الأهداف (رقم اللاعب:الدقيقة)",yellow:"صفراء",red:"حمراء",events:"أحداث البطاقات (رقم اللاعب:الدقيقة:السبب؛ افصل بفاصلة)",subs:"التبديلات",addTeamName:"اسم الفريق",teamName:"اسم الفريق",playedShort:"لعب",won:"فاز",draw:"تعادل",lost:"خسر",for:"له",against:"عليه",manualPoints:"النقاط اليدوية (اختياري)",team:"الفريق",teamFirst:"الفريق الأول",noMatch:"لا توجد مباراة قادمة مسجلة.",noPlayers:"لم تتم إضافة لاعبين بعد.",noMatches:"لم تتم إضافة مباريات بعد.",notSet:"غير محدد",matchesCount:"المباريات",starts:"أساسي",goals:"الأهداف",assistsCount:"التمريرات",yellowCount:"صفراء",redCount:"حمراء",warning:"تنبيه",goalkeeperMissing:"لا يوجد حارس مرمى ضمن الأساسيين.",starterCount:"يجب أن يكون عدد الأساسيين 11.",duplicates:"هناك لاعب مكرر في الاختيارات.",unavailable:"يوجد لاعب مصاب أو موقوف أو غائب في التشكيلة.",reason:"سبب الاستبعاد",playersSelect:"اختر اللاعبين",lineupEmpty:"اختر مباراة قادمة أولاً.",thresholdNear:"اقترب من عتبة الإيقاف",thresholdReached:"بلغ عتبة الإيقاف",backupReplace:"استبدال كل البيانات الحالية؟ هذا الإجراء لا يمكن التراجع عنه.",merge:"دمج",replace:"استبدال",importError:"ملف النسخة الاحتياطية غير صالح.",addTeamPrompt:"اسم الفريق أو الفئة الجديدة",teamExists:"اسم الفريق موجود بالفعل.",all:"الكل",league:"الدوري",seasonSummary:"ملخص الموسم",noData:"لا توجد بيانات",player:"اللاعب",minute:"الدقيقة",manual:"تعديل يدوي",confirm:"تأكيد",approved:"تم اعتماد التشكيلة",select:"اختر",stats:"الإحصائيات",printLineup:"طباعة التشكيلة",exportDone:"تم تجهيز النسخة الاحتياطية",badNumber:"رقم القميص مستخدم بالفعل."}};
 const POS=[["حارس مرمى"],["ظهير أيمن"],["قلب دفاع"],["ظهير أيسر"],["جناح دفاعي أيمن"],["جناح دفاعي أيسر"],["وسط دفاعي"],["وسط مركزي"],["وسط هجومي"],["وسط أيمن"],["وسط أيسر"],["جناح أيمن"],["جناح أيسر"],["مهاجم صريح"],["مهاجم ثانٍ"]];
 const STATUS=["ready","injured","suspended","absent"], FORMS=["4-3-3","4-4-2","4-2-3-1","3-5-2","3-4-3","5-3-2","custom"];
 let lang="ar",activeTab="lineup",current="home",editingPhoto="",toastTimer;
@@ -1542,7 +1547,7 @@ function posName(p){let a=POS.find(x=>x[0]===p);return a?a[0]:p||"—"}
 function statFor(p){return NSLogic.playerStats(team(),p)}
 function allCards(){return team().players.map(p=>({p,...statFor(p)}))}
 window.addEventListener('pagehide',()=>{if(matchClockHandle){clearInterval(matchClockHandle);matchClockHandle=null}db.teams.forEach(t=>t.matches.forEach(m=>{if(m.clockRunning)m.clockRunning=false}));saveSilent()});
-function init(){load();document.documentElement.lang="ar";document.body.dir="rtl";applyTheme((()=>{try{return localStorage.getItem("nounStarCoach_theme")==="dark"}catch(e){return false}})());if(!db.teams.some(x=>x.id===db.activeTeam))db.activeTeam=db.teams[0].id;$("#clubLogo").src=LOGO_DATA_URL||"";renderAll();bind();initClubSync()}
+function init(){load();document.documentElement.lang="ar";document.body.dir="rtl";applyTheme((()=>{try{return localStorage.getItem("nounStarCoach_theme")==="dark"}catch(e){return false}})());if(!db.teams.some(x=>x.id===db.activeTeam))db.activeTeam=db.teams[0].id;$("#clubLogo").src=LOGO_DATA_URL||"";renderAll();bind();cleanupLegacySync();renderBackupStatus()}
 function bind(){
  $("#themeBtn").onclick=toggleTheme;
  $("#teamSelect").onchange=e=>{db.activeTeam=e.target.value;saveSilent();renderAll();if(current==="bag"&&window.renderBag)renderBag()};
@@ -1554,6 +1559,30 @@ function bind(){
  $("#importFile").onchange=importJSON;$("#syncLeague").onchange=()=>{saveSilent();renderStandings()};
 }
 function saveSilent(){try{localStorage.setItem("nounStarCoach_v1",JSON.stringify(db))}catch(e){}}
+/* Standalone v10: drop dead server-sync leftovers, never touch coach data. */
+function cleanupLegacySync(){
+ try{localStorage.removeItem("nounStarCoach_session")}catch(e){}
+ let changed=false;
+ if(db.sync){delete db.sync;changed=true}
+ (db.teams||[]).forEach(tm=>{(tm.matches||[]).forEach(m=>{["remoteId","published","syncHash","syncUpdatedAt","source"].forEach(k=>{if(k in m){delete m[k];changed=true}})});(tm.players||[]).forEach(pl=>{["remoteId","syncHash","syncUpdatedAt"].forEach(k=>{if(k in pl){delete pl[k];changed=true}})})});
+ if(db.bag&&typeof db.bag==="object"){
+  ["deletions","catMap","lastSync","msg","msgError"].forEach(k=>{if(k in db.bag){delete db.bag[k];changed=true}});
+  (db.bag.forms||[]).forEach(r=>{["remoteId","syncHash","syncUpdatedAt","conflict"].forEach(k=>{if(k in r){delete r[k];changed=true}})});
+ }
+ if(changed)saveSilent();
+}
+function lastBackupAt(){try{return localStorage.getItem("nounStarCoach_lastBackup")||""}catch(e){return ""}}
+function backupAgeDays(){const v=lastBackupAt();if(!v)return null;const d=(Date.now()-new Date(v).getTime())/86400000;return isNaN(d)?null:Math.floor(d)}
+function renderBackupStatus(){
+ const el=document.getElementById("backupStatus");const age=backupAgeDays();
+ const txt=age===null?"آخر نسخة احتياطية: لم تُؤخذ بعد على هذا الجهاز.":age===0?"آخر نسخة احتياطية: اليوم.":"آخر نسخة احتياطية: قبل "+age+" يوم.";
+ if(el)el.textContent=txt+(age===null||age>=7?" يُنصح بأخذ نسخة الآن وحفظها خارج الهاتف.":"");
+ const host=document.getElementById("backupReminder");
+ if(host){
+  const hasData=(db.teams||[]).some(tm=>(tm.players||[]).length||(tm.matches||[]).length)||((db.bag||{}).forms||[]).length>0;
+  host.innerHTML=(hasData&&(age===null||age>=7))?'<div class="notice" role="status" style="margin-bottom:12px">'+(age===null?"بياناتك على هذا الهاتف فقط ولم تأخذ نسخة احتياطية بعد.":"مرت "+age+" أيام على آخر نسخة احتياطية.")+' <button class="primary small" type="button" onclick="exportJSON()">نسخة احتياطية الآن</button></div>':"";
+ }
+}
 /* زر الرجوع: سجل تنقل داخلي واحد للأقسام والتبويبات والمحررات ونماذج الحقيبة */
 let navStack=[{kind:"section",id:"home"}];
 function navTop(){return navStack[navStack.length-1]}
@@ -1605,7 +1634,7 @@ function renderPerformanceChart(){
  host.innerHTML=`<div class="chart-legend"><span><i></i>${"أهدافنا"}</span><span><i class="against"></i>${"أهداف الخصم"}</span></div><div class="performance-chart"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${"مقارنة الأهداف المسجلة والمستقبلة في كل مباراة"}">${grid}${bars}</svg></div><div class="chart-foot">${"آخر ست مباريات منتهية كحد أقصى. لا تُعرض بيانات افتراضية."}</div>`;
 }
 
-function renderPlayers(){updateSyncNotices();let pf=$("#playerFilter"),sf=$("#statusFilter");let old=pf.value,olds=sf.value;pf.innerHTML=`<option value="">${t("allPositions")}</option>`+POS.map(p=>`<option value="${p[0]}">${p[0]}</option>`).join("");pf.value=old;sf.innerHTML=`<option value="">${t("allStatuses")}</option>`+STATUS.map(s=>`<option value="${s}">${t(s)}</option>`).join("");sf.value=olds;let q=$("#playerSearch").value.toLowerCase();let ps=[...team().players].filter(p=>(!q||`${p.ar} ${p.fr} ${p.num}`.toLowerCase().includes(q))&&(!pf.value||p.pos===pf.value)&&(!sf.value||p.status===sf.value)).sort((a,b)=>(+a.num||999)-(+b.num||999));$("#playerList").innerHTML=ps.length?ps.map(p=>{let st=statFor(p);return `<div class="item"><div class="avatar">${p.photo?`<img src="${p.photo}" alt="">`:esc(p.num||"—")}</div><div class="item-main"><strong>${esc(playerName(p))} <span class="pill">#${esc(p.num||"—")}</span></strong><small><span class="pos-chip">${posName(p.pos)}</span>${p.pos2?` <span class="pos-chip alt">${posName(p.pos2)}</span>`:""} · <span class="pill ${p.status==="ready"?"good":p.status==="injured"||p.status==="suspended"?"bad":"warn"}">${t(p.status)}</span> ${p.captain?"· "+t("captain"):p.vice?"· "+t("vice"):""}</small><div class="playerstats"><span>${t("matchesCount")}: ${st.appearances}</span><span>${t("starts")}: ${st.starts}</span><span class="stat-inline"><svg class="ui-icon action-icon"><use href="#i-goal"/></svg>${st.goals}</span><span class="stat-inline"><svg class="ui-icon action-icon"><use href="#i-assist"/></svg>${st.assists}</span><span class="stat-inline"><i class="card-mark yellow"></i>${st.yellow}</span><span class="stat-inline"><i class="card-mark red"></i>${st.red}</span></div></div><div class="actions"><button class="secondary small" onclick="viewPlayer('${p.id}')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-eye"/></svg>${"عرض"}</button><button class="mutedbtn small" onclick="openPlayer('${p.id}')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-edit"/></svg>${t("edit")}</button><button class="danger small" onclick="deletePlayer('${p.id}')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-trash"/></svg>${t("delete")}</button></div></div>`}).join(""):`<div class="empty">${t("noPlayers")}</div>`}
+function renderPlayers(){let pf=$("#playerFilter"),sf=$("#statusFilter");let old=pf.value,olds=sf.value;pf.innerHTML=`<option value="">${t("allPositions")}</option>`+POS.map(p=>`<option value="${p[0]}">${p[0]}</option>`).join("");pf.value=old;sf.innerHTML=`<option value="">${t("allStatuses")}</option>`+STATUS.map(s=>`<option value="${s}">${t(s)}</option>`).join("");sf.value=olds;let q=$("#playerSearch").value.toLowerCase();let ps=[...team().players].filter(p=>(!q||`${p.ar} ${p.fr} ${p.num}`.toLowerCase().includes(q))&&(!pf.value||p.pos===pf.value)&&(!sf.value||p.status===sf.value)).sort((a,b)=>(+a.num||999)-(+b.num||999));$("#playerList").innerHTML=ps.length?ps.map(p=>{let st=statFor(p);return `<div class="item"><div class="avatar">${p.photo?`<img src="${p.photo}" alt="">`:esc(p.num||"—")}</div><div class="item-main"><strong>${esc(playerName(p))} <span class="pill">#${esc(p.num||"—")}</span></strong><small><span class="pos-chip">${posName(p.pos)}</span>${p.pos2?` <span class="pos-chip alt">${posName(p.pos2)}</span>`:""} · <span class="pill ${p.status==="ready"?"good":p.status==="injured"||p.status==="suspended"?"bad":"warn"}">${t(p.status)}</span> ${p.captain?"· "+t("captain"):p.vice?"· "+t("vice"):""}</small><div class="playerstats"><span>${t("matchesCount")}: ${st.appearances}</span><span>${t("starts")}: ${st.starts}</span><span class="stat-inline"><svg class="ui-icon action-icon"><use href="#i-goal"/></svg>${st.goals}</span><span class="stat-inline"><svg class="ui-icon action-icon"><use href="#i-assist"/></svg>${st.assists}</span><span class="stat-inline"><i class="card-mark yellow"></i>${st.yellow}</span><span class="stat-inline"><i class="card-mark red"></i>${st.red}</span></div></div><div class="actions"><button class="secondary small" onclick="viewPlayer('${p.id}')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-eye"/></svg>${"عرض"}</button><button class="mutedbtn small" onclick="openPlayer('${p.id}')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-edit"/></svg>${t("edit")}</button><button class="danger small" onclick="deletePlayer('${p.id}')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-trash"/></svg>${t("delete")}</button></div></div>`}).join(""):`<div class="empty">${t("noPlayers")}</div>`}
 function openModal(title,body){$("#modalTitle").textContent=title;$("#modalBody").innerHTML=body;$("#modal").classList.add("open");document.body.style.overflow="hidden";navPush({kind:"modal"})}
 function closeModal(){
  $("#modal").classList.remove("open");document.body.style.overflow="";editingPhoto="";navPopKind("modal");
@@ -1708,7 +1737,7 @@ ${field("gf",t("result"),m.gf!=null&&m.ga!=null?m.gf+" - "+m.ga:"","text","place
  };
 }
 function deleteMatch(id){if(!confirm(t("deleteConfirm")))return;team().matches=team().matches.filter(x=>x.id!==id);delete team().lineups[id];save();renderAll()}
-function renderMatches(){updateSyncNotices();let ms=[...team().matches].sort((a,b)=>(a.date||"").localeCompare(b.date||""));$("#matchList").innerHTML=ms.length?ms.map(m=>`<div class="item"><div class="avatar"><svg class="ui-icon" style="width:25px;height:25px"><use href="#i-ball"/></svg></div><div class="item-main"><strong>${esc(m.opponent)} · ${m.status==="finished"?`${m.gf??"—"} - ${m.ga??"—"}`:t(m.status)}</strong><small>${m.remoteId?`<span class="pill ${m.published?"good":"warn"}">${m.published?"منشورة":"داخلية"}</span> · `:""}${esc(m.date||"—")} ${esc(m.time||"")} · ${esc(m.competition||"")}${m.round?` · الدورة ${esc(m.round)}`:""} · ${t(m.location||"home")}</small></div><div class="actions"><button class="primary small" onclick="openMatchCenter('${m.id}')">${"المباراة"}</button><button class="mutedbtn small" onclick="openMatch('${m.id}')">${t("edit")}</button><button class="danger small" onclick="deleteMatch('${m.id}')">${t("delete")}</button></div></div>`).join(""):`<div class="empty">${t("noMatches")}</div>`;let msf=team().matches.filter(m=>m.status==="finished"&&m.gf!=null);let w=msf.filter(m=>m.gf>m.ga).length,d=msf.filter(m=>m.gf===m.ga).length,l=msf.filter(m=>m.gf<m.ga).length,gf=msf.reduce((a,m)=>a+m.gf,0),ga=msf.reduce((a,m)=>a+m.ga,0);$("#seasonStats").innerHTML=[statCard(w,"wins"),statCard(d,"draws"),statCard(l,"losses"),statCard(`${gf} / ${ga}`,"goalsFor")].join("")}
+function renderMatches(){let ms=[...team().matches].sort((a,b)=>(a.date||"").localeCompare(b.date||""));$("#matchList").innerHTML=ms.length?ms.map(m=>`<div class="item"><div class="avatar"><svg class="ui-icon" style="width:25px;height:25px"><use href="#i-ball"/></svg></div><div class="item-main"><strong>${esc(m.opponent)} · ${m.status==="finished"?`${m.gf??"—"} - ${m.ga??"—"}`:t(m.status)}</strong><small>${esc(m.date||"—")} ${esc(m.time||"")} · ${esc(m.competition||"")}${m.round?` · الدورة ${esc(m.round)}`:""} · ${t(m.location||"home")}</small></div><div class="actions"><button class="primary small" onclick="openMatchCenter('${m.id}')">${"المباراة"}</button><button class="mutedbtn small" onclick="openMatch('${m.id}')">${t("edit")}</button><button class="danger small" onclick="deleteMatch('${m.id}')">${t("delete")}</button></div></div>`).join(""):`<div class="empty">${t("noMatches")}</div>`;let msf=team().matches.filter(m=>m.status==="finished"&&m.gf!=null);let w=msf.filter(m=>m.gf>m.ga).length,d=msf.filter(m=>m.gf===m.ga).length,l=msf.filter(m=>m.gf<m.ga).length,gf=msf.reduce((a,m)=>a+m.gf,0),ga=msf.reduce((a,m)=>a+m.ga,0);$("#seasonStats").innerHTML=[statCard(w,"wins"),statCard(d,"draws"),statCard(l,"losses"),statCard(`${gf} / ${ga}`,"goalsFor")].join("")}
 function sortedTable(){return NSLogic.sortedStandings(team(),!!($("#syncLeague")&&$("#syncLeague").checked))}
 function leagueComp(){const c=team()&&team().competition;return c&&c.id===NSLogic.LEAGUE.id?c:null}
 function leagueCardHTML(showStandingsBtn){
@@ -1719,10 +1748,9 @@ function leagueCardHTML(showStandingsBtn){
  return `<div class="card league-card">
   <div class="league-head"><h3><svg class="ui-icon head-icon" aria-hidden="true"><use href="#i-trophy"/></svg>${esc(c.name)}</h3><span class="pill">الفريق الأول · ${esc(c.group)}</span></div>
   <div class="league-meta">${meta.map(x=>`<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("")}</div>
-  <p class="subtle" style="margin:0">الترتيب يبدأ من الصفر، ولا تُحتسب إلا مباريات نون ستار ونتائج الفرق الأخرى المسجلة في هذا التطبيق. لا نتائج منشورة للدورة الأولى بعد.</p>
+  <p class="subtle" style="margin:0">الترتيب يبدأ من الصفر، ولا تُحتسب إلا مباريات نون ستار ونتائج الفرق الأخرى المسجلة في هذا التطبيق. لا نتائج مسجلة للدورة الأولى بعد.</p>
   <div class="league-links">
    ${showStandingsBtn?`<button class="primary" type="button" onclick="go('standings')">الترتيب وبرنامج الدورة الأولى</button>`:""}
-   <a href="${esc(c.clubSiteUrl)}" target="_blank" rel="noopener noreferrer">موقع النادي</a>
    <a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener noreferrer">مصدر العصبة</a>
   </div></div>`;
 }
@@ -1742,15 +1770,14 @@ function renderLeaguePanel(){
  const addBtn=$("#addTableRowBtn"),manualRow=$("#manualStandingsRow");
  if(addBtn)addBtn.style.display=c?"none":"";
  if(manualRow)manualRow.style.display=c?"none":"";
- if(!c){host.innerHTML='<div class="card no-print" id="clubSyncCard"></div>';renderClubSync();return;}
+ if(!c){host.innerHTML="";return;}
  const fixtures=[...c.fixtures];
  host.innerHTML=leagueCardHTML(false)+`
  <div class="card"><div class="row between"><h3>برنامج ونتائج الفرق الأخرى</h3>
   <button class="primary small no-print" type="button" onclick="openLeagueResult()">إدخال نتيجة فرق أخرى</button></div>
-  <p class="subtle">الدورة الأولى: نون ستار راحة (${esc(c.bye.dates)}). المباريات الثلاث الموثقة بلا نتائج منشورة — أدخل النتيجة هنا عند توفرها وسيتحدث الترتيب.</p>
+  <p class="subtle">الدورة الأولى: نون ستار راحة (${esc(c.bye.dates)}). المباريات الثلاث الموثقة بلا نتائج مسجلة — أدخل النتيجة هنا عند توفرها وسيتحدث الترتيب.</p>
   <div class="league-fixtures">${fixtures.map(leagueFixtureHTML).join("")}</div></div>
- <div class="card no-print" id="clubSyncCard"></div>`;
- renderClubSync();
+ `;
 }
 function openLeagueResult(fixtureId){
  const c=leagueComp();if(!c)return;
@@ -1883,255 +1910,14 @@ function reconcileLiveEvents(oldMatch,newMatch){
   return [...kept,...goals,...cards].sort((a,b)=>(+a.minute||0)-(+b.minute||0));
 }
 
-/* ===== Club sync: pull public data, push with coach/director account =====
-   Supabase publishable key is public by design (browser key, RLS-guarded).
-   No service-role key, no stored password: session tokens only. */
-const CLUB_SYNC={url:"https://udzyhowhmvyybdtfmdco.supabase.co",key:"sb_publishable_MVUdY6XXK8Hr7AahnCN3xw_S7D639u1",site:"https://nounstarfc.vercel.app"};
-let clubSyncBusy=false,clubSyncMsg="";
-function syncState(){if(!db.sync||typeof db.sync!=="object")db.sync={};const x=db.sync;x.queue=Array.isArray(x.queue)?x.queue:[];x.conflicts=Array.isArray(x.conflicts)?x.conflicts:[];x.remoteStandings=Array.isArray(x.remoteStandings)?x.remoteStandings:[];x.playerQueue=Array.isArray(x.playerQueue)?x.playerQueue:[];x.playerConflicts=Array.isArray(x.playerConflicts)?x.playerConflicts:[];return x}
-function clubSession(){try{return JSON.parse(localStorage.getItem("nounStarCoach_session"))}catch(e){return null}}
-function setClubSession(v){try{v?localStorage.setItem("nounStarCoach_session",JSON.stringify(v)):localStorage.removeItem("nounStarCoach_session")}catch(e){}}
-function matchHash(m){return JSON.stringify([m.opponent,m.competition,m.date,m.time,m.venue,m.location,m.status,m.gf,m.ga])}
-function scanSyncQueue(){const x=syncState();db.teams.forEach(tm=>tm.matches.forEach(m=>{if(m.source==="club")return;if(matchHash(m)!==m.syncHash&&!x.queue.some(q=>q.matchId===m.id))x.queue.push({matchId:m.id,teamId:tm.id,queuedAt:new Date().toISOString()})}));}
-async function clubFetch(path,opts={},auth=false){
- const headers={apikey:CLUB_SYNC.key,"Content-Type":"application/json",...(opts.headers||{})};
- if(auth){const ses=await ensureSession();if(!ses)throw new Error("no-session");headers.Authorization="Bearer "+ses.access_token}
- else headers.Authorization="Bearer "+CLUB_SYNC.key;
- const ctrl=typeof AbortController!=="undefined"?new AbortController():null;
- const timer=ctrl?setTimeout(()=>ctrl.abort(),12000):null;
- try{const res=await fetch(CLUB_SYNC.url+path,{...opts,headers,signal:ctrl?ctrl.signal:undefined});
-  const text=await res.text();let data=null;try{data=text?JSON.parse(text):null}catch(e){}
-  if(!res.ok)throw Object.assign(new Error((data&&(data.message||data.msg||data.error_description))||("HTTP "+res.status)),{status:res.status,data});
-  return data;
- }finally{if(timer)clearTimeout(timer)}
-}
-async function ensureSession(){let ses=clubSession();if(!ses)return null;
- if(ses.expires_at&&ses.expires_at*1000>Date.now()+60000)return ses;
- if(!ses.refresh_token){setClubSession(null);return null}
- try{const d=await clubFetch("/auth/v1/token?grant_type=refresh_token",{method:"POST",body:JSON.stringify({refresh_token:ses.refresh_token})});
-  ses={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at,email:ses.email,userId:d.user&&d.user.id};setClubSession(ses);return ses;
- }catch(e){setClubSession(null);return null}
-}
-async function clubLogin(ev){ev.preventDefault();const f=new FormData(ev.target);
- const email=String(f.get("email")||"").trim(),password=String(f.get("password")||"");
- clubSyncMsg="جارٍ تسجيل الدخول…";renderClubSync();
- try{const d=await clubFetch("/auth/v1/token?grant_type=password",{method:"POST",body:JSON.stringify({email,password})});
-  setClubSession({access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at,email,userId:d.user&&d.user.id});
-  clubSyncMsg="تم ربط الحساب: "+email;saveSilent();renderClubSync();syncWithClub();
- }catch(e){clubSyncMsg="تعذر تسجيل الدخول: تحقق من البريد وكلمة السر وحسابك في موقع النادي.";renderClubSync()}
-}
-async function clubLogout(){try{await clubFetch("/auth/v1/logout",{method:"POST",body:"{}"},true)}catch(e){}
- setClubSession(null);clubSyncMsg="تم تسجيل الخروج ومسح الجلسة من هذا الجهاز.";renderClubSync()}
-function teamForCategory(nameAr,code){const n=NSLogic.normName(nameAr||"");
- return db.teams.find(tm=>NSLogic.normName(tm.name)===n)
-  ||(/الأول|senior|first/i.test((nameAr||"")+" "+(code||""))?db.teams.find(tm=>tm.competition):null)
-  ||db.teams[0]}
-function remotePublished(r,def){if(r.is_published!=null)return !!r.is_published;if(r.published!=null)return !!r.published;if(r.visibility)return r.visibility==="public";if(r.publication_status)return r.publication_status==="published";return !!def}
-function mergeRemoteMatches(rows,publishedDefault){let added=0,updated=0;
- rows.forEach(r=>{const tm=teamForCategory(r.category_name_ar,r.category_code);if(!tm)return;
-  const date=r.scheduled_at?r.scheduled_at.slice(0,10):"",time=r.scheduled_at?r.scheduled_at.slice(11,16):"";
-  const gf=r.home_score==null?null:(r.is_home===false?r.away_score:r.home_score);
-  const ga=r.away_score==null?null:(r.is_home===false?r.home_score:r.away_score);
-  const status={completed:"finished",scheduled:"upcoming",live:"upcoming",postponed:"postponed",cancelled:"cancelled"}[r.status]||"upcoming";
-  let m=tm.matches.find(x=>x.remoteId===r.id)
-   ||tm.matches.find(x=>!x.remoteId&&NSLogic.normName(x.opponent)===NSLogic.normName(r.opponent_name_ar)&&(x.date||"")===date);
-  if(!m){m={id:uid(),scorers:[],assists:[],cards:[],subs:"",notes:""};tm.matches.push(m);added++}
-  else if(m.syncHash&&matchHash(m)!==m.syncHash){ m.remoteId=r.id;m.published=remotePublished(r,publishedDefault)||m.published;return }
-  else updated++;
-  Object.assign(m,{remoteId:r.id,published:remotePublished(r,publishedDefault)||m.published,source:m.source==="local"?"local":"club",opponent:r.opponent_name_ar,competition:r.competition_name||m.competition||"",competitionId:tm.competition&&/شرفي/.test(r.competition_name||"")?tm.competition.id:(m.competitionId||""),date,time,venue:r.venue||"",location:r.is_home===false?"away":"home",status,gf,ga});
-  m.syncHash=matchHash(m);m.syncUpdatedAt=new Date().toISOString();
- });
- return{added,updated}}
-async function pullClub(){const rows=await clubFetch("/rest/v1/rpc/get_public_matches",{method:"POST",body:"{}"});
- const standings=await clubFetch("/rest/v1/league_standings?select=*&is_published=eq.true&order=points.desc");
- const list=Array.isArray(rows)?rows:[];
- const r=mergeRemoteMatches(list,true);
- syncState().remoteStandings=Array.isArray(standings)?standings:[];
- return{...r,publicCount:list.length,standings:syncState().remoteStandings.length}}
-async function pullInternalMatches(){const ses=await ensureSession();if(!ses)return{added:0,updated:0,internalCount:0,publishedCount:0,skipped:"no-session"};
- const cats=await clubFetch("/rest/v1/categories?select=id,code,name_ar",{},true).catch(()=>[]);
- const rows=await clubFetch("/rest/v1/matches?select=*&order=scheduled_at.asc",{},true);
- const list=(Array.isArray(rows)?rows:[]).map(r=>{const c=(cats||[]).find(z=>z.id===r.category_id);return{...r,category_name_ar:r.category_name_ar||(c&&c.name_ar)||"",category_code:r.category_code||(c&&c.code)||""}});
- const r=mergeRemoteMatches(list,false);
- const publishedCount=list.filter(z=>remotePublished(z,false)).length;
- return{...r,internalCount:list.length-publishedCount,publishedCount,total:list.length}}
-function remoteMatchPayload(m,categoryId,seasonId){const home=m.location!=="away";
- return{category_id:categoryId,season_id:seasonId,opponent_name_ar:m.opponent,competition_name:m.competition||null,
-  venue:m.venue||null,is_home:home,scheduled_at:m.date?new Date(m.date+"T"+(m.time||"00:00")+":00").toISOString():null,
-  status:{finished:"completed",upcoming:"scheduled",postponed:"postponed",cancelled:"cancelled"}[m.status]||"scheduled",
-  home_score:m.gf==null?null:(home?m.gf:m.ga),away_score:m.ga==null?null:(home?m.ga:m.gf)}}
-async function pushClub(){
- const ses=await ensureSession();if(!ses)return{pushed:0,skipped:"no-session"};
- scanSyncQueue();const x=syncState();if(!x.queue.length)return{pushed:0};
- const cats=await clubFetch("/rest/v1/categories?select=id,code,name_ar,is_active",{},true);
- const seasons=await clubFetch("/rest/v1/seasons?select=id,label,status&order=created_at.desc",{},true).catch(()=>[]);
- const season=(seasons||[]).find(z=>z.status==="active")||(seasons||[])[0];
- if(!season)throw new Error("لا موسم في موقع النادي");
- let pushed=0;const remaining=[];
- for(const q of x.queue){const tm=db.teams.find(z=>z.id===q.teamId);const m=tm&&tm.matches.find(z=>z.id===q.matchId);
-  if(!m)continue;
-  const cat=(cats||[]).find(c=>NSLogic.normName(c.name_ar)===NSLogic.normName(tm.name))
-   ||(tm.competition?(cats||[]).find(c=>/الأول/.test(c.name_ar)||/SENIOR|FIRST/.test(c.code))||(cats||[])[0]:(cats||[])[0]);
-  if(!cat){remaining.push(q);continue}
-  try{
-   if(m.remoteId){
-    const cur=await clubFetch("/rest/v1/matches?select=id,updated_at,opponent_name_ar,home_score,away_score,status&id=eq."+m.remoteId,{},true);
-    const remote=cur&&cur[0];
-    if(remote&&m.syncUpdatedAt&&remote.updated_at>m.syncUpdatedAt){
-     if(!x.conflicts.some(c=>c.matchId===m.id))x.conflicts.push({matchId:m.id,teamId:tm.id,opponent:m.opponent,remoteUpdatedAt:remote.updated_at,remoteScore:[remote.home_score,remote.away_score]});
-     remaining.push(q);continue;
-    }
-    await clubFetch("/rest/v1/matches?id=eq."+m.remoteId,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(remoteMatchPayload(m,cat.id,season.id))},true);
-   }else{
-    const created=await clubFetch("/rest/v1/matches",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({...remoteMatchPayload(m,cat.id,season.id),created_by:ses.userId||null})},true);
-    if(created&&created[0])m.remoteId=created[0].id;
-   }
-   m.syncHash=matchHash(m);m.syncUpdatedAt=new Date().toISOString();pushed++;
-  }catch(e){remaining.push(q);q.lastError=e.status===403||e.status===401?"صلاحية غير كافية في موقع النادي لفئتك":"خطأ "+(e.status||"اتصال")}
- }
- x.queue=remaining;return{pushed,remaining:remaining.length}}
-async function pushStandings(){const ses=await ensureSession();if(!ses)return null;
- const tm=db.teams.find(z=>z.competition);if(!tm)return null;
- const rows=NSLogic.leagueStandings(tm).filter(r=>r.played>0);if(!rows.length)return null;
- if(syncState().remoteStandings.length)return{skipped:"official-exists"};
- try{for(const r of rows){await clubFetch("/rest/v1/league_standings?on_conflict=season_label,group_label,team_abbr",
-   {method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
-    body:JSON.stringify({season_label:tm.competition.season,group_label:"G2",team_abbr:r.code,team_name_ar:r.name,played:r.played,won:r.won,drawn:r.draw,lost:r.lost,goals_for:r.gf,goals_against:r.ga,points:r.points,is_published:false})},true)}
-  return{pushed:rows.length};
- }catch(e){return{denied:e.status===403||e.status===401}}}
 
-/* ---- First-team player sync (authenticated only; no private details) ---- */
-const APP_VERSION=9;
-function firstTeam(){return db.teams.find(tm=>tm.competition)||db.teams.find(tm=>/الأول/.test(tm.name||""))||db.teams[0]}
-function playerHash(p){return JSON.stringify([p.ar||"",String(p.num??""),p.pos||"",p.pos2||"",p.status||"ready"])}
-function scanPlayerQueue(){const x=syncState(),tm=firstTeam();if(!tm)return;
- (tm.players||[]).forEach(p=>{if(playerHash(p)!==p.syncHash&&!x.playerQueue.some(q=>q.playerId===p.id))x.playerQueue.push({playerId:p.id,queuedAt:new Date().toISOString()})})}
-async function clubCategorySeason(){
- const cats=await clubFetch("/rest/v1/categories?select=id,code,name_ar,is_active",{},true);
- const seasons=await clubFetch("/rest/v1/seasons?select=id,label,status&order=created_at.desc",{},true).catch(()=>[]);
- const cat=(cats||[]).find(c=>/الأول/.test(c.name_ar||"")||/SENIOR|FIRST/i.test(c.code||""))||(cats||[])[0];
- const season=(seasons||[]).find(z=>z.status==="active")||(seasons||[])[0];
- if(!cat||!season)throw new Error("لا فئة فريق أول أو موسم في موقع النادي");
- return{cat,season}}
-function mergeRemotePlayers(rows){const tm=firstTeam();let added=0,updated=0;
- rows.forEach(r=>{const rp=r.player||{};if(!rp.id)return;
-  let p=tm.players.find(x=>x.remotePlayerId===rp.id)
-   ||tm.players.find(x=>!x.remotePlayerId&&NSLogic.normName(x.ar)===NSLogic.normName(rp.full_name_ar)&&String(x.num??"")===String(r.jersey_number??""));
-  if(!p){p={id:uid(),ar:"",fr:"",num:"",pos:"",pos2:"",foot:"",status:"ready",captain:false,vice:false,photo:"",manual:{}};tm.players.push(p);added++}
-  else if(p.syncHash&&playerHash(p)!==p.syncHash){p.remotePlayerId=rp.id;p.remoteRecordId=r.id;return}
-  else updated++;
-  Object.assign(p,{remotePlayerId:rp.id,remoteRecordId:r.id,ar:rp.full_name_ar||p.ar,fr:rp.full_name_fr||p.fr||"",
-   num:r.jersey_number==null?"":String(r.jersey_number),pos:r.primary_position_code||p.pos||"",pos2:r.secondary_position_code||p.pos2||"",
-   status:r.status==="suspended"?"suspended":(r.status==="left"||r.status==="archived")?"absent":"ready"});
-  p.syncHash=playerHash(p);p.syncUpdatedAt=new Date().toISOString();});
- return{added,updated}}
-async function pullPlayers(){const ses=await ensureSession();if(!ses)return{added:0,updated:0,skipped:"no-session"};
- const{cat,season}=await clubCategorySeason();
- const rows=await clubFetch("/rest/v1/player_season_records?select=id,jersey_number,primary_position_code,secondary_position_code,status,updated_at,player:players(id,full_name_ar,full_name_fr,status,updated_at)&category_id=eq."+cat.id+"&season_id=eq."+season.id,{},true);
- return mergeRemotePlayers(Array.isArray(rows)?rows:[])}
-async function pushPlayers(){const ses=await ensureSession();if(!ses)return{pushed:0,skipped:"no-session"};
- scanPlayerQueue();const x=syncState(),tm=firstTeam();if(!x.playerQueue.length)return{pushed:0};
- const{cat,season}=await clubCategorySeason();let pushed=0;const remaining=[];
- for(const q of x.playerQueue){const p=tm.players.find(z=>z.id===q.playerId);if(!p)continue;
-  const playerBody={full_name_ar:p.ar,status:p.status==="absent"?"inactive":"active"};
-  const recordBody={jersey_number:p.num===""||p.num==null?null:+p.num,primary_position_code:p.pos||null,secondary_position_code:p.pos2||null,status:p.status==="suspended"?"suspended":p.status==="absent"?"left":"active"};
-  try{
-   if(p.remotePlayerId){
-    const cur=await clubFetch("/rest/v1/players?select=id,updated_at&id=eq."+p.remotePlayerId,{},true);
-    const remote=cur&&cur[0];
-    if(remote&&p.syncUpdatedAt&&remote.updated_at>p.syncUpdatedAt){
-     if(!x.playerConflicts.some(c=>c.playerId===p.id))x.playerConflicts.push({playerId:p.id,name:p.ar,remoteUpdatedAt:remote.updated_at});
-     remaining.push(q);continue}
-    await clubFetch("/rest/v1/players?id=eq."+p.remotePlayerId,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(playerBody)},true);
-    if(p.remoteRecordId)await clubFetch("/rest/v1/player_season_records?id=eq."+p.remoteRecordId,{method:"PATCH",headers:{Prefer:"return=minimal"},body:JSON.stringify(recordBody)},true);
-    else{const rec=await clubFetch("/rest/v1/player_season_records",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({...recordBody,player_id:p.remotePlayerId,category_id:cat.id,season_id:season.id,created_by:ses.userId||null})},true);
-     if(rec&&rec[0])p.remoteRecordId=rec[0].id}
-   }else{
-    const created=await clubFetch("/rest/v1/players",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({...playerBody,created_by:ses.userId||null})},true);
-    if(created&&created[0])p.remotePlayerId=created[0].id;
-    const rec=await clubFetch("/rest/v1/player_season_records",{method:"POST",headers:{Prefer:"return=representation"},body:JSON.stringify({...recordBody,player_id:p.remotePlayerId,category_id:cat.id,season_id:season.id,created_by:ses.userId||null})},true);
-    if(rec&&rec[0])p.remoteRecordId=rec[0].id;
-   }
-   p.syncHash=playerHash(p);p.syncUpdatedAt=new Date().toISOString();pushed++;
-  }catch(e){remaining.push(q);q.lastError=(e.status===403||e.status===401)?"صلاحية غير كافية: إنشاء لاعب جديد في موقع النادي بيد المدير":"خطأ "+(e.status||"اتصال")}}
- x.playerQueue=remaining;return{pushed,remaining:remaining.length}}
-async function resolvePlayerConflict(playerId,keepMine){const x=syncState(),tm=firstTeam(),p=tm.players.find(z=>z.id===playerId);
- x.playerConflicts=x.playerConflicts.filter(c=>c.playerId!==playerId);
- if(p&&keepMine)p.syncUpdatedAt=new Date().toISOString();
- if(p&&!keepMine){x.playerQueue=x.playerQueue.filter(q=>q.playerId!==playerId);p.syncHash=null;await pullPlayers().catch(()=>{})}
- saveSilent();renderAll();if(keepMine)syncWithClub()}
 async function forceAppUpdate(){
- try{if("caches" in window){const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith("noun-star-coach")).map(k=>caches.delete(k)))}
-  if("serviceWorker" in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}
+ try{
+  if("caches" in window){const keys=await caches.keys();await Promise.all(keys.map(k=>caches.delete(k)))}
+  if(navigator.serviceWorker){const regs=await navigator.serviceWorker.getRegistrations();await Promise.all(regs.map(r=>r.unregister()))}
  }catch(e){}
- location.reload()}
-async function syncWithClub(){if(clubSyncBusy)return;
- if(!navigator.onLine){clubSyncMsg="دون اتصال: بياناتك محفوظة على الجهاز وستتزامن عند عودة الاتصال.";renderClubSync();return}
- clubSyncBusy=true;clubSyncMsg="جارٍ المزامنة مع موقع النادي…";renderClubSync();
- try{const pulled=await pullClub();const internal=await pullInternalMatches();const pulledPlayers=await pullPlayers();const pushed=await pushClub();const pushedPlayers=await pushPlayers();const bagRes=window.bagSync?await window.bagSync(false).catch(()=>null):null;const st=await pushStandings();
-  const linked=!!await ensureSession();
-  syncState().diagnostics={public:pulled.publicCount||0,internal:internal.internalCount||0,players:(pulledPlayers.added||0)+(pulledPlayers.updated||0),standings:pulled.standings||0,linked,at:new Date().toISOString()};
-  syncState().lastSync=new Date().toISOString();
-  let msg="تمت المزامنة: منشورة "+(pulled.publicCount||0)+"، داخلية "+(internal.internalCount||0)+"، لاعبون "+((pulledPlayers.added||0)+(pulledPlayers.updated||0))
-   +(pulled.standings?" وترتيب رسمي منشور ("+pulled.standings+" فريقاً)":"، ولا ترتيب رسمي منشور بعد")
-   +(pushed.pushed?"، ودُفعت "+pushed.pushed+" مباراة إلى موقع النادي":"")
-   +(pushedPlayers.pushed?" و"+pushedPlayers.pushed+" لاعباً":"")
-   +(pulledPlayers.skipped==="no-session"?"، وسحب اللاعبين ودفعهم يحتاج ربط حساب المدير/المدرب":"")
-   +(pushedPlayers.remaining?"، وبقي "+pushedPlayers.remaining+" لاعب في قائمة الانتظار":"")
-   +(pushed.skipped==="no-session"?"، والدفع يحتاج ربط حساب المدرب/المدير":"")
-   +(pushed.remaining?"، وبقي "+pushed.remaining+" في قائمة الانتظار":"")
-   +(st&&st.pushed?"، وأُرسل الترتيب المحسوب للإدارة غير منشور للمراجعة":"")
-   +(st&&st.denied?"، وترتيب المجموعة يكتبه المدير فقط في موقع النادي":"")+".";
-  if(linked&&!(pulled.publicCount||0)&&!(internal.total||0)&&!((pulledPlayers.added||0)+(pulledPlayers.updated||0)))msg+=" قاعدة موقع النادي لا تحتوي بيانات بعد: إدخال المدرب لم يصل الموقع (محلي على هاتفه أو لم يدفع بعد). خطوة المدرب: ربط حسابه في التطبيق ثم «مزامنة الآن» حتى يفرغ الانتظار.";
-  if(!linked)msg+=" بيانات المدرب الداخلية (اللاعبون ونتائج المباريات غير المنشورة) لا تظهر دون ربط حساب المدير/المدرب.";
-  if(bagRes&&bagRes.pushed)msg+=" وحقيبة المدرب: دُفع "+bagRes.pushed+" وسُحب "+(bagRes.pulled||0)+".";if(bagRes&&bagRes.queued)msg+=" حقيبة المدرب: "+bagRes.queued+" نموذج بانتظار المزامنة (التفاصيل في تبويب الحقيبة).";if(syncState().conflicts.length||syncState().playerConflicts.length)msg+=" توجد تعارضات تحتاج قرارك أسفله.";
-  clubSyncMsg=msg;
- }catch(e){clubSyncMsg="تعذرت المزامنة: "+(/failed to fetch|network|abort/i.test(e.message||"")?"تعذر الوصول إلى موقع النادي، تحقق من الاتصال":(e.message||"خطأ اتصال"))+". بياناتك المحلية لم تتغير وستُعاد المحاولة عند عودة الاتصال."}
- clubSyncBusy=false;saveSilent();renderAll()}
-async function resolveConflict(matchId,keepMine){const x=syncState();const c=x.conflicts.find(z=>z.matchId===matchId);if(!c)return;
- const tm=db.teams.find(z=>z.id===c.teamId),m=tm&&tm.matches.find(z=>z.id===matchId);
- x.conflicts=x.conflicts.filter(z=>z.matchId!==matchId);
- if(m&&keepMine){m.syncUpdatedAt=new Date().toISOString()}
- if(m&&!keepMine){x.queue=x.queue.filter(q=>q.matchId!==matchId);m.syncHash=null;const rows=await clubFetch("/rest/v1/rpc/get_public_matches",{method:"POST",body:"{}"}).catch(()=>[]);mergeRemoteMatches(rows||[],true);await pullInternalMatches().catch(()=>{})}
- saveSilent();renderAll();if(keepMine)syncWithClub()}
-function goSync(){go("standings");setTimeout(()=>{const c=$("#clubSyncCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},60)}
-function updateSyncNotices(){const ses=typeof clubSession==="function"?clubSession():null;
- const html=ses?"":`<div class="notice" role="status" style="margin-bottom:12px">بيانات المدرب الداخلية لا تظهر دون ربط حساب المدير/المدرب: اللاعبون ونتائج المباريات غير المنشورة محمية في موقع النادي. <button class="primary small" type="button" onclick="goSync()">ربط الحساب</button></div>`;
- ["#playersSyncNotice","#matchesSyncNotice"].forEach(sel=>{const el=$(sel);if(el)el.innerHTML=html})}
-function renderClubSync(){const host=$("#clubSyncCard");if(!host)return;
- const x=syncState(),ses=clubSession();scanSyncQueue();scanPlayerQueue();
- const last=x.lastSync?new Date(x.lastSync).toLocaleString("ar"):"لم تتم بعد";
- const remote=x.remoteStandings.length?`<p class="subtle">الترتيب الرسمي المنشور في موقع النادي: ${x.remoteStandings.map(r=>esc(r.team_abbr)+" "+r.points).join(" · ")}</p>`:"";
- const conflicts=x.conflicts.map(c=>`<div class="notice">تعارض في مباراة ${esc(c.opponent)}: نسخة موقع النادي أحدث (${esc(String(c.remoteScore[0]??"—"))} - ${esc(String(c.remoteScore[1]??"—"))}). لم تُكتب فوقها.
-  <div class="league-actions"><button class="primary small" type="button" onclick="resolveConflict('${c.matchId}',true)">اعتماد نسختي</button>
-  <button class="secondary small" type="button" onclick="resolveConflict('${c.matchId}',false)">اعتماد نسخة الموقع</button></div></div>`).join("");
- host.innerHTML=`<h3>المزامنة مع موقع النادي</h3>
-  <div class="notice" role="status">${esc(clubSyncMsg||(navigator.onLine?"متصل: تُسحب المباريات المنشورة والترتيب الرسمي تلقائياً، وتُدفع مبارياتك عند ربط حسابك.":"دون اتصال: كل شيء يعمل محلياً ويتزامن عند عودة الاتصال."))}</div>
-  ${ses?"":`<div class="notice">بيانات المدرب الداخلية لا تظهر دون ربط حساب المدير/المدرب. اربط حسابك أسفله لترى لاعبي الفريق الأول ونتائج مبارياته الداخلية والمنشورة.</div>`}
-  ${x.diagnostics?`<p class="subtle">تشخيص آخر مزامنة: منشورة ${x.diagnostics.public} · داخلية ${x.diagnostics.internal} · لاعبون ${x.diagnostics.players} · ترتيب رسمي ${x.diagnostics.standings} · الحساب ${x.diagnostics.linked?"مرتبط":"غير مرتبط"}</p>`:""}
-  <p class="subtle">إصدار التطبيق ${APP_VERSION} · ${navigator.onLine?"متصل":"دون اتصال"} · آخر مزامنة: ${esc(last)} · انتظار المباريات: ${x.queue.length} · انتظار اللاعبين: ${x.playerQueue.length} · الحساب: ${ses?esc(ses.email||"مرتبط"):"غير مرتبط"}</p>
-  <p class="subtle">لاعبو الفريق الأول يتزامنون بحساب مرتبط: الاسم والرقم والمركزان والحالة. القدم والعمادة والصورة لا أعمدة لها في موقع النادي فتبقى على هذا الجهاز، والبيانات الخاصة لا تُزامن.</p>
-  ${x.playerQueue.some(q=>q.lastError)?`<div class="notice">${esc(x.playerQueue.find(q=>q.lastError).lastError)}</div>`:""}
-  ${x.playerConflicts.map(c=>`<div class="notice">تعارض في لاعب ${esc(c.name)}: نسخة موقع النادي أحدث. لم تُكتب فوقها.<div class="league-actions"><button class="primary small" type="button" onclick="resolvePlayerConflict('${c.playerId}',true)">اعتماد نسختي</button><button class="secondary small" type="button" onclick="resolvePlayerConflict('${c.playerId}',false)">اعتماد نسخة الموقع</button></div></div>`).join("")}
-  ${remote}${conflicts}
-  <div class="league-actions">
-   <button class="primary" type="button" onclick="syncWithClub()" ${clubSyncBusy?"disabled":""}>مزامنة الآن</button>
-   <button class="secondary" type="button" onclick="forceAppUpdate()">تحديث التطبيق</button>
-   <a class="secondary" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 14px;border-radius:13px;font-weight:750;text-decoration:none" href="${CLUB_SYNC.site}/ar/matches" target="_blank" rel="noopener noreferrer">صفحة مباريات الموقع</a>
-   ${ses?`<button class="mutedbtn" type="button" onclick="clubLogout()">تسجيل الخروج</button>`:""}
-  </div>
-  ${ses?"":`<form class="grid" style="margin-top:10px" onsubmit="clubLogin(event)">
-   <div class="field"><label>بريد حسابك في موقع النادي</label><input name="email" type="email" required autocomplete="username" dir="ltr"></div>
-   <div class="field"><label>كلمة السر</label><input name="password" type="password" required autocomplete="current-password" dir="ltr"></div>
-   <div class="span2"><p class="subtle" style="margin:0">اربط حساب المدرب/المدير لسحب لاعبي الفريق الأول ودفع مبارياتك ولاعبيك إلى موقع النادي عند الاتصال. كلمة السر تُرسل إلى Supabase مباشرة ولا تُحفظ في التطبيق؛ تُحفظ جلسة الدخول فقط على هذا الجهاز. نشر المباريات والترتيب للجمهور يبقى بيد المدير.</p></div>
-   <div class="span2 form-actions"><button class="primary">ربط الحساب والمزامنة</button></div></form>`}`;
+ location.reload();
 }
-function initClubSync(){syncState();scanSyncQueue();
- window.addEventListener("online",()=>{clubSyncMsg="عاد الاتصال: جارٍ المزامنة…";syncWithClub()});
- window.addEventListener("offline",()=>{clubSyncMsg="انقطع الاتصال: العمل محلي، والمزامنة عند العودة.";renderClubSync()});
- if(navigator.onLine)setTimeout(()=>syncWithClub(),800);
-}
-
 init();
 </script>
 <script>
@@ -2534,21 +2320,39 @@ window.printReport = function(){
 };
 
 /* ---------- Robust backup export / import ---------- */
+function backupPayload(){
+  const clean = JSON.parse(JSON.stringify(db));
+  delete clean.sync;
+  if (clean.bag) { delete clean.bag.deletions; delete clean.bag.catMap; delete clean.bag.lastSync; }
+  return { app: "NOUN STAR COACH PRO", version: 3, exportedAt: new Date().toISOString(), summary: L.summarizeDB(clean), data: clean };
+}
+function backupFileName(){ return "noun-star-coach-backup-" + new Date().toISOString().slice(0,19).replace(/[:T]/g,"-") + ".json"; }
+function markBackupDone(){ try{ localStorage.setItem("nounStarCoach_lastBackup", new Date().toISOString()); }catch(e){} if (typeof renderBackupStatus === "function") renderBackupStatus(); }
 window.exportJSON = function(){
-  const payload = { app: "NOUN STAR COACH PRO", version: 2, exportedAt: new Date().toISOString(), data: db };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify(backupPayload(), null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob), a = document.createElement("a");
-  a.href = url; a.download = "noun-star-coach-backup-" + new Date().toISOString().slice(0,10) + ".json";
+  a.href = url; a.download = backupFileName();
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+  markBackupDone();
   toast(t("exportDone"));
+};
+window.shareBackup = async function(){
+  const file = new File([JSON.stringify(backupPayload(), null, 2)], backupFileName(), { type: "application/json" });
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "نسخة احتياطية — مدرب نون ستار" });
+      markBackupDone(); toast(t("exportDone")); return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  exportJSON();
 };
 window.importJSON = async function(e){
   const file = e.target.files[0]; e.target.value = "";
   if (!file) return;
-  let incoming;
+  let incoming, parsed;
   try {
-    const parsed = JSON.parse(await file.text());
+    parsed = JSON.parse(await file.text());
     incoming = L.normalizeDB(parsed); // validate + migrate on a copy; current data untouched on failure
   } catch (err) { toast(t("importError"), true); return; }
   const s = L.summarizeDB(incoming.db), cur = L.summarizeDB(db);
@@ -2561,6 +2365,8 @@ window.importJSON = async function(e){
     ${line("الحصص التدريبية", cur.sessions, s.sessions)}
     ${line("التمارين", cur.exercises, s.exercises)}
     ${line("صفوف الترتيب", cur.tableRows, s.tableRows)}
+    ${line("نماذج حقيبة المدرب", cur.forms||0, s.forms||0)}
+    ${parsed && parsed.exportedAt ? `<div class="row between"><span>تاريخ النسخة</span><span><b>${new Date(parsed.exportedAt).toLocaleString("ar")}</b></span></div>` : ""}
     ${incoming.warnings.length ? `<div class="notice" style="margin-top:10px">${"تنبيهات التحقق"}: ${incoming.warnings.length}</div>` : ""}
     <div class="row" style="margin-top:14px;flex-wrap:wrap">
       <button class="mutedbtn" id="importExportFirst">${"تصدير الحالي أولاً"}</button>
@@ -2573,7 +2379,7 @@ window.importJSON = async function(e){
     try {
       const result = L.mergeDB(db, incoming.db);
       db = result.db; save(); closeModal(); renderAll();
-      toast("تم الدمج" + ` (+${result.stats.playersAdded} ${"لاعب"}, +${result.stats.matchesAdded} ${"مباراة"})`);
+      toast("تم الدمج" + ` (+${result.stats.playersAdded} ${"لاعب"}, +${result.stats.matchesAdded} ${"مباراة"}, +${result.stats.formsAdded||0} ${"نموذج"})`);
     } catch (err) { toast(t("importError"), true); }
   };
   $("#importReplace").onclick = () => {
@@ -2593,7 +2399,7 @@ function renderStorageInfo(){
   el.className = bytes > 4000000 ? "notice error" : "subtle";
 }
 const _renderMore = window.renderMore;
-window.renderMore = function(){ _renderMore(); renderReports(); renderStorageInfo(); };
+window.renderMore = function(){ _renderMore(); renderReports(); renderStorageInfo(); if (typeof renderBackupStatus === "function") renderBackupStatus(); };
 const _applyText = window.applyText;
 window.applyText = function(){
   _applyText();
@@ -2949,8 +2755,6 @@ function bagState(){
   if(!db.bag || typeof db.bag !== "object") db.bag = {};
   const b = db.bag;
   b.forms = Array.isArray(b.forms) ? b.forms : [];
-  b.deletions = Array.isArray(b.deletions) ? b.deletions : [];
-  b.catMap = (b.catMap && typeof b.catMap === "object") ? b.catMap : {};
   return b;
 }
 function emptyData(def){
@@ -2975,9 +2779,6 @@ function emptyData(def){
   });
   return data;
 }
-function formHash(rec){ return JSON.stringify([rec.formType, rec.title, rec.status, rec.data]); }
-function isDirty(rec){ return formHash(rec) !== rec.syncHash; }
-function dirtyCount(){ const b=bagState(); return b.forms.filter(isDirty).length + b.deletions.length; }
 function currentRec(){ return bagState().forms.find(r => r.id === editingId) || null; }
 function teamForms(){
   const tm = team();
@@ -3162,20 +2963,10 @@ function pitchHtml(f, rec){
 
 /* ---------- list view ---------- */
 function syncStatusHtml(){
-  const b = bagState(), ses = (typeof clubSession === "function") ? clubSession() : null;
-  const dirty = dirtyCount();
-  const last = b.lastSync ? new Date(b.lastSync).toLocaleString("ar") : "لم تتم بعد";
-  let msg = b.msg || "";
-  if(!msg){
-    if(!ses) msg = "نماذجك محفوظة على هذا الجهاز. اربط حساب المدرب/المدير من «الترتيب ← المزامنة مع موقع النادي» لتتزامن الحقيبة مع موقع النادي عند الاتصال.";
-    else if(!navigator.onLine) msg = "دون اتصال: العمل محلي، وستتزامن النماذج عند عودة الاتصال.";
-    else msg = "الحساب مرتبط: تُدفع نماذجك وتُسحب نماذج فئتك من موقع النادي عند المزامنة.";
-  }
-  return `<div class="card"><h3>حالة الحقيبة والمزامنة</h3>
-    <div class="notice ${b.msgError?"error":""}" role="status">${esc(msg)}</div>
-    <p class="subtle">الفريق الحالي: ${esc(team().name)} · نماذج محفوظة: ${teamForms().length} · بانتظار المزامنة: ${dirty} · آخر مزامنة: ${esc(last)} · الحساب: ${ses?esc(ses.email||"مرتبط"):"غير مرتبط"}</p>
-    <div class="row"><button class="primary small" type="button" data-bag-sync>مزامنة الحقيبة الآن</button>
-    ${ses?"":`<button class="secondary small" type="button" data-bag-gosync>ربط الحساب</button>`}</div></div>`;
+  return `<div class="card"><h3>حالة الحقيبة</h3>
+    <div class="notice" role="status">نماذجك محفوظة على هذا الجهاز. خذ نسخة احتياطية دورية من الإعدادات واحفظها خارج الهاتف.</div>
+    <p class="subtle">الفريق الحالي: ${esc(team().name)} · نماذج محفوظة: ${teamForms().length}</p>
+    <div class="row"><button class="primary small" type="button" onclick="exportJSON()">نسخة احتياطية كاملة</button></div></div>`;
 }
 function renderList(){
   const q = search.trim().toLowerCase();
@@ -3185,7 +2976,7 @@ function renderList(){
   const cards = forms.map(f => `<button type="button" class="bag-card" data-bag-new="${f.id}">
       <span class="row" style="align-items:flex-start"><span class="bag-code">${f.code}</span>
       <span style="min-width:0;flex:1"><strong>${esc(f.title)}</strong><small>${esc(f.description)}</small>
-      <span class="row" style="margin-top:6px"><span class="pill">${esc(catLabel(f.category))}</span><span class="pill">${f.fields.length} حقلاً</span>${f.sensitive?'<span class="pill warn">حساس: لك وللمدير فقط</span>':""}</span>
+      <span class="row" style="margin-top:6px"><span class="pill">${esc(catLabel(f.category))}</span><span class="pill">${f.fields.length} حقلاً</span>${f.sensitive?'<span class="pill warn">حساس</span>':""}</span>
       </span></span></button>`).join("");
   const sq = savedSearch.trim().toLowerCase();
   const saved = teamForms()
@@ -3197,8 +2988,7 @@ function renderList(){
     return `<div class="item"><div class="avatar">${def?def.code:"؟"}</div>
       <div class="item-main"><strong>${esc(r.title)}</strong>
       <small>${esc(def?def.title:r.formType)} · ${r.status==="complete"?"مكتمل":"مسودة"} · ${new Date(r.updatedAt||r.createdAt).toLocaleString("ar")}
-      ${r.remoteId && !isDirty(r) ? ' · <span class="pill good">متزامن</span>' : ' · <span class="pill warn">على الجهاز</span>'}
-      ${r.conflict?' · <span class="pill bad">نسخة أحدث في الموقع</span>':""}</small></div>
+      · <span class="pill warn">على الجهاز</span></small></div>
       <div class="bag-saved-actions">
         <button class="primary small" type="button" data-bag-open="${r.id}">فتح</button>
         <button class="mutedbtn small" type="button" data-bag-copy="${r.id}">نسخ</button>
@@ -3210,7 +3000,7 @@ function renderList(){
   return `
   <div class="bag-hero"><img src="${LOGO_DATA_URL}" alt="شعار نون ستار">
     <div><small>NOUN STAR FOOTBALL CLUB</small><h2>حقيبة المدرب</h2>
-    <p>عشرون نموذجاً للتدريب والمباريات والتقييم والمتابعة، تعمل دون اتصال وتتزامن مع موقع النادي بحسابك.</p></div></div>
+    <p>عشرون نموذجاً للتدريب والمباريات والتقييم والمتابعة، تعمل دون اتصال وتحفظ على هذا الجهاز.</p></div></div>
   ${syncStatusHtml()}
   <div class="card"><h3>النماذج العشرون</h3>
     <div class="searchrow"><input id="bagSearch" placeholder="بحث في النماذج" aria-label="بحث في النماذج" value="${esc(search)}"></div>
@@ -3244,7 +3034,7 @@ function renderEditor(){
   return `
   <div class="bag-form-head"><img src="${LOGO_DATA_URL}" alt="شعار نون ستار">
     <div style="min-width:0"><small>NOUN STAR FOOTBALL CLUB · حقيبة المدرب · نموذج ${def.code}</small>
-    <h2>${esc(def.title)}</h2><small>${esc(team().name)} · ${esc(catLabel(def.category))}${def.sensitive?" · حساس: يظهر لك وللمدير فقط في موقع النادي":""}</small></div></div>
+    <h2>${esc(def.title)}</h2><small>${esc(team().name)} · ${esc(catLabel(def.category))}${def.sensitive?" · حساس: على هذا الجهاز فقط":""}</small></div></div>
   <div class="card">
     <div class="grid">
       <div class="field"><label>عنوان النموذج المحفوظ</label><input id="bagTitle" value="${esc(rec.title)}" maxlength="200"></div>
@@ -3257,11 +3047,9 @@ function renderEditor(){
       <button class="secondary small" type="button" data-bag-print="${rec.id}">طباعة / PDF</button>
       <button class="secondary small" type="button" data-bag-export="${rec.id}">تصدير JSON</button>
       <button class="mutedbtn small" type="button" data-bag-copy="${rec.id}">نسخ النموذج</button>
-      <button class="primary small" type="button" data-bag-sync>مزامنة الآن</button>
       <button class="danger small" type="button" data-bag-del="${rec.id}">حذف</button>
     </div>
     <p class="subtle" id="bagSavedAt">${lastSavedAt?"حُفظ على الجهاز "+lastSavedAt:"الحفظ تلقائي على هذا الجهاز أثناء الكتابة"}</p>
-    ${rec.conflict?'<div class="notice error">توجد نسخة أحدث من هذا النموذج في موقع النادي. لم تُكتب فوق نسختك؛ راجعها في موقع النادي قبل المزامنة القادمة، فالمزامنة ستدفع نسختك هذه.</div>':""}
     ${body}
   </div>`;
 }
@@ -3280,7 +3068,6 @@ function newForm(formType){
   const rec = {
     id: uid(), formType, title: def.title + " — " + today, status: "draft",
     data: emptyData(def), teamId: team().id, teamName: team().name,
-    remoteId: null, syncHash: null, syncUpdatedAt: null, conflict: false,
     createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
   };
   // Prefill coach/team/date where the form has those fields.
@@ -3296,8 +3083,7 @@ function newForm(formType){
 function copyForm(id){
   const src = bagState().forms.find(r=>r.id===id); if(!src) return;
   const rec = JSON.parse(JSON.stringify(src));
-  rec.id = uid(); rec.remoteId = null; rec.syncHash = null; rec.syncUpdatedAt = null;
-  rec.conflict = false; rec.title = (src.title + " (نسخة)").slice(0,200);
+  rec.id = uid(); rec.title = (src.title + " (نسخة)").slice(0,200);
   rec.createdAt = rec.updatedAt = new Date().toISOString();
   bagState().forms.push(rec); persist();
   editingId = rec.id; view = "editor"; renderBag(); window.scrollTo({top:0});
@@ -3305,8 +3091,7 @@ function copyForm(id){
 }
 function deleteForm(id){
   const b = bagState(), rec = b.forms.find(r=>r.id===id); if(!rec) return;
-  if(!confirm("حذف «" + rec.title + "» نهائياً من هذا الجهاز" + (rec.remoteId ? " ومن موقع النادي عند المزامنة" : "") + "؟")) return;
-  if(rec.remoteId) b.deletions.push({remoteId: rec.remoteId, queuedAt: new Date().toISOString()});
+  if(!confirm("حذف «" + rec.title + "» نهائياً من هذا الجهاز؟")) return;
   b.forms = b.forms.filter(r=>r.id!==id);
   if(editingId === id){ editingId = null; view = "list"; }
   persist(); renderBag(); toast("حُذف النموذج");
@@ -3318,7 +3103,7 @@ function exportForm(id){
     club: "NOUN STAR FOOTBALL CLUB", app: "NOUN STAR COACH PRO — حقيبة المدرب",
     form_type: rec.formType, form_code: def?def.code:null, form_title: def?def.title:null,
     title: rec.title, status: rec.status, team: rec.teamName || team().name,
-    remote_id: rec.remoteId || null, created_at: rec.createdAt, updated_at: rec.updatedAt,
+    created_at: rec.createdAt, updated_at: rec.updatedAt,
     exported_at: new Date().toISOString(), data: rec.data
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {type:"application/json"});
@@ -3527,8 +3312,6 @@ function bindBag(root){
   on("[data-bag-del]", "click", el => deleteForm(el.dataset.bagDel));
   on("[data-bag-print]", "click", el => printForm(el.dataset.bagPrint));
   on("[data-bag-export]", "click", el => exportForm(el.dataset.bagExport));
-  on("[data-bag-sync]", "click", () => window.bagSync(true));
-  on("[data-bag-gosync]", "click", () => { if(typeof goSync === "function") goSync(); });
   on("[data-bag-cat]", "click", el => { catFilter = el.dataset.bagCat; renderBag();
     const s = $("#bagSearch"); if(s) s.focus(); });
   const bs = $("#bagSearch");
@@ -3651,126 +3434,6 @@ function bindBag(root){
   bindPitch(root);
 }
 
-/* ---------- club sync (coach_bag_forms) ---------- */
-let bagSyncBusy = false;
-async function resolveCategory(){
-  const tm = team(), b = bagState();
-  const cats = await clubFetch("/rest/v1/categories?select=id,code,name_ar,is_active", {}, true);
-  const seasons = await clubFetch("/rest/v1/seasons?select=id,label,status&order=created_at.desc", {}, true).catch(()=>[]);
-  const list = Array.isArray(cats) ? cats : [];
-  let cat = list.find(c => NSLogic.normName(c.name_ar) === NSLogic.normName(tm.name));
-  if(!cat && (tm.competition || /الأول/.test(tm.name||"")))
-    cat = list.find(c => /الأول/.test(c.name_ar||"") || /SENIOR|FIRST/i.test(c.code||""));
-  if(!cat) return null;
-  const season = (Array.isArray(seasons)?seasons:[]).find(z=>z.status==="active") || null;
-  b.catMap[tm.id] = {categoryId: cat.id, categoryName: cat.name_ar, seasonId: season?season.id:null};
-  return b.catMap[tm.id];
-}
-function playerRemoteId(rec){
-  const def = defById(rec.formType);
-  if(!def || !def.playerLinked) return null;
-  const name = String(rec.data.player || "").trim();
-  if(!name) return null;
-  const p = (team().players||[]).find(x => x.remotePlayerId &&
-    NSLogic.normName(x.ar || x.fr || "") === NSLogic.normName(name));
-  return p ? p.remotePlayerId : null;
-}
-window.bagSync = async function(manual){
-  const b = bagState();
-  const ses = (typeof clubSession === "function") ? clubSession() : null;
-  if(bagSyncBusy) return {skipped:"busy"};
-  if(!ses){
-    b.msg = "نماذجك محفوظة على هذا الجهاز فقط: اربط حساب المدرب/المدير من «الترتيب ← المزامنة مع موقع النادي» لتتزامن الحقيبة.";
-    b.msgError = false; persist();
-    if(manual){ toast("اربط حسابك أولاً لمزامنة الحقيبة", true); if(current==="bag") renderBag(); }
-    return {skipped:"no-session", queued: dirtyCount()};
-  }
-  if(!navigator.onLine){
-    b.msg = "دون اتصال: " + dirtyCount() + " نموذج بانتظار المزامنة، وستُدفع عند عودة الاتصال.";
-    b.msgError = false; persist();
-    if(manual && current==="bag") renderBag();
-    return {skipped:"offline", queued: dirtyCount()};
-  }
-  bagSyncBusy = true;
-  if(manual){ b.msg = "جارٍ مزامنة الحقيبة مع موقع النادي…"; b.msgError = false; if(current==="bag") renderBag(); }
-  try{
-    const link = await resolveCategory();
-    if(!link){
-      b.msg = "فئة «" + team().name + "» غير موجودة بهذا الاسم في موقع النادي، فبقيت نماذجها على هذا الجهاز. سمِّ الفريق في التطبيق كما هي في موقع النادي أو اطلب من المدير إنشاءها.";
-      b.msgError = true; persist();
-      if(current==="bag") renderBag();
-      return {skipped:"no-category", queued: dirtyCount()};
-    }
-    // Pull this category's forms (RLS: own + category scope; sensitive = creator/manager only)
-    const rows = await clubFetch("/rest/v1/coach_bag_forms?select=id,form_type,category_id,season_id,player_id,title,status,data,created_by,created_at,updated_at&category_id=eq." + link.categoryId + "&order=updated_at.desc&limit=500", {}, true);
-    let pulled = 0, conflicts = 0;
-    (Array.isArray(rows)?rows:[]).forEach(r => {
-      if(!defById(r.form_type)) return;
-      let rec = b.forms.find(x => x.remoteId === r.id);
-      if(!rec){
-        rec = {id: uid(), formType: r.form_type, title: r.title, status: r.status,
-          data: r.data || {}, teamId: team().id, teamName: team().name,
-          remoteId: r.id, createdAt: r.created_at, updatedAt: r.updated_at, conflict: false};
-        rec.syncHash = formHash(rec); rec.syncUpdatedAt = r.updated_at;
-        b.forms.push(rec); pulled++;
-      } else if(isDirty(rec)){
-        if(rec.syncUpdatedAt && r.updated_at > rec.syncUpdatedAt){ rec.conflict = true; conflicts++; }
-      } else if(r.updated_at !== rec.syncUpdatedAt){
-        rec.title = r.title; rec.status = r.status; rec.data = r.data || {};
-        rec.updatedAt = r.updated_at; rec.syncHash = formHash(rec); rec.syncUpdatedAt = r.updated_at;
-        rec.conflict = false; pulled++;
-      }
-    });
-    // Push deletions, then dirty forms of this team
-    let pushed = 0; const keepDeletions = [];
-    for(const d of b.deletions){
-      try{ await clubFetch("/rest/v1/coach_bag_forms?id=eq." + d.remoteId,
-        {method:"DELETE", headers:{Prefer:"return=minimal"}}, true); pushed++; }
-      catch(e){ if(e.status !== 404) keepDeletions.push(d); }
-    }
-    b.deletions = keepDeletions;
-    const mine = b.forms.filter(r => (!r.teamId || r.teamId === team().id) && isDirty(r));
-    for(const rec of mine){
-      const payload = {
-        form_type: rec.formType, category_id: link.categoryId,
-        season_id: link.seasonId, player_id: playerRemoteId(rec),
-        title: (rec.title || defById(rec.formType).title).slice(0,200),
-        status: rec.status === "complete" ? "complete" : "draft",
-        data: rec.data
-      };
-      if(rec.remoteId){
-        const updated = await clubFetch("/rest/v1/coach_bag_forms?id=eq." + rec.remoteId,
-          {method:"PATCH", headers:{Prefer:"return=representation"}, body: JSON.stringify(payload)}, true);
-        if(updated && updated[0]) rec.syncUpdatedAt = updated[0].updated_at;
-      } else {
-        const created = await clubFetch("/rest/v1/coach_bag_forms",
-          {method:"POST", headers:{Prefer:"return=representation"},
-           body: JSON.stringify({...payload, created_by: ses.userId || null})}, true);
-        if(created && created[0]){ rec.remoteId = created[0].id; rec.syncUpdatedAt = created[0].updated_at; }
-      }
-      rec.syncHash = formHash(rec); rec.conflict = false; pushed++;
-    }
-    b.lastSync = new Date().toISOString();
-    b.msg = "تمت مزامنة الحقيبة مع موقع النادي (فئة " + link.categoryName + "): دُفع " + pushed + " وسُحب " + pulled +
-      (conflicts ? "، وتوجد " + conflicts + " نسخة أحدث في الموقع لم تُكتب فوق نسختك" : "") + ".";
-    b.msgError = false; persist();
-    if(current==="bag") renderBag();
-    return {pushed, pulled, conflicts};
-  }catch(e){
-    const text = String(e.message || "");
-    if(e.status === 404 || /coach_bag_forms|PGRST205|schema cache/i.test(text))
-      b.msg = "جدول حقيبة المدرب غير مفعّل بعد في موقع النادي: نماذجك محفوظة على هذا الجهاز (" + dirtyCount() + " بانتظار المزامنة) وستتزامن تلقائياً بعد تفعيله.";
-    else if(e.status === 401 || e.status === 403)
-      b.msg = "صلاحية غير كافية في موقع النادي لحقيبة فئتك: بقيت النماذج على هذا الجهاز. اطلب من المدير منحك صلاحية حقيبة المدرب لفئتك.";
-    else if(/failed to fetch|network|abort/i.test(text))
-      b.msg = "تعذر الوصول إلى موقع النادي: النماذج محفوظة على الجهاز وستتزامن عند عودة الاتصال.";
-    else b.msg = "تعذرت مزامنة الحقيبة: " + text + ". نماذجك محفوظة على الجهاز.";
-    b.msgError = true; persist();
-    if(current==="bag") renderBag();
-    return {error: text, queued: dirtyCount()};
-  }finally{ bagSyncBusy = false; }
-};
-window.addEventListener("online", () => { setTimeout(() => window.bagSync(false), 1500); });
 })();
 </script>
 
