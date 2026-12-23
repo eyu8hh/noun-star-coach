@@ -747,8 +747,8 @@ function viewPlayer(id){
  const st=statFor(p),photo=p.photo?`<img class="detail-photo" src="${p.photo}" alt="">`:`<div class="avatar detail-photo">#${esc(p.num||"—")}</div>`;
  const val=(label,value)=>`<div class="player-detail-cell"><small>${label}</small><strong>${value||"—"}</strong></div>`;
  const details=[
-  val("رقم القميص",`#${esc(p.num||"—")}`),
-  val("المركز الأساسي",esc(posName(p.pos))),
+  val("الرقم",`#${esc(p.num||"—")}`),
+  val("المركز",esc(posName(p.pos))),
   val("المركز الثاني",esc(posName(p.pos2))),
   val("القدم المفضلة",esc(p.foot?t(p.foot):"—")),
   val("الحالة",esc(t(p.status||"ready"))),
@@ -756,7 +756,7 @@ function viewPlayer(id){
   val("الطول",p.height?esc(p.height)+" cm":"—"),
   val("الوزن",p.weight?esc(p.weight)+" kg":"—"),
   val("الجنسية",esc(p.nationality)),
-  val("صفة القيادة",p.captain?("قائد"):p.vice?("نائب القائد"):"—")
+  val("القيادة",p.captain?("قائد"):p.vice?("نائب القائد"):"—")
  ].join("");
  openModal("بطاقة اللاعب",`
  <div class="row" style="align-items:center;gap:14px">${photo}<div><h3 style="margin:0">${esc(playerName(p))}</h3><span class="pill">#${esc(p.num||"—")}</span><div class="muted" style="margin-top:5px">${esc(posName(p.pos))}</div></div></div>
@@ -786,7 +786,7 @@ function openMatchCenter(id){
  const playerOptions=players.map(x=>`<option value="${x.id}">#${esc(x.num||"—")} ${esc(playerName(x))}</option>`).join("");
  const eventsHTML=()=>{
   const ev=[...m.liveEvents].sort((a,b)=>(+a.minute||0)-(+b.minute||0));
-  return ev.length?ev.map(e=>`<div class="match-event"><time>${esc(e.minute)}'</time><div><strong>${esc(eventLabel(e.type))}${e.pid?" · "+esc(playerName(players.find(p=>p.id===e.pid))||""):""}</strong><small>${esc(e.detail||"")}</small></div><button class="danger small" onclick="removeMatchEvent('${id}','${e.id}')">${"حذف"}</button></div>`).join(""):`<div class="empty">${"لا توجد أحداث مسجلة بعد."}</div>`;
+  return ev.length?ev.map(e=>`<div class="match-event"><time>${esc(e.minute)}'</time><div><strong>${esc(eventLabel(e.type))}${e.pid?" · "+esc(playerName(players.find(p=>p.id===e.pid))||""):""}</strong><small>${esc(e.detail||"")}</small></div><button class="danger small" onclick="removeMatchEvent('${id}','${e.id}')">${"حذف"}</button></div>`).join(""):`<div class="empty">${"لا أحداث بعد."}</div>`;
  };
  const render=()=>{
   const score=(m.gf??0)+" – "+(m.ga??0);
@@ -796,25 +796,25 @@ function openMatchCenter(id){
     <div>${esc(team().name||"NOUN STAR")}</div>
     <div class="match-scoreline"><span>${esc("نون ستار")}</span><strong>${score}</strong><span>${esc(m.opponent||"—")}</span></div>
     <div>${esc(m.competition||"")}</div><div class="match-clock" id="matchClock">${fmtClock(m.elapsedSeconds)}</div>
-    <div class="muted" style="color:#dce5ff">${m.status==="finished"?"مباراة منتهية":"مركز متابعة المباراة"}</div>
+    ${m.status==="finished"?'<div class="muted" style="color:#dce5ff">منتهية</div>':""}
    </div>
    <div class="match-center-actions">
-    <button class="primary" id="clockToggle">${m.clockRunning?"إيقاف المؤقت":"بدء / استئناف"}</button>
-    <button class="secondary" id="clockReset">${"تصفير الساعة"}</button>
+    <button class="primary" id="clockToggle">${m.clockRunning?"إيقاف":"بدء"}</button>
+    <button class="secondary" id="clockReset">${"تصفير"}</button>
     <button class="mutedbtn" id="finishMatch">${m.status==="finished"?"المباراة منتهية":"إنهاء المباراة"}</button>
    </div>
-   <h3 style="margin:16px 0 4px">${"تسجيل حدث"}</h3>
+   <h3 style="margin:16px 0 4px">${"حدث جديد"}</h3>
    <div class="match-event-form">
     <div><label>${"نوع الحدث"}</label><select id="mcType"><option value="goal">${"هدف لنون ستار"}</option><option value="opponent_goal">${"هدف للمنافس"}</option><option value="yellow">${"بطاقة صفراء"}</option><option value="red">${"بطاقة حمراء"}</option><option value="sub">${"تبديل"}</option><option value="note">${"ملاحظة"}</option></select></div>
     <div><label>${"الدقيقة"}</label><input id="mcMinute" type="number" min="0" max="150" value="${Math.floor((m.elapsedSeconds||0)/60)}"></div>
-    <div class="wide"><label>${"اللاعب (عند الحاجة)"}</label><select id="mcPlayer"><option value="">—</option>${playerOptions}</select></div>
-     <div class="wide"><label>${"صانع الهدف (اختياري)"}</label><select id="mcAssist"><option value="">—</option>${playerOptions}</select></div>
-    <div class="wide"><label>${"تفاصيل / سبب / اللاعب الداخل والخارج"}</label><input id="mcDetail" maxlength="160" placeholder="${"اختياري"}"></div>
-    <div class="wide"><button class="primary" id="addMatchEvent">${"إضافة الحدث"}</button></div>
+    <div class="wide"><label>${"اللاعب"}</label><select id="mcPlayer"><option value="">—</option>${playerOptions}</select></div>
+     <div class="wide"><label>${"صانع الهدف"}</label><select id="mcAssist"><option value="">—</option>${playerOptions}</select></div>
+    <div class="wide"><label>${"تفاصيل"}</label><input id="mcDetail" maxlength="160" placeholder="${"اختياري"}"></div>
+    <div class="wide"><button class="primary" id="addMatchEvent">${"إضافة"}</button></div>
    </div>
-   <h3 style="margin:18px 0 4px">${"سجل أحداث المباراة"}</h3>
+   <h3 style="margin:18px 0 4px">${"الأحداث"}</h3>
    <div id="matchEventList">${eventsHTML()}</div>
-   <div class="match-center-actions"><button class="secondary" id="matchReport">${"نسخ تقرير المباراة"}</button><button class="mutedbtn" onclick="closeModal()">${"إغلاق"}</button></div>`;
+   <div class="match-center-actions"><button class="secondary" id="matchReport">${"نسخ التقرير"}</button><button class="mutedbtn" onclick="closeModal()">${"إغلاق"}</button></div>`;
   $("#clockToggle").onclick=()=>{m.clockRunning=!m.clockRunning;saveSilent();render();startMatchClock(id)};
   $("#clockReset").onclick=()=>{if(!confirm("هل تريد تصفير ساعة المباراة؟"))return;m.elapsedSeconds=0;m.clockRunning=false;save();render();startMatchClock(id)};
   $("#finishMatch").onclick=()=>{if(!confirm("تأكيد إنهاء المباراة؟"))return;m.status="finished";m.clockRunning=false;m.elapsedSeconds=Math.max(0,+m.elapsedSeconds||0);save();renderAll();render();startMatchClock(id)};
@@ -890,12 +890,12 @@ function openPlayerRating(){} /* replaced by COACH PRO extension */
 <main>
 <section id="home" class="section active">
  <div id="backupReminder" class="no-print"></div>
- <div class="section-head"><div><h2 data-i="dashboard">لوحة القيادة</h2><p data-i="overview">نظرة عامة على الفريق</p></div><span class="pill" id="seasonTag">—</span></div>
+ <div class="section-head"><h2 data-i="dashboard">الرئيسية</h2><span class="pill" id="seasonTag">—</span></div>
  <div class="stats" id="homeStats"></div>
  <div id="leagueCardHome"></div>
  <div class="card install-card no-print" id="installCard">
   <div class="qic"><svg class="ui-icon" aria-hidden="true"><use href="#i-download"/></svg></div>
-  <div style="flex:1;min-width:0"><h3 style="margin:0" id="installTitle">ثبّت التطبيق على هاتفك</h3><p id="installHint">افتحه كتطبيق من الشاشة الرئيسية، ويعمل دون إنترنت بعد أول تحميل.</p></div>
+  <div style="flex:1;min-width:0"><h3 style="margin:0" id="installTitle">ثبّت التطبيق</h3><p id="installHint">يعمل دون إنترنت بعد أول تحميل.</p></div>
   <div class="install-actions">
    <button class="primary" id="installBtn" type="button">تثبيت</button>
    <button class="mutedbtn small" id="installDismiss" type="button" aria-label="إخفاء بطاقة التثبيت">إخفاء</button>
@@ -904,102 +904,100 @@ function openPlayerRating(){} /* replaced by COACH PRO extension */
    <div class="row"><button class="secondary small" id="copyInstallLink" type="button">نسخ رابط التطبيق</button></div>
   </div>
  </div>
- <div class="card no-print"><h3>إجراءات سريعة</h3>
+ <div class="card no-print">
   <div class="quick-grid">
    <button class="quick-btn" type="button" onclick="quickAction('player')"><span class="qic"><svg class="ui-icon"><use href="#i-users"/></svg></span><b>إضافة لاعب</b></button>
    <button class="quick-btn" type="button" onclick="quickAction('match')"><span class="qic"><svg class="ui-icon"><use href="#i-ball"/></svg></span><b>مباراة جديدة</b></button>
-   <button class="quick-btn" type="button" onclick="quickAction('training')"><span class="qic"><svg class="ui-icon"><use href="#i-dumbbell"/></svg></span><b>حصة تدريبية</b></button>
-   <button class="quick-btn" type="button" onclick="quickAction('attendance')"><span class="qic"><svg class="ui-icon"><use href="#i-clipboard"/></svg></span><b>تسجيل حضور</b></button>
-   <button class="quick-btn" type="button" onclick="quickAction('lineup')"><span class="qic"><svg class="ui-icon"><use href="#i-pitch"/></svg></span><b>تشكيلة القادمة</b></button>
+   <button class="quick-btn" type="button" onclick="quickAction('training')"><span class="qic"><svg class="ui-icon"><use href="#i-dumbbell"/></svg></span><b>حصة جديدة</b></button>
+   <button class="quick-btn" type="button" onclick="quickAction('attendance')"><span class="qic"><svg class="ui-icon"><use href="#i-clipboard"/></svg></span><b>الحضور</b></button>
+   <button class="quick-btn" type="button" onclick="quickAction('lineup')"><span class="qic"><svg class="ui-icon"><use href="#i-pitch"/></svg></span><b>التشكيلة</b></button>
    <button class="quick-btn" type="button" onclick="quickAction('backup')"><span class="qic"><svg class="ui-icon"><use href="#i-download"/></svg></span><b>نسخة احتياطية</b></button>
   </div>
  </div>
  <div class="card"><h3 data-i="nextMatch">المباراة القادمة</h3><div id="nextMatch"></div></div>
  <div class="grid">
   <div class="card"><h3 data-i="lastResult">آخر نتيجة</h3><div id="lastResult"></div></div>
-  <div class="card"><h3 data-i="leaguePosition">موقع الفريق في الترتيب</h3><div id="homeRank"></div></div>
+  <div class="card"><h3 data-i="leaguePosition">الترتيب</h3><div id="homeRank"></div></div>
  </div>
  <div class="card"><h3 data-i="scorers">الهدافون</h3><div id="topScorers"></div></div>
  <div class="card"><h3 data-i="cards">البطاقات</h3><div id="homeCards"></div></div>
- <div class="card"><h3 id="performanceTitle">أداء آخر المباريات</h3><div id="performanceChart"></div></div>
+ <div class="card"><h3 id="performanceTitle">الأداء</h3><div id="performanceChart"></div></div>
 </section>
 <section id="players" class="section">
- <div class="section-head"><div><h2 data-i="players">اللاعبون</h2><p data-i="playersSub">قائمة الفريق وإحصائياته</p></div><button class="primary" onclick="openPlayer()"><svg class="ui-icon action-icon"><use href="#i-plus"/></svg> <span data-i="addPlayer">إضافة لاعب</span></button></div>
+ <div class="section-head"><h2 data-i="players">اللاعبون</h2><button class="primary" onclick="openPlayer()"><svg class="ui-icon action-icon"><use href="#i-plus"/></svg> <span data-i="addPlayer">إضافة لاعب</span></button></div>
  <div class="searchrow"><input id="playerSearch" placeholder="بحث بالاسم أو الرقم" aria-label="بحث"><select id="playerFilter"><option value="">كل المراكز</option></select><select id="statusFilter"><option value="">كل الحالات</option></select></div>
  <div id="playerList" class="list"></div>
 </section>
 <section id="matches" class="section">
- <div class="section-head"><div><h2 data-i="matches">المباريات</h2><p data-i="matchesSub">الجدول والنتائج والأحداث</p></div><button class="primary" onclick="openMatch()"><svg class="ui-icon action-icon"><use href="#i-plus"/></svg> <span data-i="addMatch">إضافة مباراة</span></button></div>
+ <div class="section-head"><h2 data-i="matches">المباريات</h2><button class="primary" onclick="openMatch()"><svg class="ui-icon action-icon"><use href="#i-plus"/></svg> <span data-i="addMatch">إضافة مباراة</span></button></div>
  <div class="stats" id="seasonStats"></div><div id="matchList" class="list" style="margin-top:12px"></div>
 </section>
 <section id="standings" class="section">
- <div class="section-head"><div><h2 data-i="standings">ترتيب الدوري</h2><p data-i="standingsSub">يُحتسب تلقائياً حسب النقاط وفارق الأهداف</p></div><button class="primary" id="addTableRowBtn" onclick="openTeamRow()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i="addTeam">إضافة فريق</span></button></div>
+ <div class="section-head"><h2 data-i="standings">ترتيب الدوري</h2><button class="primary" id="addTableRowBtn" onclick="openTeamRow()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i="addTeam">إضافة فريق</span></button></div>
  <div id="leaguePanel"></div>
  <div class="row between no-print" id="manualStandingsRow" style="margin-bottom:10px"><label class="checkline"><input type="checkbox" id="syncLeague"><span data-i="sync">احتساب فريقنا من مباريات الدوري</span></label><button class="secondary small" onclick="printSection('standings')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-print"/></svg> <span data-i="print">طباعة</span></button></div>
  <div id="standingsTable"></div>
 </section>
 <section id="more" class="section">
- <div class="section-head"><div><h2 data-i="more">المزيد</h2><p data-i="moreSub">التشكيلة والانضباط والإعدادات</p></div></div>
- <div class="tabs no-print"><button class="active" data-tab="lineup" data-i="lineup"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-pitch"/></svg>التشكيلة</button><button data-tab="discipline" data-i="discipline"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-card"/></svg>الانضباط</button><button data-tab="training" id="trainingTabBtn"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-dumbbell"/></svg>التدريبات</button><button data-tab="reports" id="reportsTabBtn"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-report"/></svg>التقارير</button><button data-tab="settings" data-i="settings"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-settings"/></svg>الإعدادات والتبادل</button></div>
+ <div class="section-head"><h2 data-i="more">المزيد</h2></div>
+ <div class="tabs no-print"><button class="active" data-tab="lineup" data-i="lineup"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-pitch"/></svg>التشكيلة</button><button data-tab="discipline" data-i="discipline"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-card"/></svg>الانضباط</button><button data-tab="training" id="trainingTabBtn"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-dumbbell"/></svg>التدريبات</button><button data-tab="reports" id="reportsTabBtn"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-report"/></svg>التقارير</button><button data-tab="settings" data-i="settings"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-settings"/></svg>الإعدادات</button></div>
  <div id="tab-lineup">
-  <div class="card"><h3 data-i="selectMatch">اختر مباراة قادمة</h3><select id="lineupMatch"></select><div id="lineupEditor" style="margin-top:12px"></div></div>
+  <div class="card"><h3 data-i="selectMatch">المباراة القادمة</h3><select id="lineupMatch"></select><div id="lineupEditor" style="margin-top:12px"></div></div>
  </div>
  <div id="tab-discipline" class="hidden">
-  <div class="card"><h3 data-i="discipline">الانضباط</h3><div id="disciplineList"></div></div>
+  <div class="card"><div id="disciplineList"></div></div>
  </div>
   <div id="tab-training" class="hidden">
    <div class="card">
-    <div class="row between"><h3 id="exerciseHeading"><svg class="ui-icon head-icon" aria-hidden="true"><use href="#i-cone"/></svg>مكتبة التمارين</h3><button class="primary small" onclick="openExercise()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> تمرين</button></div>
+    <div class="row between"><h3 id="exerciseHeading"><svg class="ui-icon head-icon" aria-hidden="true"><use href="#i-cone"/></svg>التمارين</h3><button class="primary small" onclick="openExercise()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> تمرين</button></div>
     <select id="exerciseFilter" aria-label="فئة التمرين" style="margin:10px 0"></select>
     <div id="exerciseList" class="list"></div>
    </div>
    <div class="card">
-    <div class="row between"><h3 id="trainingHeading"><svg class="ui-icon head-icon" aria-hidden="true"><use href="#i-dumbbell"/></svg>التدريبات والحصص</h3><button class="primary small" onclick="openTrainingForm()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> حصة</button></div>
+    <div class="row between"><h3 id="trainingHeading"><svg class="ui-icon head-icon" aria-hidden="true"><use href="#i-dumbbell"/></svg>الحصص</h3><button class="primary small" onclick="openTrainingForm()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> حصة</button></div>
     <div id="trainingList"></div>
    </div>
    <div class="card">
-    <div class="row between"><h3 id="attendanceHeading"><svg class="ui-icon head-icon" aria-hidden="true"><use href="#i-clipboard"/></svg>الحضور والغياب</h3><input id="attendanceMonth" type="month" aria-label="الشهر" style="max-width:170px"></div>
+    <div class="row between"><h3 id="attendanceHeading"><svg class="ui-icon head-icon" aria-hidden="true"><use href="#i-clipboard"/></svg>الحضور</h3><input id="attendanceMonth" type="month" aria-label="الشهر" style="max-width:170px"></div>
     <div id="attendanceStats" style="margin-top:10px"></div>
    </div>
-   <div class="card"><h3 id="ratingHeading"><svg class="ui-icon head-icon" aria-hidden="true"><use href="#i-chart"/></svg>تقييم اللاعبين وتحليلهم</h3><div id="playerRatings"></div></div>
+   <div class="card"><h3 id="ratingHeading"><svg class="ui-icon head-icon" aria-hidden="true"><use href="#i-chart"/></svg>التقييم</h3><div id="playerRatings"></div></div>
   </div>
   <div id="tab-reports" class="hidden">
    <div class="card">
-    <h3 id="reportsHeading"><svg class="ui-icon head-icon" aria-hidden="true"><use href="#i-report"/></svg>التقارير</h3>
     <div class="grid">
-     <div class="field"><label>نوع التقرير</label><select id="reportType"></select></div>
+     <div class="field"><label>النوع</label><select id="reportType"></select></div>
      <div class="field"><label>العنصر</label><select id="reportEntity"></select></div>
      <div class="field" id="reportMonthField" style="display:none"><label>الشهر</label><input id="reportMonth" type="month"></div>
     </div>
     <div class="row" style="margin-top:12px;flex-wrap:wrap">
-     <button class="primary" onclick="printReport()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-print"/></svg> طباعة / حفظ PDF</button>
-     <button class="secondary" onclick="generateReport()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-eye"/></svg> تحديث المعاينة</button>
+     <button class="primary" onclick="printReport()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-print"/></svg> طباعة</button>
+     <button class="secondary" onclick="generateReport()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-eye"/></svg> معاينة</button>
     </div>
-    <p class="subtle">من نافذة الطباعة اختر «حفظ كـ PDF» لحفظ التقرير.</p>
     <div id="reportPreview"></div>
    </div>
   </div>
  <div id="tab-settings" class="hidden">
-  <div class="card"><h3 data-i="settings">الإعدادات</h3><form id="settingsForm" class="grid">
+  <div class="card"><form id="settingsForm" class="grid">
    <div class="field"><label data-i="coachName">اسم المدرب</label><input name="coach" maxlength="80"></div>
    <div class="field"><label data-i="leagueName">اسم الدوري</label><input name="league" maxlength="80"></div>
    <div class="field"><label data-i="season">الموسم</label><input name="season" maxlength="40"></div>
    <div class="field"><label data-i="threshold">عتبة الإيقاف بالإنذارات</label><input name="threshold" type="number" min="1" max="20"></div>
-   <div class="span2"><button class="primary" type="submit"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-save"/></svg> <span data-i="save">حفظ الإعدادات</span></button></div>
+   <div class="span2"><button class="primary" type="submit"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-save"/></svg> <span data-i="save">حفظ</span></button></div>
   </form></div>
   <div class="card" id="accountCard"><h3>الحساب والمزامنة</h3><div id="accountBody"><p class="subtle">جارٍ التحقق من الجلسة…</p></div></div>
-  <div class="card"><h3 data-i="dataExchange">النسخ الاحتياطي والتبادل</h3><div class="row"><button class="primary" onclick="exportJSON()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-download"/></svg> <span data-i="export">تصدير JSON</span></button><button class="secondary" onclick="document.getElementById('importFile').click()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-upload"/></svg> <span data-i="import">استيراد JSON</span></button><input class="hidden" type="file" id="importFile" accept="application/json,.json"></div><div class="row" style="margin-top:8px"><button class="secondary" onclick="copySummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-copy"/></svg> <span data-i="copySummary">نسخ الملخص الشامل</span></button><button class="secondary" onclick="shareSummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-share"/></svg> <span data-i="whatsapp">واتساب</span></button><button class="secondary" onclick="emailSummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-mail"/></svg> <span data-i="email">البريد</span></button></div><p id="backupStatus" class="subtle"></p><div class="row" style="margin-top:8px"><button class="secondary" onclick="shareBackup()">مشاركة النسخة الاحتياطية</button><button class="mutedbtn" onclick="forceAppUpdate()">تحديث التطبيق</button></div><p id="storageInfo" class="subtle"></p><p class="subtle" data-i="backupHint">بياناتك محفوظة محلياً على هذا الهاتف. خذ نسخة احتياطية دورية وانقلها إلى مكان آمن.</p></div>
-  <div class="card"><h3 data-i="teamManagement">إدارة الفرق</h3><button class="primary" onclick="addTeam()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i="addTeam">إضافة فريق أو فئة</span></button><p class="subtle" data-i="teamHint">لكل فريق بيانات مستقلة تماماً.</p></div>
-  <div class="notice" data-i="privacyNote">لا تدخل إلا المعلومات المسموح لك بحفظها أو نشرها. بيانات التطبيق محلية على الجهاز.</div>
+  <div class="card"><h3 data-i="dataExchange">النسخ الاحتياطي</h3><div class="row"><button class="primary" onclick="exportJSON()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-download"/></svg> <span data-i="export">تصدير JSON</span></button><button class="secondary" onclick="document.getElementById('importFile').click()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-upload"/></svg> <span data-i="import">استيراد JSON</span></button><input class="hidden" type="file" id="importFile" accept="application/json,.json"></div><div class="row" style="margin-top:8px"><button class="secondary" onclick="copySummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-copy"/></svg> <span data-i="copySummary">نسخ الملخص</span></button><button class="secondary" onclick="shareSummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-share"/></svg> <span data-i="whatsapp">واتساب</span></button><button class="secondary" onclick="emailSummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-mail"/></svg> <span data-i="email">البريد</span></button></div><p id="backupStatus" class="subtle"></p><div class="row" style="margin-top:8px"><button class="secondary" onclick="shareBackup()">مشاركة النسخة</button><button class="mutedbtn" onclick="forceAppUpdate()">تحديث التطبيق</button></div><p id="storageInfo" class="subtle"></p></div>
+  <div class="card"><h3 data-i="teamManagement">إدارة الفرق</h3><button class="primary" onclick="addTeam()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i="addTeam">إضافة فريق أو فئة</span></button></div>
+  <div class="notice" data-i="privacyNote">لا تُدخل إلا ما يجوز حفظه أو نشره.</div>
  </div>
 </section>
 <section id="bag" class="section"><div id="bagRoot"></div></section>
 <section id="director" class="section"><div id="directorRoot"></div></section>
 <section id="finance" class="section"><div id="financeRoot"></div></section>
-</main><div class="footer-note">FORZA NOUN STAR · <span data-i="localOnly">تطبيق محلي للمدربين</span> · <span id="appVersion">إصدار التطبيق 13</span></div>
+</main><div class="footer-note"><span id="appVersion">إصدار 14</span></div>
 </div>
 <nav class="bottomnav no-print" aria-label="التنقل الرئيسي">
- <button class="active" data-go="home"><svg class="ui-icon nav-icon"><use href="#i-home"/></svg><b data-i="dashboard">الرئيسية</b></button><button data-go="players"><svg class="ui-icon nav-icon"><use href="#i-users"/></svg><b data-i="players">اللاعبون</b></button><button data-go="matches"><svg class="ui-icon nav-icon"><use href="#i-ball"/></svg><b data-i="matches">المباريات</b></button><button data-go="standings"><svg class="ui-icon nav-icon"><use href="#i-table"/></svg><b data-i="standings">الترتيب</b></button><button data-go="bag" aria-label="حقيبة المدرب"><svg class="ui-icon nav-icon"><use href="#i-bag"/></svg><b>حقيبة المدرب</b></button><button data-go="more"><svg class="ui-icon nav-icon"><use href="#i-more"/></svg><b data-i="more">المزيد</b></button>
+ <button class="active" data-go="home"><svg class="ui-icon nav-icon"><use href="#i-home"/></svg><b data-i="dashboard">الرئيسية</b></button><button data-go="players"><svg class="ui-icon nav-icon"><use href="#i-users"/></svg><b data-i="players">اللاعبون</b></button><button data-go="matches"><svg class="ui-icon nav-icon"><use href="#i-ball"/></svg><b data-i="matches">المباريات</b></button><button data-go="standings"><svg class="ui-icon nav-icon"><use href="#i-table"/></svg><b>الترتيب</b></button><button data-go="bag" aria-label="حقيبة المدرب"><svg class="ui-icon nav-icon"><use href="#i-bag"/></svg><b>الحقيبة</b></button><button data-go="more"><svg class="ui-icon nav-icon"><use href="#i-more"/></svg><b data-i="more">المزيد</b></button>
 </nav>
 <div id="reportPrintArea" aria-hidden="true"></div>
 <div id="bagPrintArea" aria-hidden="true"></div>
@@ -1670,7 +1668,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = NSLogic;
 
 </script>
 <script>
-const I18N={ar:{close:"إغلاق",dashboard:"لوحة القيادة",overview:"نظرة عامة على الفريق",nextMatch:"المباراة القادمة",lastResult:"آخر نتيجة",leaguePosition:"موقع الفريق في الترتيب",scorers:"الهدافون",cards:"البطاقات",players:"اللاعبون",playersSub:"قائمة الفريق وإحصائياته",addPlayer:"إضافة لاعب",matches:"المباريات",matchesSub:"الجدول والنتائج والأحداث",addMatch:"إضافة مباراة",standings:"ترتيب الدوري",standingsSub:"يُحتسب تلقائياً حسب النقاط وفارق الأهداف",more:"المزيد",moreSub:"التشكيلة والانضباط والإعدادات",lineup:"التشكيلة",discipline:"الانضباط",settings:"الإعدادات والتبادل",selectMatch:"اختر مباراة قادمة",coachName:"اسم المدرب",leagueName:"اسم الدوري",season:"الموسم",threshold:"عتبة الإيقاف بالإنذارات",save:"حفظ الإعدادات",dataExchange:"النسخ الاحتياطي والتبادل",export:"تصدير JSON",import:"استيراد JSON",copySummary:"نسخ الملخص الشامل",whatsapp:"واتساب",email:"البريد",backupHint:"بياناتك محفوظة محلياً على هذا الهاتف. خذ نسخة احتياطية دورية وانقلها إلى مكان آمن.",teamManagement:"إدارة الفرق",addTeam:"إضافة فريق",teamHint:"لكل فريق بيانات مستقلة تماماً.",privacyNote:"لا تدخل إلا المعلومات المسموح لك بحفظها أو نشرها. البيانات محلية أولاً، وتُزامن إلى حسابك إن سجّلت الدخول.",localOnly:"محلي أولاً · مزامنة بالحساب",ready:"جاهز",injured:"مصاب",suspended:"موقوف",absent:"غائب",goalkeeper:"حارس مرمى",wins:"فوز",draws:"تعادل",losses:"هزيمة",goalsFor:"سجل",goalsAgainst:"استقبل",played:"لعب",points:"النقاط",print:"طباعة",sync:"احتساب فريقنا من مباريات الدوري",search:"بحث بالاسم أو الرقم",allPositions:"كل المراكز",allStatuses:"كل الحالات",none:"لا توجد بيانات بعد.",home:"داخل الميدان",away:"خارج الميدان",upcoming:"قادمة",finished:"منتهية",postponed:"مؤجلة",cancelled:"ملغاة",starter:"أساسي",substitute:"احتياطي",excluded:"مستبعد",captain:"قائد",vice:"نائب القائد",formation:"الخطة",saveLineup:"حفظ التشكيلة",approve:"اعتماد التشكيلة نهائياً",copyLineup:"نسخ التشكيلة",custom:"مخصصة",deleteConfirm:"هل أنت متأكد من الحذف؟",saved:"تم الحفظ",added:"تمت الإضافة",updated:"تم التحديث",cancel:"إلغاء",edit:"تعديل",delete:"حذف",name:"الاسم",number:"رقم القميص",position:"المركز الأساسي",secondPosition:"المركز الثاني",foot:"القدم المفضلة",birth:"سنة الازدياد",height:"الطول (سم)",weight:"الوزن (كغ)",nationality:"الجنسية",status:"الحالة",photo:"الصورة (اختيارية)",notes:"ملاحظات",arabicName:"اسم اللاعب",right:"اليمنى",left:"اليسرى",both:"كلتاهما",match:"المباراة",opponent:"الخصم",competition:"المنافسة / الدوري",round:"الجولة",date:"التاريخ",time:"الوقت",venue:"الملعب",location:"الميدان",result:"النتيجة (لنا - لهم)",scorersField:"مسجلو الأهداف (رقم اللاعب:الدقيقة، مفصولة بفاصلة)",assists:"صانعو الأهداف (رقم اللاعب:الدقيقة)",yellow:"صفراء",red:"حمراء",events:"أحداث البطاقات (رقم اللاعب:الدقيقة:السبب؛ افصل بفاصلة)",subs:"التبديلات",addTeamName:"اسم الفريق",teamName:"اسم الفريق",playedShort:"لعب",won:"فاز",draw:"تعادل",lost:"خسر",for:"له",against:"عليه",manualPoints:"النقاط اليدوية (اختياري)",team:"الفريق",teamFirst:"الفريق الأول",noMatch:"لا توجد مباراة قادمة مسجلة.",noPlayers:"لم تتم إضافة لاعبين بعد.",noMatches:"لم تتم إضافة مباريات بعد.",notSet:"غير محدد",matchesCount:"المباريات",starts:"أساسي",goals:"الأهداف",assistsCount:"التمريرات",yellowCount:"صفراء",redCount:"حمراء",warning:"تنبيه",goalkeeperMissing:"لا يوجد حارس مرمى ضمن الأساسيين.",starterCount:"يجب أن يكون عدد الأساسيين 11.",duplicates:"هناك لاعب مكرر في الاختيارات.",unavailable:"يوجد لاعب مصاب أو موقوف أو غائب في التشكيلة.",reason:"سبب الاستبعاد",playersSelect:"اختر اللاعبين",lineupEmpty:"اختر مباراة قادمة أولاً.",thresholdNear:"اقترب من عتبة الإيقاف",thresholdReached:"بلغ عتبة الإيقاف",backupReplace:"استبدال كل البيانات الحالية؟ هذا الإجراء لا يمكن التراجع عنه.",merge:"دمج",replace:"استبدال",importError:"ملف النسخة الاحتياطية غير صالح.",addTeamPrompt:"اسم الفريق أو الفئة الجديدة",teamExists:"اسم الفريق موجود بالفعل.",all:"الكل",league:"الدوري",seasonSummary:"ملخص الموسم",noData:"لا توجد بيانات",player:"اللاعب",minute:"الدقيقة",manual:"تعديل يدوي",confirm:"تأكيد",approved:"تم اعتماد التشكيلة",select:"اختر",stats:"الإحصائيات",printLineup:"طباعة التشكيلة",exportDone:"تم تجهيز النسخة الاحتياطية",badNumber:"رقم القميص مستخدم بالفعل."}};
+const I18N={ar:{close:"إغلاق",dashboard:"الرئيسية",overview:"نظرة عامة على الفريق",nextMatch:"المباراة القادمة",lastResult:"آخر نتيجة",leaguePosition:"الترتيب",scorers:"الهدافون",cards:"البطاقات",players:"اللاعبون",playersSub:"قائمة الفريق وإحصائياته",addPlayer:"إضافة لاعب",matches:"المباريات",matchesSub:"الجدول والنتائج والأحداث",addMatch:"إضافة مباراة",standings:"ترتيب الدوري",standingsSub:"يُحتسب تلقائياً حسب النقاط وفارق الأهداف",more:"المزيد",moreSub:"التشكيلة والانضباط والإعدادات",lineup:"التشكيلة",discipline:"الانضباط",settings:"الإعدادات",selectMatch:"المباراة القادمة",coachName:"اسم المدرب",leagueName:"اسم الدوري",season:"الموسم",threshold:"عتبة الإيقاف بالإنذارات",save:"حفظ",dataExchange:"النسخ الاحتياطي",export:"تصدير JSON",import:"استيراد JSON",copySummary:"نسخ الملخص",whatsapp:"واتساب",email:"البريد",backupHint:"بياناتك محفوظة محلياً على هذا الهاتف. خذ نسخة احتياطية دورية وانقلها إلى مكان آمن.",teamManagement:"إدارة الفرق",addTeam:"إضافة فريق",teamHint:"لكل فريق بيانات مستقلة تماماً.",privacyNote:"لا تُدخل إلا ما يجوز حفظه أو نشره.",localOnly:"محلي أولاً · مزامنة بالحساب",ready:"جاهز",injured:"مصاب",suspended:"موقوف",absent:"غائب",goalkeeper:"حارس مرمى",wins:"فوز",draws:"تعادل",losses:"هزيمة",goalsFor:"سجل",goalsAgainst:"استقبل",played:"لعب",points:"النقاط",print:"طباعة",sync:"احتساب فريقنا من مباريات الدوري",search:"بحث بالاسم أو الرقم",allPositions:"كل المراكز",allStatuses:"كل الحالات",none:"لا بيانات بعد.",home:"داخل الميدان",away:"خارج الميدان",upcoming:"قادمة",finished:"منتهية",postponed:"مؤجلة",cancelled:"ملغاة",starter:"أساسي",substitute:"احتياطي",excluded:"مستبعد",captain:"قائد",vice:"نائب القائد",formation:"الخطة",saveLineup:"حفظ التشكيلة",approve:"اعتماد التشكيلة",copyLineup:"نسخ التشكيلة",custom:"مخصصة",deleteConfirm:"هل أنت متأكد من الحذف؟",saved:"تم الحفظ",added:"تمت الإضافة",updated:"تم التحديث",cancel:"إلغاء",edit:"تعديل",delete:"حذف",name:"الاسم",number:"رقم القميص",position:"المركز الأساسي",secondPosition:"المركز الثاني",foot:"القدم المفضلة",birth:"سنة الازدياد",height:"الطول (سم)",weight:"الوزن (كغ)",nationality:"الجنسية",status:"الحالة",photo:"الصورة",notes:"ملاحظات",arabicName:"اسم اللاعب",right:"اليمنى",left:"اليسرى",both:"كلتاهما",match:"المباراة",opponent:"الخصم",competition:"المنافسة",round:"الجولة",date:"التاريخ",time:"الوقت",venue:"الملعب",location:"الميدان",result:"النتيجة (لنا - لهم)",scorersField:"الهدافون (رقم:دقيقة، بفاصلة)",assists:"الصناعة (رقم:دقيقة، بفاصلة)",yellow:"صفراء",red:"حمراء",events:"البطاقات (رقم:دقيقة:سبب، بفاصلة)",subs:"التبديلات",addTeamName:"اسم الفريق",teamName:"اسم الفريق",playedShort:"لعب",won:"فاز",draw:"تعادل",lost:"خسر",for:"له",against:"عليه",manualPoints:"النقاط اليدوية (اختياري)",team:"الفريق",teamFirst:"الفريق الأول",noMatch:"لا مباراة قادمة.",noPlayers:"لا لاعبون بعد.",noMatches:"لا مباريات بعد.",notSet:"غير محدد",matchesCount:"المباريات",starts:"أساسي",goals:"الأهداف",assistsCount:"التمريرات",yellowCount:"صفراء",redCount:"حمراء",warning:"تنبيه",goalkeeperMissing:"لا يوجد حارس مرمى ضمن الأساسيين.",starterCount:"يجب أن يكون عدد الأساسيين 11.",duplicates:"هناك لاعب مكرر في الاختيارات.",unavailable:"يوجد لاعب مصاب أو موقوف أو غائب في التشكيلة.",reason:"سبب الاستبعاد",playersSelect:"اختر اللاعبين",lineupEmpty:"لا مباراة قادمة.",thresholdNear:"اقترب من عتبة الإيقاف",thresholdReached:"بلغ عتبة الإيقاف",backupReplace:"استبدال كل البيانات الحالية؟ هذا الإجراء لا يمكن التراجع عنه.",merge:"دمج",replace:"استبدال",importError:"ملف النسخة الاحتياطية غير صالح.",addTeamPrompt:"اسم الفريق أو الفئة الجديدة",teamExists:"اسم الفريق موجود بالفعل.",all:"الكل",league:"الدوري",seasonSummary:"ملخص الموسم",noData:"لا بيانات بعد.",player:"اللاعب",minute:"الدقيقة",manual:"تعديل يدوي",confirm:"تأكيد",approved:"تم اعتماد التشكيلة",select:"اختر",stats:"الإحصائيات",printLineup:"طباعة التشكيلة",exportDone:"تم تجهيز النسخة الاحتياطية",badNumber:"رقم القميص مستخدم بالفعل."}};
 const POS=[["حارس مرمى"],["ظهير أيمن"],["قلب دفاع"],["ظهير أيسر"],["جناح دفاعي أيمن"],["جناح دفاعي أيسر"],["وسط دفاعي"],["وسط مركزي"],["وسط هجومي"],["وسط أيمن"],["وسط أيسر"],["جناح أيمن"],["جناح أيسر"],["مهاجم صريح"],["مهاجم ثانٍ"]];
 const STATUS=["ready","injured","suspended","absent"], FORMS=["4-3-3","4-4-2","4-2-3-1","3-5-2","3-4-3","5-3-2","custom"];
 let lang="ar",activeTab="lineup",current="home",editingPhoto="",toastTimer;
@@ -1716,12 +1714,12 @@ function lastBackupAt(){try{return localStorage.getItem("nounStarCoach_lastBacku
 function backupAgeDays(){const v=lastBackupAt();if(!v)return null;const d=(Date.now()-new Date(v).getTime())/86400000;return isNaN(d)?null:Math.floor(d)}
 function renderBackupStatus(){
  const el=document.getElementById("backupStatus");const age=backupAgeDays();
- const txt=age===null?"آخر نسخة احتياطية: لم تُؤخذ بعد على هذا الجهاز.":age===0?"آخر نسخة احتياطية: اليوم.":"آخر نسخة احتياطية: قبل "+age+" يوم.";
- if(el)el.textContent=txt+(age===null||age>=7?" يُنصح بأخذ نسخة الآن وحفظها خارج الهاتف.":"");
+ const txt=age===null?"آخر نسخة: لا نسخة بعد.":age===0?"آخر نسخة: اليوم.":"آخر نسخة: قبل "+age+" يوم.";
+ if(el)el.textContent=txt+(age===null||age>=7?" خذ نسخة واحفظها خارج الهاتف.":"");
  const host=document.getElementById("backupReminder");
  if(host){
   const hasData=(db.teams||[]).some(tm=>(tm.players||[]).length||(tm.matches||[]).length)||((db.bag||{}).forms||[]).length>0;
-  host.innerHTML=(hasData&&(age===null||age>=7))?'<div class="notice" role="status" style="margin-bottom:12px">'+(age===null?"بياناتك على هذا الهاتف فقط ولم تأخذ نسخة احتياطية بعد.":"مرت "+age+" أيام على آخر نسخة احتياطية.")+' <button class="primary small" type="button" onclick="exportJSON()">نسخة احتياطية الآن</button></div>':"";
+  host.innerHTML=(hasData&&(age===null||age>=7))?'<div class="notice" role="status" style="margin-bottom:12px">'+(age===null?"لا نسخة احتياطية بعد.":"مرت "+age+" أيام على آخر نسخة.")+' <button class="primary small" type="button" onclick="exportJSON()">نسخة الآن</button></div>':"";
  }
 }
 /* زر الرجوع: سجل تنقل داخلي واحد للأقسام والتبويبات والمحررات ونماذج الحقيبة */
@@ -1767,16 +1765,16 @@ function renderHome(){renderLeagueHome();let ps=team().players,ready=ps.filter(p
 function renderPerformanceChart(){
  const host=$("#performanceChart"),title=$("#performanceTitle");if(!host)return;
  
- title.textContent="أداء آخر المباريات";
+ title.textContent="الأداء";
  const ms=team().matches.filter(m=>m.status==="finished"&&Number.isFinite(+m.gf)&&Number.isFinite(+m.ga)).sort((a,b)=>(a.date||"").localeCompare(b.date||"")).slice(-6);
- if(!ms.length){host.innerHTML=`<div class="empty">${"لا توجد نتائج مباريات منتهية لعرضها بعد."}</div>`;return}
+ if(!ms.length){host.innerHTML=`<div class="empty">${"لا نتائج بعد."}</div>`;return}
  const max=Math.max(1,...ms.flatMap(m=>[+m.gf,+m.ga])),w=340,h=176,base=135,top=12,plot=base-top,group= w/ms.length,bar=Math.min(17,group*.25);
  let bars=ms.map((m,i)=>{let x=group*i+group/2,gh=+m.gf/max*plot,ah=+m.ga/max*plot;return `<rect x="${(x-bar-2).toFixed(1)}" y="${(base-gh).toFixed(1)}" width="${bar}" height="${gh.toFixed(1)}" rx="3" fill="#0A0E7D"><title>${esc("أهدافنا")}: ${m.gf}</title></rect><rect x="${(x+2).toFixed(1)}" y="${(base-ah).toFixed(1)}" width="${bar}" height="${ah.toFixed(1)}" rx="3" fill="#AEB7C8"><title>${esc("أهداف الخصم")}: ${m.ga}</title></rect><text x="${x}" y="153" text-anchor="middle" font-size="9" fill="currentColor">${esc((m.opponent||"").slice(0,9))}</text><text x="${x}" y="166" text-anchor="middle" font-size="8" fill="currentColor">${esc((m.date||"").slice(5,10))}</text>`}).join("");
  let grid=[0,.5,1].map(v=>{let y=base-v*plot;return `<line x1="5" y1="${y}" x2="335" y2="${y}" stroke="currentColor" opacity=".12" stroke-dasharray="3 3"/><text x="3" y="${y-3}" font-size="8" fill="currentColor">${Math.round(max*v)}</text>`}).join("");
- host.innerHTML=`<div class="chart-legend"><span><i></i>${"أهدافنا"}</span><span><i class="against"></i>${"أهداف الخصم"}</span></div><div class="performance-chart"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${"مقارنة الأهداف المسجلة والمستقبلة في كل مباراة"}">${grid}${bars}</svg></div><div class="chart-foot">${"آخر ست مباريات منتهية كحد أقصى. لا تُعرض بيانات افتراضية."}</div>`;
+ host.innerHTML=`<div class="chart-legend"><span><i></i>${"أهدافنا"}</span><span><i class="against"></i>${"أهداف الخصم"}</span></div><div class="performance-chart"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${"مقارنة الأهداف المسجلة والمستقبلة في كل مباراة"}">${grid}${bars}</svg></div>`;
 }
 
-function renderPlayers(){let pf=$("#playerFilter"),sf=$("#statusFilter");let old=pf.value,olds=sf.value;pf.innerHTML=`<option value="">${t("allPositions")}</option>`+POS.map(p=>`<option value="${p[0]}">${p[0]}</option>`).join("");pf.value=old;sf.innerHTML=`<option value="">${t("allStatuses")}</option>`+STATUS.map(s=>`<option value="${s}">${t(s)}</option>`).join("");sf.value=olds;let q=$("#playerSearch").value.toLowerCase();let ps=[...team().players].filter(p=>(!q||`${p.ar} ${p.fr} ${p.num}`.toLowerCase().includes(q))&&(!pf.value||p.pos===pf.value)&&(!sf.value||p.status===sf.value)).sort((a,b)=>(+a.num||999)-(+b.num||999));$("#playerList").innerHTML=ps.length?ps.map(p=>{let st=statFor(p);return `<div class="item"><div class="avatar">${p.photo?`<img src="${p.photo}" alt="">`:esc(p.num||"—")}</div><div class="item-main"><strong>${esc(playerName(p))} <span class="pill">#${esc(p.num||"—")}</span></strong><small><span class="pos-chip">${posName(p.pos)}</span>${p.pos2?` <span class="pos-chip alt">${posName(p.pos2)}</span>`:""} · <span class="pill ${p.status==="ready"?"good":p.status==="injured"||p.status==="suspended"?"bad":"warn"}">${t(p.status)}</span> ${p.captain?"· "+t("captain"):p.vice?"· "+t("vice"):""}</small><div class="playerstats"><span>${t("matchesCount")}: ${st.appearances}</span><span>${t("starts")}: ${st.starts}</span><span class="stat-inline"><svg class="ui-icon action-icon"><use href="#i-goal"/></svg>${st.goals}</span><span class="stat-inline"><svg class="ui-icon action-icon"><use href="#i-assist"/></svg>${st.assists}</span><span class="stat-inline"><i class="card-mark yellow"></i>${st.yellow}</span><span class="stat-inline"><i class="card-mark red"></i>${st.red}</span></div></div><div class="actions"><button class="secondary small" onclick="viewPlayer('${p.id}')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-eye"/></svg>${"عرض"}</button><button class="mutedbtn small" onclick="openPlayer('${p.id}')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-edit"/></svg>${t("edit")}</button><button class="danger small" onclick="deletePlayer('${p.id}')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-trash"/></svg>${t("delete")}</button></div></div>`}).join(""):`<div class="empty">${t("noPlayers")}</div>`}
+function renderPlayers(){let pf=$("#playerFilter"),sf=$("#statusFilter");let old=pf.value,olds=sf.value;pf.innerHTML=`<option value="">${t("allPositions")}</option>`+POS.map(p=>`<option value="${p[0]}">${p[0]}</option>`).join("");pf.value=old;sf.innerHTML=`<option value="">${t("allStatuses")}</option>`+STATUS.map(s=>`<option value="${s}">${t(s)}</option>`).join("");sf.value=olds;let q=$("#playerSearch").value.toLowerCase();let ps=[...team().players].filter(p=>(!q||`${p.ar} ${p.fr} ${p.num}`.toLowerCase().includes(q))&&(!pf.value||p.pos===pf.value)&&(!sf.value||p.status===sf.value)).sort((a,b)=>(+a.num||999)-(+b.num||999));$("#playerList").innerHTML=ps.length?ps.map(p=>{let st=statFor(p);return `<div class="item"><div class="avatar">${p.photo?`<img src="${p.photo}" alt="">`:esc(p.num||"—")}</div><div class="item-main"><strong>${esc(playerName(p))}${p.photo?` <span class="pill">#${esc(p.num||"—")}</span>`:""}</strong><small><span class="pos-chip">${posName(p.pos)}</span>${p.pos2?` <span class="pos-chip alt">${posName(p.pos2)}</span>`:""} · <span class="pill ${p.status==="ready"?"good":p.status==="injured"||p.status==="suspended"?"bad":"warn"}">${t(p.status)}</span> ${p.captain?"· "+t("captain"):p.vice?"· "+t("vice"):""}</small><div class="playerstats"><span>${t("matchesCount")}: ${st.appearances}</span><span>${t("starts")}: ${st.starts}</span><span class="stat-inline"><svg class="ui-icon action-icon"><use href="#i-goal"/></svg>${st.goals}</span><span class="stat-inline"><svg class="ui-icon action-icon"><use href="#i-assist"/></svg>${st.assists}</span><span class="stat-inline"><i class="card-mark yellow"></i>${st.yellow}</span><span class="stat-inline"><i class="card-mark red"></i>${st.red}</span></div></div><div class="actions"><button class="secondary small" onclick="viewPlayer('${p.id}')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-eye"/></svg>${"عرض"}</button><button class="mutedbtn small" onclick="openPlayer('${p.id}')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-edit"/></svg>${t("edit")}</button><button class="danger small" onclick="deletePlayer('${p.id}')"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-trash"/></svg>${t("delete")}</button></div></div>`}).join(""):`<div class="empty">${t("noPlayers")}</div>`}
 function openModal(title,body){$("#modalTitle").textContent=title;$("#modalBody").innerHTML=body;$("#modal").classList.add("open");document.body.style.overflow="hidden";navPush({kind:"modal"})}
 function closeModal(){
  $("#modal").classList.remove("open");document.body.style.overflow="";editingPhoto="";navPopKind("modal");
@@ -1884,15 +1882,14 @@ function sortedTable(){return NSLogic.sortedStandings(team(),!!($("#syncLeague")
 function leagueComp(){const c=team()&&team().competition;return c&&c.id===NSLogic.LEAGUE.id?c:null}
 function leagueCardHTML(showStandingsBtn){
  const c=leagueComp();if(!c)return "";
- const meta=[["المنافسة",c.name],["العصبة",c.league],["المجموعة",c.group],["الموسم",c.season],
-  ["الدورات",c.format],["راحة نون ستار","الدورة الأولى · "+c.bye.dates],["ملعبنا",c.homeVenue],
+ const meta=[["الموسم",c.season],["الدورات",c.format],
+  ["راحة نون ستار","الدورة الأولى · "+c.bye.dates],["ملعبنا",c.homeVenue],
   ["فرق المجموعة",c.teams.map(x=>x.code).join(" · ")]];
  return `<div class="card league-card">
   <div class="league-head"><h3><svg class="ui-icon head-icon" aria-hidden="true"><use href="#i-trophy"/></svg>${esc(c.name)}</h3><span class="pill">الفريق الأول · ${esc(c.group)}</span></div>
   <div class="league-meta">${meta.map(x=>`<div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("")}</div>
-  <p class="subtle" style="margin:0">الترتيب يبدأ من الصفر، ولا تُحتسب إلا مباريات نون ستار ونتائج الفرق الأخرى المسجلة في هذا التطبيق. لا نتائج مسجلة للدورة الأولى بعد.</p>
   <div class="league-links">
-   ${showStandingsBtn?`<button class="primary" type="button" onclick="go('standings')">الترتيب وبرنامج الدورة الأولى</button>`:""}
+   ${showStandingsBtn?`<button class="primary" type="button" onclick="go('standings')">الترتيب</button>`:""}
    <a href="${esc(c.sourceUrl)}" target="_blank" rel="noopener noreferrer">مصدر العصبة</a>
   </div></div>`;
 }
@@ -1902,7 +1899,7 @@ function leagueFixtureHTML(fx){
  const finished=fx.status==="finished"&&fx.homeGoals!=null;
  return `<div class="league-fixture"><div class="fx-main">
    <b><span class="league-code">${esc(fx.homeCode)}</span> ${esc(name(fx.homeCode))} ضد <span class="league-code">${esc(fx.awayCode)}</span> ${esc(name(fx.awayCode))}</b>
-   <small>الدورة ${fx.round}${fx.round===1?" · برنامج موثق من العصبة":""} · ${finished?"نتيجة مسجلة في التطبيق":"بلا نتيجة بعد"}</small></div>
+   <small>الدورة ${fx.round} · ${finished?"نتيجة مسجلة":"بلا نتيجة"}</small></div>
    <span class="league-score">${finished?fx.homeGoals+" - "+fx.awayGoals:"—"}</span>
    <button class="secondary small no-print" type="button" onclick="openLeagueResult('${fx.id}')">${finished?"تعديل النتيجة":"إدخال النتيجة"}</button></div>`;
 }
@@ -1915,9 +1912,9 @@ function renderLeaguePanel(){
  if(!c){host.innerHTML="";return;}
  const fixtures=[...c.fixtures];
  host.innerHTML=leagueCardHTML(false)+`
- <div class="card"><div class="row between"><h3>برنامج ونتائج الفرق الأخرى</h3>
-  <button class="primary small no-print" type="button" onclick="openLeagueResult()">إدخال نتيجة فرق أخرى</button></div>
-  <p class="subtle">الدورة الأولى: نون ستار راحة (${esc(c.bye.dates)}). المباريات الثلاث الموثقة بلا نتائج مسجلة — أدخل النتيجة هنا عند توفرها وسيتحدث الترتيب.</p>
+ <div class="card"><div class="row between"><h3>نتائج الفرق الأخرى</h3>
+  <button class="primary small no-print" type="button" onclick="openLeagueResult()">إدخال نتيجة</button></div>
+  <p class="subtle">نون ستار راحة في الدورة الأولى (${esc(c.bye.dates)}).</p>
   <div class="league-fixtures">${fixtures.map(leagueFixtureHTML).join("")}</div></div>
  `;
 }
@@ -1927,12 +1924,12 @@ function openLeagueResult(fixtureId){
  const others=c.teams.filter(x=>!x.ours);
  const opts=sel=>others.map(x=>`<option value="${x.code}" ${sel===x.code?"selected":""}>${x.code} — ${esc(x.name)}</option>`).join("");
  openModal(fixtureId?"نتيجة مباراة من المجموعة":"إدخال نتيجة فرق أخرى",`<form id="leagueResultForm" class="grid">
-  <div class="field"><label>الفريق الأول (المستضيف)</label><select name="homeCode">${opts(fx.homeCode||others[0].code)}</select></div>
-  <div class="field"><label>الفريق الثاني (الزائر)</label><select name="awayCode">${opts(fx.awayCode||others[1].code)}</select></div>
+  <div class="field"><label>المستضيف</label><select name="homeCode">${opts(fx.homeCode||others[0].code)}</select></div>
+  <div class="field"><label>الزائر</label><select name="awayCode">${opts(fx.awayCode||others[1].code)}</select></div>
   ${field("round","الدورة (1–14)",fx.round||1,"number",'min="1" max="14" step="1" required')}
   ${field("homeGoals","أهداف المستضيف",fx.homeGoals??"","number",'min="0" max="99" step="1" required')}
   ${field("awayGoals","أهداف الزائر",fx.awayGoals??"","number",'min="0" max="99" step="1" required')}
-  <div class="span2"><p class="subtle" style="margin:0">نتائج نون ستار تُسجل من «المباريات» لا من هنا، حتى لا تُحتسب مرتين.</p></div>
+  <div class="span2"><p class="subtle" style="margin:0">نتائج نون ستار من «المباريات» حتى لا تُحتسب مرتين.</p></div>
   <div class="span2 form-actions">
    ${fx.status==="finished"?`<button type="button" class="danger" id="leagueResultClear">حذف النتيجة</button>`:""}
    <button type="button" class="mutedbtn" onclick="closeModal()">إلغاء</button>
@@ -1956,14 +1953,14 @@ function renderStandings(){
  renderLeaguePanel();
  const c=leagueComp();
  let arr=sortedTable();
- $("#standingsTable").innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>#</th><th>${t("team")}</th><th>${t("playedShort")}</th><th>${t("won")}</th><th>${t("draw")}</th><th>${t("lost")}</th><th>${t("for")}</th><th>${t("against")}</th><th>${t("points")}</th>${c?"":'<th class="no-print"></th>'}</tr></thead><tbody>${arr.map((x,i)=>`<tr class="${x.ours?"highlight":""}"><td>${i+1}</td><td>${x.code?`<span class="league-code">${esc(x.code)}</span> `:""}${esc(x.name)}</td><td>${x.played||0}</td><td>${x.won||0}</td><td>${x.draw||0}</td><td>${x.lost||0}</td><td>${x.gf||0}</td><td>${x.ga||0}</td><td><b>${x.points??((x.won||0)*3+(x.draw||0))}</b></td>${c?"":`<td class="no-print"><button class="mutedbtn small" onclick="openTeamRow('${x.id}')" aria-label="تعديل"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-edit"/></svg></button><button class="danger small" onclick="deleteTeamRow('${x.id}')" aria-label="حذف"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-trash"/></svg></button></td>`}</tr>`).join("")}</tbody></table></div>${c?'<p class="subtle">ترتيب محسوب من النتائج المسجلة في التطبيق فقط (نقاط، ثم فارق الأهداف، ثم الأهداف المسجلة).</p>':""}`:`<div class="empty">${t("noData")}</div>`;
+ $("#standingsTable").innerHTML=arr.length?`<div class="tablewrap"><table><thead><tr><th>#</th><th>${t("team")}</th><th>${t("playedShort")}</th><th>${t("won")}</th><th>${t("draw")}</th><th>${t("lost")}</th><th>${t("for")}</th><th>${t("against")}</th><th>${t("points")}</th>${c?"":'<th class="no-print"></th>'}</tr></thead><tbody>${arr.map((x,i)=>`<tr class="${x.ours?"highlight":""}"><td>${i+1}</td><td>${x.code?`<span class="league-code">${esc(x.code)}</span> `:""}${esc(x.name)}</td><td>${x.played||0}</td><td>${x.won||0}</td><td>${x.draw||0}</td><td>${x.lost||0}</td><td>${x.gf||0}</td><td>${x.ga||0}</td><td><b>${x.points??((x.won||0)*3+(x.draw||0))}</b></td>${c?"":`<td class="no-print"><button class="mutedbtn small" onclick="openTeamRow('${x.id}')" aria-label="تعديل"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-edit"/></svg></button><button class="danger small" onclick="deleteTeamRow('${x.id}')" aria-label="حذف"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-trash"/></svg></button></td>`}</tr>`).join("")}</tbody></table></div>${c?'<p class="subtle">محسوب من النتائج المسجلة فقط.</p>':""}`:`<div class="empty">${t("noData")}</div>`;
  renderHomeRank();
 }
 function renderHomeRank(){
  const host=$("#homeRank");if(!host)return;
  let arr=sortedTable(),i=arr.findIndex(x=>x.ours);
  if(i<0){host.innerHTML=`<div class="empty">${t("noData")}</div>`;return;}
- if(leagueComp()&&arr.every(x=>!x.played)){host.innerHTML=`<strong>0 نقطة</strong><div class="muted">لم تُسجل نتائج منافسة بعد · ${arr.length} فرق في المجموعة</div>`;return;}
+ if(leagueComp()&&arr.every(x=>!x.played)){host.innerHTML=`<strong>0 نقطة</strong><div class="muted">لا نتائج بعد · ${arr.length} فرق</div>`;return;}
  host.innerHTML=`<strong>${i+1}</strong> / ${arr.length}<div class="muted">${arr[i].points??0} نقطة · لعب ${arr[i].played||0}</div>`;
 }
 function openTeamRow(id){let x=team().table.find(a=>a.id===id)||{};openModal(id?t("edit"):t("addTeam"),`<form id="tableForm" class="grid">${field("name",t("teamName"),x.name||"")}${field("played",t("played"),x.played||0,"number")}${field("won",t("won"),x.won||0,"number")}${field("draw",t("draw"),x.draw||0,"number")}${field("lost",t("lost"),x.lost||0,"number")}${field("gf",t("for"),x.gf||0,"number")}${field("ga",t("against"),x.ga||0,"number")}${field("points",t("manualPoints"),x.points??"","number")}<div class="field checkline"><input type="checkbox" name="ours" ${x.ours?"checked":""}><label>${t("teamFirst")}</label></div><div class="span2 form-actions"><button type="button" class="mutedbtn" onclick="closeModal()">${t("cancel")}</button><button class="primary">${t("save")}</button></div></form>`);$("#tableForm").onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),o={id:id||uid(),name:f.get("name"),played:+f.get("played"),won:+f.get("won"),draw:+f.get("draw"),lost:+f.get("lost"),gf:+f.get("gf"),ga:+f.get("ga"),points:f.get("points")===""?undefined:+f.get("points"),ours:f.has("ours")};if(o.ours)team().table.forEach(z=>z.ours=false);let i=team().table.findIndex(z=>z.id===id);i<0?team().table.push(o):team().table[i]=o;closeModal();save();renderStandings()}}
@@ -1982,19 +1979,19 @@ function renderLineup(){
  $("#lineupEditor").innerHTML=`<div class="grid">
  <div class="field"><label>${t("formation")}</label><select id="formation">${FORMS.map(f=>`<option value="${f}" ${l.formation===f?"selected":""}>${f==="custom"?t("custom"):f}</option>`).join("")}</select></div>
  <div class="field"><label>${t("captain")}</label><select id="matchCaptain"><option value="">—</option>${choices([l.captain])}</select></div>
- <div class="field span2"><label>${t("starter")} (11)</label><select id="starters" multiple size="7" style="min-height:150px">${choices(l.starters||[])}</select><small class="muted">${"اختر اللاعبين الأساسيين؛ اضغط مطولاً أو استخدم Ctrl لاختيار عدة لاعبين."}</small></div>
+ <div class="field span2"><label>${t("starter")} (11)</label><select id="starters" multiple size="7" style="min-height:150px">${choices(l.starters||[])}</select><small class="muted">${"اضغط مطولاً لاختيار عدة لاعبين."}</small></div>
  <div class="field span2"><label>${t("substitute")}</label><select id="subs" multiple size="5" style="min-height:110px">${choices(l.subs||[])}</select></div>
  <div class="field span2"><label>${t("excluded")}</label><select id="excluded" multiple size="4" style="min-height:95px">${choices(l.excluded||[])}</select><input id="excludeReason" placeholder="${t("reason")}" value="${esc(l.reason||"")}" style="margin-top:6px"></div>
  </div>
  <div id="lineupAlerts"></div>
- <h3 style="margin-top:15px">${"الملعب التكتيكي"}</h3>
+ <h3 style="margin-top:15px">${"الملعب"}</h3>
  <div class="pitch" id="pitch" data-drop-zone="starters"><div class="lineup-legend"><span><i></i>${"قائد المباراة"}</span></div><div class="pitch-lines" id="pitchLines"></div></div>
- <p class="drag-hint">اسحب لاعباً بإصبعك أو بالفأرة بين الملعب والاحتياطيين والمستبعدين وغير المختارين، أو أفلته على لاعب آخر للتبديل. بلوحة المفاتيح: ركّز على لاعب ثم الأسهم يميناً ويساراً لنقله. القوائم أعلاه تبقى بديلاً كاملاً.</p>
+ <p class="drag-hint">اسحب لاعباً بين الملعب والاحتياط والمستبعدين، أو أفلته على لاعب للتبديل. بلوحة المفاتيح: الأسهم يميناً ويساراً.</p>
  <div class="drag-zones" id="dragZones"></div>
- <h3 style="margin-top:14px">${"مراكز اللاعبين في المباراة"}</h3>
+ <h3 style="margin-top:14px">${"المراكز"}</h3>
  <div class="tactic-position-list" id="tacticPositions"></div>
  <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="secondary" onclick="saveLineup(false)">${t("saveLineup")}</button><button class="primary" onclick="saveLineup(true)">${t("approve")}</button><button class="mutedbtn" onclick="copyLineup()">${t("copyLineup")}</button></div>
- <div id="lineupList" style="margin-top:10px"></div>`;
+`;
  ["starters","subs","excluded","formation","matchCaptain","excludeReason"].forEach(id=>$("#"+id).addEventListener("change",()=>updateLineupPreview(m,l)));
  updateLineupPreview(m,l);
 }
@@ -2023,9 +2020,8 @@ function updateLineupPreview(m,l){
   let p=team().players.find(x=>x.id===id);if(!p)return "";
   let selectedPos=(l.positions||{})[id]||p.pos||"";
   return `<div class="tactic-position-row"><strong>#${esc(p.num||"—")} ${esc(playerName(p))}</strong><select data-player-position="${id}" aria-label="${"مركز "}${esc(playerName(p))}"><option value="">${"اختر المركز"}</option>${posOptions}</select></div>`;
- }).join("")||`<div class="empty">${"اختر الأساسيين لتحديد مراكزهم."}</div>`;
+ }).join("")||`<div class="empty">${"اختر الأساسيين."}</div>`;
  $$("[data-player-position]").forEach(el=>{let id=el.dataset.playerPosition;el.value=(l.positions||{})[id]||team().players.find(p=>p.id===id)?.pos||"";el.addEventListener("change",()=>{l.positions=l.positions||{};l.positions[id]=el.value;updatePitchPositionsOnly(l)})});
- $("#lineupList").innerHTML=`<div class="subtle">${t("starter")}: ${st.map(id=>esc(playerName(team().players.find(p=>p.id===id)))).join("، ")||"—"}</div><div class="subtle">${t("substitute")}: ${su.map(id=>esc(playerName(team().players.find(p=>p.id===id)))).join("، ")||"—"}</div>`;
  if(window.renderDragZones)renderDragZones(st,su,ex);
 }
 function updatePitchPositionsOnly(l){
@@ -2099,7 +2095,7 @@ window.renderTraining = function(){
       ${e.objective ? `<div>${esc(e.objective)}</div>` : ""}${e.description ? `<small class="muted">${esc(e.description)}</small>` : ""}
       </div><div class="actions"><button class="mutedbtn small" onclick="openExercise('${e.id}')">${t("edit")}</button>
       <button class="danger small" onclick="deleteExercise('${e.id}')">${t("delete")}</button></div></div>`).join("")
-      : `<div class="empty">${"مكتبة التمارين فارغة. أضف أول تمرين من عندك."}</div>`;
+      : `<div class="empty">${"لا تمارين بعد."}</div>`;
   }
 
   // Sessions
@@ -2118,11 +2114,11 @@ window.renderTraining = function(){
     ${s.notes ? `<small class="muted">${esc(s.notes)}</small>` : ""}
     <div class="actions" style="margin-top:8px;flex-wrap:wrap">
       <button class="secondary small" onclick="openTrainingForm('${s.id}')">${t("edit")}</button>
-      <button class="mutedbtn small" onclick="reuseTraining('${s.id}')">${"إعادة استخدام"}</button>
+      <button class="mutedbtn small" onclick="reuseTraining('${s.id}')">${"تكرار"}</button>
       <button class="mutedbtn small" onclick="quickReport('session','${s.id}')">${"تقرير"}</button>
       <button class="danger small" onclick="deleteTraining('${s.id}')">${t("delete")}</button>
     </div></div>`;
-  }).join("") : `<div class="empty">${"لا توجد حصص تدريبية مسجلة بعد."}</div>`;
+  }).join("") : `<div class="empty">${"لا حصص بعد."}</div>`;
 
   // Attendance summary
   const attHost = $("#attendanceStats"), monthInput = $("#attendanceMonth");
@@ -2131,19 +2127,19 @@ window.renderTraining = function(){
     const rows = L.attendanceStats(tm, attendanceMonth).filter(r => r.recorded > 0);
     attHost.innerHTML = rows.length ? `<div class="tablewrap"><table><thead><tr><th>${"اللاعب"}</th><th>${"حاضر"}</th><th>${"متأخر"}</th><th>${"غائب"}</th><th>${"بعذر"}</th><th>%</th></tr></thead><tbody>${
       rows.map(r => `<tr><td>#${esc(r.player.num || "—")} ${esc(playerName(r.player))}</td><td>${r.present}</td><td>${r.late}</td><td>${r.absent}</td><td>${r.excused}</td><td><b>${r.rate == null ? "—" : r.rate + "%"}</b></td></tr>`).join("")
-    }</tbody></table></div>` : `<div class="empty">${"لا حضور مسجلاً في هذه الفترة."}</div>`;
+    }</tbody></table></div>` : `<div class="empty">${"لا حضور مسجلاً."}</div>`;
   }
 
   // Ratings + analysis entry
   ratings.innerHTML = tm.players.length ? tm.players.map(p => {
     const a = L.ratingAnalysis(p);
     const latest = a.latest ? `${"آخر تقييم"}: ${esc(a.latest.date || "—")} · ${a.latest.score}/5` +
-      (a.delta != null ? ` (${a.delta > 0 ? "+" : ""}${a.delta})` : "") : "لم يتم تقييمه بعد";
+      (a.delta != null ? ` (${a.delta > 0 ? "+" : ""}${a.delta})` : "") : "لا تقييم بعد";
     return `<div class="rating-row"><div><strong>#${esc(p.num || "—")} ${esc(playerName(p))}</strong>
       <small class="muted" style="display:block">${latest}</small></div>
       <div class="actions"><button class="secondary small" onclick="openPlayerRating('${p.id}')">${"تقييم"}</button>
       <button class="mutedbtn small" onclick="openPlayerAnalysis('${p.id}')">${"تحليل"}</button></div></div>`;
-  }).join("") : `<div class="empty">${"لا يوجد لاعبون."}</div>`;
+  }).join("") : `<div class="empty">${"لا لاعبون بعد."}</div>`;
 };
 
 window.openExercise = function(id){
@@ -2159,7 +2155,7 @@ window.openExercise = function(id){
       <option value="high" ${e.intensity==="high"?"selected":""}>${"عالية"}</option></select></div>
     <div class="field span2"><label>${"الأدوات"}</label><input name="equipment" maxlength="300" value="${esc(e.equipment || "")}"></div>
     <div class="field span2"><label>${"الهدف"}</label><input name="objective" maxlength="400" value="${esc(e.objective || "")}"></div>
-    <div class="field span2"><label>${"الوصف / طريقة التنفيذ"}</label><textarea name="description" rows="3" maxlength="2000">${esc(e.description || "")}</textarea></div>
+    <div class="field span2"><label>${"الوصف"}</label><textarea name="description" rows="3" maxlength="2000">${esc(e.description || "")}</textarea></div>
     <div class="span2 form-actions"><button type="button" class="mutedbtn" onclick="closeModal()">${t("cancel")}</button><button class="primary">${t("save")}</button></div></form>`);
   $("#exerciseForm").onsubmit = ev => {
     ev.preventDefault(); const f = new FormData(ev.target);
@@ -2188,17 +2184,17 @@ window.openTrainingForm = function(id, reuseFrom){
   const exChecks = tm.exercises.length ? tm.exercises.map(e =>
     `<label class="checkline" style="align-items:flex-start"><input type="checkbox" name="ex" value="${e.id}" ${(s.exerciseIds||[]).includes(e.id)?"checked":""}>
      <span><b>${esc(e.title)}</b> <small class="muted">${esc(catName(e.category))}${e.duration ? " · " + e.duration + "′" : ""}</small></span></label>`).join("")
-    : `<div class="empty">${"لا تمارين في المكتبة بعد."}</div>`;
+    : `<div class="empty">${"لا تمارين بعد."}</div>`;
   const attRows = tm.players.length ? tm.players.map(p =>
     `<div class="attendance-row"><span>#${esc(p.num || "—")} ${esc(playerName(p))}</span>
      <select name="att_${p.id}">${L.ATTENDANCE_VALUES.map(v => `<option value="${v}" ${(rec[p.id] || "present")===v?"selected":""}>${attName(v)}</option>`).join("")}</select></div>`).join("")
-    : `<div class="empty">${"لا يوجد لاعبون."}</div>`;
+    : `<div class="empty">${"لا لاعبون بعد."}</div>`;
   openModal(id ? t("edit") : "حصة تدريبية", `<form id="trainingForm" class="grid">
     <div class="field span2"><label>${"عنوان الحصة"}</label><input name="title" maxlength="140" required value="${esc(s.title || "")}"></div>
     <div class="field"><label>${"التاريخ"}</label><input name="date" type="date" required value="${esc(s.date || new Date().toISOString().slice(0,10))}"></div>
     <div class="field"><label>${"المدة (دقائق)"}</label><input name="duration" type="number" min="0" max="600" value="${s.duration || 90}"></div>
     <div class="field span2"><label>${"الهدف"}</label><input name="objective" maxlength="400" value="${esc(s.objective || "")}"></div>
-    <div class="field span2"><label>${"تمارين الحصة من المكتبة"}</label><div class="checklist">${exChecks}</div>
+    <div class="field span2"><label>${"تمارين الحصة"}</label><div class="checklist">${exChecks}</div>
     <small class="muted" id="exTotal"></small></div>
     <div class="field span2"><label>${"حضور اللاعبين"}</label><div class="attendance-list">${attRows}</div></div>
     <div class="field span2"><label>${"ملاحظات"}</label><textarea name="notes" rows="2" maxlength="1000">${esc(s.notes || "")}</textarea></div>
@@ -2275,13 +2271,13 @@ window.openPlayerAnalysis = function(id){
   openModal("تحليل اللاعب", `
     <h3 style="margin:0">#${esc(p.num || "—")} ${esc(playerName(p))}</h3>
     <div class="muted">${esc(posName(p.pos))}${p.pos2 ? " · " + esc(posName(p.pos2)) : ""}</div>
-    <h3 style="margin-top:16px">${"المشاركات والأهداف"}</h3>
+    <h3 style="margin-top:16px">${"المباريات"}</h3>
     <div class="player-detail-grid">
       ${cell("المباريات", st.appearances)}${cell("أساسي", st.starts)}
       ${cell("الأهداف", st.goals)}${cell("التمريرات الحاسمة", st.assists)}
       ${cell("الصفراء", st.yellow)}${cell("الحمراء", st.red)}
     </div>
-    <h3 style="margin-top:16px">${"الحضور في التدريبات"}</h3>
+    <h3 style="margin-top:16px">${"الحضور"}</h3>
     ${att && att.recorded ? `<div class="player-detail-grid">
       ${cell("حاضر", att.present)}${cell("متأخر", att.late)}
       ${cell("غائب", att.absent)}${cell("بعذر", att.excused)}
@@ -2302,9 +2298,9 @@ window.openPlayerAnalysis = function(id){
         <td><button class="danger small" onclick="deleteRating('${p.id}','${r.id}')">${t("delete")}</button></td></tr>
         ${r.note ? `<tr><td colspan="7" class="muted">${esc(r.note)}</td></tr>` : ""}`).join("")}
       </tbody></table></div>`
-      : `<div class="empty">${"لا تقييمات محفوظة بعد. قيّم اللاعب أولاً."}</div>`}
+      : `<div class="empty">${"لا تقييمات بعد."}</div>`}
     <div class="row" style="margin-top:14px"><button class="mutedbtn" onclick="closeModal()">${t("close")}</button>
-    <button class="secondary" onclick="closeModal();quickReport('player','${p.id}')">${"تقرير اللاعب"}</button></div>`);
+    <button class="secondary" onclick="closeModal();quickReport('player','${p.id}')">${"التقرير"}</button></div>`);
 };
 
 /* ---------- Reports ---------- */
@@ -2315,7 +2311,7 @@ function reportShell(title, bodyHTML){
       <div><strong>NOUN STAR FOOTBALL CLUB</strong><small>FORZA NOUN STAR</small></div>
       <div class="report-meta">${esc(tm.name)}${tm.settings.season ? " · " + esc(tm.settings.season) : ""}<br>${new Date().toISOString().slice(0,10)}</div></div>
     <h2>${esc(title)}</h2>${bodyHTML}
-    <div class="report-foot">${"تقرير داخلي — بيانات محلية عند المدرب"}</div></div>`;
+    <div class="report-foot">${"تقرير داخلي"}</div></div>`;
 }
 function tableHTML(headers, rows){
   if (!rows.length) return `<div class="empty">${"لا توجد بيانات."}</div>`;
@@ -2422,10 +2418,10 @@ window.buildReport = function(type, entityId, month){
 window.renderReports = function(){
   const typeSel = $("#reportType"); if (!typeSel) return;
   const cur = typeSel.value || "season";
-  const types = [["season","تقرير الموسم"],["match","تقرير المباراة"],
-    ["player","تقرير اللاعب"],["session","تقرير الحصة التدريبية"],
-    ["attendance","الحضور والغياب"],["scorers","الهدافون وصانعو الأهداف"],
-    ["discipline","البطاقات والانضباط"]];
+  const types = [["season","الموسم"],["match","المباراة"],
+    ["player","اللاعب"],["session","الحصة"],
+    ["attendance","الحضور"],["scorers","الهدافون"],
+    ["discipline","البطاقات"]];
   typeSel.innerHTML = types.map(([v, label]) => `<option value="${v}" ${v===cur?"selected":""}>${label}</option>`).join("");
   const ent = $("#reportEntity"), tm = team();
   let opts = [];
@@ -2510,14 +2506,14 @@ window.importJSON = async function(e){
   const s = L.summarizeDB(incoming.db), cur = L.summarizeDB(db);
   const line = (label, a, b) => `<div class="row between"><span>${label}</span><span>${a} → <b>${b}</b></span></div>`;
   openModal("استيراد نسخة احتياطية", `
-    <p>${"تم التحقق من الملف. هذا ملخص ما سيتم استيراده، ولن تُحذف بياناتك الحالية إلا إذا اخترت الاستبدال وأكدته."}</p>
+    <p>${"راجع الملخص. الدمج لا يحذف، والاستبدال يحذف الحالي."}</p>
     ${line("الفرق", cur.teams, s.teams)}
     ${line("اللاعبون", cur.players, s.players)}
     ${line("المباريات", cur.matches, s.matches)}
-    ${line("الحصص التدريبية", cur.sessions, s.sessions)}
+    ${line("الحصص", cur.sessions, s.sessions)}
     ${line("التمارين", cur.exercises, s.exercises)}
     ${line("صفوف الترتيب", cur.tableRows, s.tableRows)}
-    ${line("نماذج حقيبة المدرب", cur.forms||0, s.forms||0)}
+    ${line("نماذج الحقيبة", cur.forms||0, s.forms||0)}
     ${(!sessionIsCoach() && ((s.finance||0) > 0 || (cur.finance||0) > 0)) ? line("عمليات مالية", cur.finance||0, s.finance||0) : ""}
     ${parsed && parsed.exportedAt ? `<div class="row between"><span>تاريخ النسخة</span><span><b>${new Date(parsed.exportedAt).toLocaleString("ar")}</b></span></div>` : ""}
     ${incoming.warnings.length ? `<div class="notice" style="margin-top:10px">${"تنبيهات التحقق"}: ${incoming.warnings.length}</div>` : ""}
@@ -2547,7 +2543,7 @@ function renderStorageInfo(){
   const el = $("#storageInfo"); if (!el) return;
   const bytes = new Blob([JSON.stringify(db)]).size;
   const kb = Math.round(bytes / 102.4) / 10;
-  el.textContent = tr(`حجم البيانات المحلية: ${kb} KB. صدّر نسخة احتياطية قبل أي تحديث أو تغيير هاتف.`,
+  el.textContent = tr(bytes > 4000000 ? `البيانات: ${kb} KB. صدّر نسخة وخفف الصور.` : `البيانات: ${kb} KB.`,
                       `Données locales: ${kb} KB. Exportez une sauvegarde avant toute mise à jour ou changement de téléphone.`);
   el.className = bytes > 4000000 ? "notice error" : "subtle";
 }
@@ -2585,12 +2581,12 @@ window.quickAction=function(kind){
     go("more");setTab("training");
     const sessions=[...(tm.trainingSessions||[])].sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     if(sessions.length)openTrainingForm(sessions[0].id);
-    else{openTrainingForm();toast("أنشئ الحصة وسجّل حضور اللاعبين فيها");}
+    else{openTrainingForm();toast("أنشئ الحصة وسجّل الحضور");}
   }
   else if(kind==="lineup"){
     const up=tm.matches.filter(m=>m.status==="upcoming").sort((a,b)=>(a.date||"").localeCompare(b.date||""))[0];
     if(up){go("more");setTab("lineup");const sel=document.querySelector("#lineupMatch");if(sel){sel.value=up.id;renderLineup();}}
-    else{go("matches");openMatch();toast("لا مباراة قادمة بعد — أنشئها أولاً ثم حدّد تشكيلتها");}
+    else{go("matches");openMatch();toast("لا مباراة قادمة — أنشئها أولاً");}
   }
   else if(kind==="backup"){exportJSON();}
 };
@@ -2627,7 +2623,7 @@ function openManualInstall(message){
   if(list)list.innerHTML=installStepsHTML();
   if(steps)steps.hidden=false;
   const hint=installEl("installHint");
-  if(hint)hint.textContent="ثبّته يدوياً بهذه الخطوات، وسيعمل كتطبيق من الشاشة الرئيسية دون إنترنت.";
+  if(hint)hint.textContent="ثبّته يدوياً بهذه الخطوات.";
   if(message)toast(message,true);
   const card=installEl("installCard");
   if(card&&card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"center"});
@@ -2654,21 +2650,21 @@ function renderInstallCard(){
   let installed=false;try{installed=localStorage.getItem("nounStarCoach_installed")==="1"}catch(e){}
   const inApp=inAppBrowserName();
   if(installed&&!deferredPrompt){
-    title.textContent="التطبيق مثبت على هاتفك";
-    hint.textContent="افتحه من أيقونته على الشاشة الرئيسية، ويعمل دون إنترنت بعد أول تحميل.";
+    title.textContent="التطبيق مثبت";
+    hint.textContent="افتحه من أيقونته على الشاشة الرئيسية.";
     btn.hidden=true;
   }else if(inApp){
-    title.textContent="افتح الرابط في Chrome للتثبيت";
-    hint.textContent="أنت الآن داخل متصفح "+inApp+"، والتثبيت لا يعمل من داخله. انسخ الرابط وافتحه في Chrome.";
+    title.textContent="افتح الرابط في Chrome";
+    hint.textContent="التثبيت لا يعمل داخل "+inApp+". انسخ الرابط وافتحه في Chrome.";
     btn.hidden=false;btn.textContent="نسخ الرابط";
     openManualInstall();
   }else if(isIOS()){
-    title.textContent="ثبّت التطبيق على هاتفك";
-    hint.textContent="من Safari: زر المشاركة ← «إضافة إلى الشاشة الرئيسية»، ثم افتحه من أيقونته ويعمل دون إنترنت.";
+    title.textContent="ثبّت التطبيق";
+    hint.textContent="من Safari: المشاركة ← «إضافة إلى الشاشة الرئيسية».";
     btn.hidden=false;btn.textContent="طريقة التثبيت";
   }else{
-    title.textContent="ثبّت التطبيق على هاتفك";
-    hint.textContent="افتحه كتطبيق من الشاشة الرئيسية، ويعمل دون إنترنت بعد أول تحميل.";
+    title.textContent="ثبّت التطبيق";
+    hint.textContent="يعمل دون إنترنت بعد أول تحميل.";
     btn.hidden=false;btn.textContent="تثبيت";
   }
 }
@@ -2693,7 +2689,7 @@ async function handleInstallClick(){
     if(choice&&choice.outcome==="accepted"){
       toast("جارٍ تثبيت التطبيق");
       const hint=installEl("installHint");
-      if(hint)hint.textContent="جارٍ التثبيت… افتح التطبيق بعدها من أيقونته على الشاشة الرئيسية.";
+      if(hint)hint.textContent="جارٍ التثبيت…";
     }else{
       openManualInstall("لم يكتمل التثبيت — يمكنك تثبيته يدوياً من قائمة Chrome");
     }
@@ -2760,7 +2756,7 @@ window.renderDragZones=function(st,su,ex){
   const host=document.querySelector("#dragZones");if(!host)return;
   const chosen=new Set([...st,...su,...ex]);
   const un=team().players.map(p=>p.id).filter(id=>!chosen.has(id));
-  const zone=(key,ids,wide)=>`<div class="drag-zone${wide?" wide":""}" data-drop-zone="${key}"><h4>${ZONE_LABEL[key]}<span class="count">${ids.length}</span></h4><div class="chip-row">${ids.map(id=>chipHTML(id,key)).join("")||'<span class="zone-empty">اسحب لاعباً إلى هنا</span>'}</div></div>`;
+  const zone=(key,ids,wide)=>`<div class="drag-zone${wide?" wide":""}" data-drop-zone="${key}"><h4>${ZONE_LABEL[key]}<span class="count">${ids.length}</span></h4><div class="chip-row">${ids.map(id=>chipHTML(id,key)).join("")||'<span class="zone-empty">اسحب لاعباً هنا</span>'}</div></div>`;
   host.innerHTML=zone("subs",su)+zone("excluded",ex)+zone("unselected",un,true);
 };
 function currentSelections(){
@@ -2966,7 +2962,7 @@ function persist(){
   catch(e){ toast("مساحة التخزين ممتلئة: صدّر نسخة احتياطية وخفف الصور", true); }
   if(window.__nsSyncSchedule) window.__nsSyncSchedule();
   lastSavedAt = new Date().toLocaleTimeString("ar", {hour:"2-digit", minute:"2-digit"});
-  const el = $("#bagSavedAt"); if(el) el.textContent = "حُفظ على الجهاز " + lastSavedAt;
+  const el = $("#bagSavedAt"); if(el) el.textContent = "حُفظ " + lastSavedAt;
 }
 function persistSoon(){ clearTimeout(saveTimer); saveTimer = setTimeout(persist, 350); }
 function touch(rec){ rec.updatedAt = new Date().toISOString(); persistSoon(); }
@@ -3031,7 +3027,7 @@ function fieldHtml(def, f, rec){
   else if(f.type === "pitch") inner = pitchHtml(f, rec);
   else if(f.type === "signature") inner =
     `<canvas class="bag-sig" data-bag-sig="${f.id}" width="640" height="220" aria-label="لوحة التوقيع"></canvas>
-     <div class="bag-tools"><button type="button" data-bag-sig-clear="${f.id}">مسح التوقيع</button><span class="subtle">وقّع بإصبعك داخل الإطار</span></div>`;
+     <div class="bag-tools"><button type="button" data-bag-sig-clear="${f.id}">مسح التوقيع</button></div>`;
   else if(f.type === "photo") inner =
     `<input type="file" accept="image/*" data-bag-photo="${f.id}">
      ${v?`<img class="bag-photo" src="${v}" alt="صورة النموذج"><div class="bag-tools"><button type="button" data-bag-photo-clear="${f.id}">حذف الصورة</button></div>`:""}`;
@@ -3177,24 +3173,21 @@ function pitchHtml(f, rec){
     ${pitchLegendHtml()}
     ${pitchEquipHtml(markers)}
     <div class="bag-tools">
-      <span class="bag-toolgroup">العناصر — اختر ثم اضغط على الملعب، واسحب العنصر لتحريكه</span>
+      <span class="bag-toolgroup">العناصر</span>
       ${toolBtn("select","تحديد/تحريك")}
       ${Object.keys(MARKER_LABEL).map(t => toolBtn(t, MARKER_LABEL[t])).join("")}
-      <span class="bag-toolgroup">الخطط — اختر ثم اسحب على الملعب من البداية إلى النهاية</span>
+      <span class="bag-toolgroup">الأسهم</span>
       ${Object.keys(SHAPE_LABEL).map(t => toolBtn("shape:"+t, SHAPE_LABEL[t])).join("")}
-      <span class="bag-toolgroup">لون السهم/المنطقة</span>
+      <span class="bag-toolgroup">اللون</span>
       <span class="bag-colors">${PITCH_COLORS.map(c=>`<button type="button" class="${pitchColor===c?"on":""}" data-bag-color="${c}" style="background:${c}" aria-label="لون ${c}"></button>`).join("")}</span>
     </div>
-    <p class="subtle bag-pitch-note">السهم بالسحب أو بلمستين: نقطة البداية ثم النهاية. اضغط أي عنصر أو سهم لتحديده ثم كبّره أو صغّره أو احذفه. الرسم يُحفظ مع النموذج تلقائياً.</p>
     </div>`;
 }
 
 /* ---------- list view ---------- */
 function syncStatusHtml(){
-  return `<div class="card"><h3>حالة الحقيبة</h3>
-    <div class="notice" role="status">نماذجك محفوظة على هذا الجهاز. خذ نسخة احتياطية دورية من الإعدادات واحفظها خارج الهاتف.</div>
-    <p class="subtle">الفريق الحالي: ${esc(team().name)} · نماذج محفوظة: ${teamForms().length}</p>
-    <div class="row"><button class="primary small" type="button" onclick="exportJSON()">نسخة احتياطية كاملة</button></div></div>`;
+  return `<div class="card bag-status"><span>المحفوظة: <b>${teamForms().length}</b></span>
+    <button class="secondary small" type="button" onclick="exportJSON()">نسخة احتياطية</button></div>`;
 }
 function renderList(){
   const q = search.trim().toLowerCase();
@@ -3204,7 +3197,7 @@ function renderList(){
   const cards = forms.map(f => `<button type="button" class="bag-card" data-bag-new="${f.id}">
       <span class="row" style="align-items:flex-start"><span class="bag-code">${f.code}</span>
       <span style="min-width:0;flex:1"><strong>${esc(f.title)}</strong><small>${esc(f.description)}</small>
-      <span class="row" style="margin-top:6px"><span class="pill">${esc(catLabel(f.category))}</span><span class="pill">${f.fields.length} حقلاً</span>${f.sensitive?'<span class="pill warn">حساس</span>':""}</span>
+      <span class="row" style="margin-top:6px"><span class="pill">${esc(catLabel(f.category))}</span>${f.sensitive?'<span class="pill warn">حساس</span>':""}</span>
       </span></span></button>`).join("");
   const sq = savedSearch.trim().toLowerCase();
   const saved = teamForms()
@@ -3215,8 +3208,7 @@ function renderList(){
     const def = defById(r.formType);
     return `<div class="item"><div class="avatar">${def?def.code:"؟"}</div>
       <div class="item-main"><strong>${esc(r.title)}</strong>
-      <small>${esc(def?def.title:r.formType)} · ${r.status==="complete"?"مكتمل":"مسودة"} · ${new Date(r.updatedAt||r.createdAt).toLocaleString("ar")}
-      · <span class="pill warn">على الجهاز</span></small></div>
+      <small>${esc(def?def.title:r.formType)} · ${r.status==="complete"?"مكتمل":"مسودة"} · ${new Date(r.updatedAt||r.createdAt).toLocaleString("ar")}</small></div>
       <div class="bag-saved-actions">
         <button class="primary small" type="button" data-bag-open="${r.id}">فتح</button>
         <button class="mutedbtn small" type="button" data-bag-copy="${r.id}">نسخ</button>
@@ -3224,18 +3216,17 @@ function renderList(){
         <button class="secondary small" type="button" data-bag-export="${r.id}">JSON</button>
         <button class="danger small" type="button" data-bag-del="${r.id}">حذف</button>
       </div></div>`;
-  }).join("") : `<div class="empty">لا نماذج محفوظة بعد لهذا الفريق. اختر نموذجاً من الأعلى وابدأ.</div>`;
+  }).join("") : `<div class="empty">لا نماذج محفوظة بعد.</div>`;
   return `
   <div class="bag-hero"><img src="${LOGO_DATA_URL}" alt="شعار نون ستار">
-    <div><small>NOUN STAR FOOTBALL CLUB</small><h2>حقيبة المدرب</h2>
-    <p>عشرون نموذجاً للتدريب والمباريات والتقييم والمتابعة، تعمل دون اتصال وتحفظ على هذا الجهاز.</p></div></div>
+    <div><h2>حقيبة المدرب</h2><small>20 نموذجاً</small></div></div>
   ${syncStatusHtml()}
-  <div class="card"><h3>النماذج العشرون</h3>
+  <div class="card"><h3>النماذج</h3>
     <div class="searchrow"><input id="bagSearch" placeholder="بحث في النماذج" aria-label="بحث في النماذج" value="${esc(search)}"></div>
     <div class="bag-chips"><button type="button" class="${!catFilter?"active":""}" data-bag-cat="">الكل</button>
     ${CATS.map(c=>`<button type="button" class="${catFilter===c.id?"active":""}" data-bag-cat="${c.id}">${esc(c.labelAr)}</button>`).join("")}</div>
     <div class="bag-grid">${cards || '<div class="empty">لا نموذج يطابق البحث.</div>'}</div></div>
-  <div class="card"><h3>نماذجي المحفوظة</h3>
+  <div class="card"><h3>المحفوظة</h3>
     <div class="searchrow"><input id="bagSavedSearch" placeholder="بحث في المحفوظة" aria-label="بحث في المحفوظة" value="${esc(savedSearch)}">
     <select id="bagSavedFilter" aria-label="فلترة المحفوظة">
       <option value="">الكل</option><option value="draft" ${savedFilter==="draft"?"selected":""}>مسودات</option>
@@ -3261,23 +3252,23 @@ function renderEditor(){
   if(openGrid) body += "</div>";
   return `
   <div class="bag-form-head"><img src="${LOGO_DATA_URL}" alt="شعار نون ستار">
-    <div style="min-width:0"><small>NOUN STAR FOOTBALL CLUB · حقيبة المدرب · نموذج ${def.code}</small>
-    <h2>${esc(def.title)}</h2><small>${esc(team().name)} · ${esc(catLabel(def.category))}${def.sensitive?" · حساس: على هذا الجهاز فقط":""}</small></div></div>
+    <div><small>نموذج ${def.code}</small>
+    <h2>${esc(def.title)}</h2><small>${esc(team().name)} · ${esc(catLabel(def.category))}${def.sensitive?" · حساس":""}</small></div></div>
   <div class="card">
     <div class="grid">
-      <div class="field"><label>عنوان النموذج المحفوظ</label><input id="bagTitle" value="${esc(rec.title)}" maxlength="200"></div>
+      <div class="field"><label>العنوان</label><input id="bagTitle" value="${esc(rec.title)}" maxlength="200"></div>
       <div class="field"><label>الحالة</label><select id="bagStatus">
         <option value="draft" ${rec.status==="draft"?"selected":""}>مسودة</option>
         <option value="complete" ${rec.status==="complete"?"selected":""}>مكتمل</option></select></div>
     </div>
     <div class="row" style="margin-top:10px">
-      <button class="mutedbtn small" type="button" data-bag-back>رجوع للحقيبة</button>
+      <button class="mutedbtn small" type="button" data-bag-back>رجوع</button>
       <button class="secondary small" type="button" data-bag-print="${rec.id}">طباعة / PDF</button>
       <button class="secondary small" type="button" data-bag-export="${rec.id}">تصدير JSON</button>
-      <button class="mutedbtn small" type="button" data-bag-copy="${rec.id}">نسخ النموذج</button>
+      <button class="mutedbtn small" type="button" data-bag-copy="${rec.id}">نسخ</button>
       <button class="danger small" type="button" data-bag-del="${rec.id}">حذف</button>
     </div>
-    <p class="subtle" id="bagSavedAt">${lastSavedAt?"حُفظ على الجهاز "+lastSavedAt:"الحفظ تلقائي على هذا الجهاز أثناء الكتابة"}</p>
+    <p class="subtle" id="bagSavedAt">${lastSavedAt?"حُفظ "+lastSavedAt:"حفظ تلقائي"}</p>
     ${body}
   </div>`;
 }
@@ -3737,6 +3728,49 @@ body.dark .acct-conflict{background:#2a2110;border-color:#6b5518}
 .fin-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
 .fin-filters input,.fin-filters select{min-width:0}
 @media(max-width:430px){.fin-total strong{font-size:.95rem}.dir-cats{grid-template-columns:1fr 1fr}}
+
+/* ===== v14: clean interfaces — headings, buttons, short states only ===== */
+.section-head{margin:12px 2px 10px}
+.section-head h2{font-size:1.22rem}
+.card{padding:13px;margin-bottom:10px}
+.card h3{margin-bottom:9px}
+.empty{padding:16px 12px}
+.empty:before{width:34px;height:34px;background-size:21px;margin-bottom:7px}
+.notice{padding:9px 11px}
+.subtle{line-height:1.5}
+.bottomnav button b{white-space:nowrap}
+#players .searchrow{flex-wrap:wrap}
+#playerSearch{flex:1 1 100%}
+#playerFilter,#statusFilter{flex:1;min-width:0}
+.quick-grid{gap:8px}
+.quick-btn{min-height:68px;padding:10px 4px;gap:5px}
+.quick-btn .qic{width:36px;height:36px}
+.install-card{gap:10px}
+.league-meta{margin:8px 0}
+.league-meta div:last-child{grid-column:1/-1}
+.league-links{margin-top:8px}
+.bag-hero{padding:13px 15px;margin:12px 0 10px}
+.bag-hero img{width:48px;height:48px}
+.bag-hero h2{font-size:1.22rem}
+.bag-hero small{opacity:.85;letter-spacing:0;font-size:.78rem;margin-top:2px}
+.bag-status{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px}
+.bag-card{padding:12px}
+.bag-form-head{padding:12px 14px;margin:12px 0 10px}
+.bag-form-head img{width:46px;height:46px}
+.bag-saved-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;flex:1 1 100%}
+.bag-saved-actions button{padding:8px 2px}
+#bag .searchrow{flex-wrap:wrap}
+#bagSavedSearch{flex:1 1 100%}
+#bagSavedFilter{flex:1;min-width:0}
+.dir-cat{padding:11px}
+.dir-cat .subtle{margin:3px 0 8px}
+.fin-op{padding:10px 11px;margin-bottom:8px}
+.acct-user{padding:10px 11px}
+.tabs{margin-bottom:2px}
+.dialog{padding:15px}
+.form-actions{flex-wrap:wrap}
+.footer-note{padding:8px 12px 4px}
+@media(max-width:430px){.bottomnav button b{font-size:.6rem}}
 </style>
 <script>
 /* NOUN STAR COACH PRO v12 — accounts + D1 sync + director gate/finance.
@@ -4178,7 +4212,7 @@ function statusHTML(){
   parts.push('<span class="pill">آخر مزامنة: ' + esc(fmtTime(state.lastSync)) + '</span>');
   let html = '<div class="acct-status">' + parts.join("") + '</div>';
   if(state.user && flat.skipped)
-    html += '<p class="subtle">' + flat.skipped + ' سجلاً لا يُزامن: فئة غير معروفة من اسم الفريق أو غير مسندة إليك. تبقى محفوظة على هذا الجهاز.</p>';
+    html += '<p class="subtle">' + flat.skipped + ' سجلاً لا يُزامن (فئة غير مسندة). يبقى على الجهاز.</p>';
   if(lastError) html += '<div class="notice error">' + esc(lastError) + '</div>';
   return html;
 }
@@ -4198,9 +4232,9 @@ function renderConflicts(){
   const el = document.getElementById("conflictList");
   if(!el) return;
   if(!state.conflicts.length){ el.innerHTML = ""; return; }
-  el.innerHTML = '<h3 style="margin-top:14px">تعارضات تحتاج قرارك</h3>' + state.conflicts.map(c =>
+  el.innerHTML = '<h3 style="margin-top:14px">التعارضات</h3>' + state.conflicts.map(c =>
     '<div class="acct-conflict"><strong>' + esc(conflictTitle(c)) + '</strong>' +
-    '<p class="subtle">' + (c.serverDeleted ? "حُذف على الخادم وعُدّل هنا." : "عُدّل هنا وعلى جهاز آخر.") + ' لم يُستبدل شيء تلقائياً.</p>' +
+    '<p class="subtle">' + (c.serverDeleted ? "حُذف على الخادم وعُدّل هنا." : "عُدّل هنا وعلى جهاز آخر.") + '</p>' +
     '<div class="row"><button class="primary small" data-resolve-mine="' + esc(c.key) + '">اعتماد نسختي</button>' +
     '<button class="secondary small" data-resolve-server="' + esc(c.key) + '">اعتماد نسخة الخادم</button></div></div>'
   ).join("");
@@ -4218,7 +4252,7 @@ function readCats(form, name){
 function inviteLinkHTML(token, expiresAt){
   const link = location.origin + location.pathname + "?invite=" + encodeURIComponent(token);
   return '<div class="acct-invite"><strong>رابط دعوة المدرب</strong>' +
-    '<p class="subtle">يظهر مرة واحدة. أرسله إلى المدرب بنفسك' +
+    '<p class="subtle">يظهر مرة واحدة ولا يُنشر. أرسله للمدرب' +
     (expiresAt ? " قبل " + esc(fmtTime(expiresAt)) : "") + '، ولا تنشره.</p>' +
     '<input readonly id="inviteLinkInput" value="' + esc(link) + '">' +
     '<div class="row" style="margin-top:8px"><button class="primary small" id="copyInviteBtn" type="button">نسخ الرابط</button></div></div>';
@@ -4238,12 +4272,12 @@ function renderAccount(){
   if(!body) return;
   if(inviteToken){
     body.innerHTML =
-      '<p class="subtle">تفعيل حساب مدرب نون ستار. اختر كلمة سرك (10 أحرف على الأقل)؛ بعدها تدخل وتُزامن بيانات فئاتك.</p>' +
+      '<p class="subtle">كلمة سر من 10 أحرف على الأقل.</p>' +
       '<form id="inviteForm" class="grid">' +
       '<div class="field span2"><label>الاسم (اختياري)</label><input name="name" maxlength="80" autocomplete="name"></div>' +
       '<div class="field"><label>كلمة سر جديدة</label><input name="password" type="password" required minlength="10" autocomplete="new-password"></div>' +
       '<div class="field"><label>كرر كلمة السر</label><input name="password2" type="password" required minlength="10" autocomplete="new-password"></div>' +
-      '<div class="span2 row"><button class="primary" type="submit">تفعيل الحساب والدخول</button>' +
+      '<div class="span2 row"><button class="primary" type="submit">تفعيل الحساب</button>' +
       '<button class="mutedbtn" type="button" id="inviteCancel">إلغاء</button></div></form>' +
       '<div id="syncStatus"></div>';
     document.getElementById("inviteCancel").onclick = () => { inviteToken = null; renderAccount(); };
@@ -4271,7 +4305,7 @@ function renderAccount(){
       '<div class="field"><label>البريد</label><input name="email" type="email" required autocomplete="username" dir="ltr"></div>' +
       '<div class="field"><label>كلمة السر</label><input name="password" type="password" required autocomplete="current-password"></div>' +
       '<div class="span2"><button class="primary" type="submit">تسجيل الدخول</button></div></form>' +
-      '<p class="subtle">الحساب ينشئه المدير ويرسلك رابط دعوة. دون دخول يبقى التطبيق محلياً على هذا الجهاز.</p>' +
+      '<p class="subtle">الحساب بدعوة من المدير.</p>' +
       '<div id="syncStatus"></div>';
     document.getElementById("loginForm").onsubmit = async e => {
       e.preventDefault();
@@ -4293,7 +4327,7 @@ function renderAccount(){
     '<div class="subtle" dir="ltr" style="text-align:start">' + esc(u.email) + '</div></div>' +
     '<span class="pill">' + esc(roleLabel(u.role)) + '</span></div>' +
     '<p class="subtle">الفئات: ' + esc(cats) + '</p>' +
-    (u.mustChange ? '<div class="notice error">يطلب الخادم تغيير كلمة سرك الآن من زر «تغيير كلمة السر».</div>' : "") +
+    (u.mustChange ? '<div class="notice error">غيّر كلمة سرك الآن.</div>' : "") +
     '<div id="syncStatus"></div>' +
     '<div class="row"><button class="primary small" id="syncNowBtn" type="button">مزامنة الآن</button>' +
     '<button class="secondary small" id="changePwBtn" type="button">تغيير كلمة السر</button>' +
@@ -4304,7 +4338,7 @@ function renderAccount(){
     '<div class="field"><label>كرر الجديدة</label><input name="next2" type="password" required minlength="10" autocomplete="new-password"></div>' +
     '<div class="span2"><button class="primary small" type="submit">حفظ كلمة السر</button></div></form>' +
     '<div id="conflictList"></div>' +
-    (isManager(u) ? '<div class="row" style="margin-top:10px"><button class="secondary small" id="openDirectorBtn" type="button">بوابة المدير: الفئات والمدربون والمالية</button></div>' : "");
+    (isManager(u) ? '<div class="row" style="margin-top:10px"><button class="secondary small" id="openDirectorBtn" type="button">بوابة المدير</button></div>' : "");
   document.getElementById("syncNowBtn").onclick = () => syncNow();
   document.getElementById("changePwBtn").onclick = () =>
     document.getElementById("changePwForm").classList.toggle("hidden");
@@ -4375,7 +4409,7 @@ function renderAdmin(){
     '<div class="field"><label>الاسم</label><input name="name" maxlength="80" required></div>' +
     '<div class="field span2"><label>الدور</label><select name="role"><option value="coach">مدرب</option><option value="director">المدير</option></select></div>' +
     '<div class="span2"><label>الفئات</label>' + catsCheckboxes("cats", []) + '</div>' +
-    '<div class="span2"><button class="primary" type="submit">إنشاء وإظهار رابط الدعوة</button></div></form>';
+    '<div class="span2"><button class="primary" type="submit">إنشاء وإظهار الرابط</button></div></form>';
   area.querySelectorAll(".adminEditForm").forEach(form => {
     form.onsubmit = async e => {
       e.preventDefault();
@@ -4506,10 +4540,10 @@ function renderDirector(){
     const meta = tm
       ? (tm.players || []).length + " لاعب · " + (tm.matches || []).length + " مباراة · " +
         (tm.trainingSessions || []).length + " حصة"
-      : "لا بيانات بعد على هذا الجهاز";
+      : "لا بيانات بعد";
     return '<div class="dir-cat"><strong>' + esc(CAT_LABEL[cat]) + '</strong>' +
       '<p class="subtle">' + esc(meta) + '</p>' +
-      '<button class="secondary small" type="button" data-open-cat="' + cat + '">فتح الفئة</button>' +
+      '<button class="secondary small" type="button" data-open-cat="' + cat + '">فتح</button>' +
       (cat === "senior"
         ? ' <button class="mutedbtn small" type="button" data-senior-players="1">اللاعبون</button>' +
           ' <button class="mutedbtn small" type="button" data-senior-training="1">التدريبات</button>'
@@ -4517,9 +4551,8 @@ function renderDirector(){
       '</div>';
   }).join("");
   root.innerHTML =
-    '<div class="section-head"><div><h2>بوابة المدير</h2><p>كل الفئات والمدربون والمالية</p></div>' +
-    '<span class="pill">' + esc(state.user.name || state.user.email || "") + '</span></div>' +
-    '<div class="card"><h3>الفئات الست</h3><div class="dir-cats">' + catsHTML + '</div></div>' +
+    '<div class="section-head"><h2>بوابة المدير</h2></div>' +
+    '<div class="card"><h3>الفئات</h3><div class="dir-cats">' + catsHTML + '</div></div>' +
     '<div class="card"><h3>المالية</h3>' + finTotalsHTML(finTotals(finOps())) +
     '<div class="row"><button class="primary small" type="button" id="openFinanceBtn">فتح المالية</button>' +
     '<button class="secondary small" type="button" id="addFinanceBtn">إضافة عملية</button></div></div>' +
@@ -4563,9 +4596,9 @@ function renderFinance(){
     (f.type === "income" ? "+" : "−") + esc(fmtMoney(f.amount)) + '</span>' +
     '<button class="mutedbtn small" type="button" data-fin-edit="' + esc(f.id) + '">تعديل</button>' +
     '<button class="danger small" type="button" data-fin-del="' + esc(f.id) + '">حذف</button></div>'
-  ).join("") : '<div class="empty">لا عمليات بعد. أضف أول عملية.</div>';
+  ).join("") : '<div class="empty">لا عمليات بعد.</div>';
   root.innerHTML =
-    '<div class="section-head"><div><h2>المالية</h2><p>دخل ومصروف كل فئة بالدرهم</p></div>' +
+    '<div class="section-head"><h2>المالية</h2>' +
     '<button class="primary small" type="button" id="finAddBtn">إضافة عملية</button></div>' +
     '<div class="card"><div class="fin-filters">' +
     '<div class="field"><label>الفئة</label><select id="finCatFilter">' +
@@ -4574,11 +4607,11 @@ function renderFinance(){
     '</select></div>' +
     '<div class="field"><label>الشهر</label><input id="finMonthFilter" type="month" value="' + esc(finFilterMonth) + '"></div></div>' +
     '<div class="row"><button class="secondary small" type="button" id="finCsvBtn">تصدير CSV</button>' +
-    ((finFilterCat || finFilterMonth) ? '<button class="mutedbtn small" type="button" id="finClearBtn">مسح الفلترة</button>' : "") +
+    ((finFilterCat || finFilterMonth) ? '<button class="mutedbtn small" type="button" id="finClearBtn">مسح</button>' : "") +
     '</div></div>' +
-    '<div class="card"><h3>المجاميع حسب الفلترة (' + filtered.length + ' عملية)</h3>' +
+    '<div class="card"><h3>المجاميع · ' + filtered.length + ' عملية</h3>' +
     finTotalsHTML(finTotals(filtered)) + '</div>' +
-    '<div class="card"><h3>حسب الفئة' + (finFilterMonth ? " · " + esc(finFilterMonth) : " · كل المدة") + '</h3>' +
+    '<div class="card"><h3>حسب الفئة' + (finFilterMonth ? " · " + esc(finFilterMonth) : "") + '</h3>' +
     '<table class="fin-table"><thead><tr><th>الفئة</th><th>الدخل</th><th>المصروف</th><th>الرصيد</th></tr></thead>' +
     '<tbody>' + rows +
     '<tr><td><strong>النادي</strong></td><td class="fin-in"><strong>' + esc(fmtMoney(club.income)) + '</strong></td>' +
@@ -4610,7 +4643,7 @@ function openFinanceForm(id){
     '</select></div>' +
     '<div class="field"><label>التاريخ</label><input name="date" type="date" required value="' + esc(f ? f.date : today) + '"></div>' +
     '<div class="field"><label>المبلغ (درهم)</label><input name="amount" type="number" required min="0.01" step="0.01" inputmode="decimal" value="' + (f ? esc(f.amount) : "") + '"></div>' +
-    '<div class="field span2"><label>البند</label><input name="item" required maxlength="120" value="' + esc(f ? f.item : "") + '" placeholder="مثال: اشتراكات، تنقل، تجهيزات"></div>' +
+    '<div class="field span2"><label>البند</label><input name="item" required maxlength="120" value="' + esc(f ? f.item : "") + '" placeholder="اشتراكات، تنقل…"></div>' +
     '<div class="field"><label>طريقة الدفع</label><select name="method">' +
     Object.keys(FIN_METHOD_LABEL).map(m => '<option value="' + m + '"' + ((f ? f.method : "cash") === m ? " selected" : "") + '>' + FIN_METHOD_LABEL[m] + '</option>').join("") +
     '</select></div>' +
