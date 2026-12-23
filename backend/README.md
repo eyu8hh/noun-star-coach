@@ -115,3 +115,4 @@ but some browsers (notably Safari) block third-party cookies. Android Chrome
 is expected to work; if a browser blocks it, the fix is a custom domain on
 the same site or a token-based fallback — a decision for later, not now.
 <!-- Workers Builds connected: deploys backend/src/index.js via wrangler. -->
+<!-- Repository authorized for Cloudflare Workers Builds. -->
