@@ -994,7 +994,7 @@ function openPlayerRating(){} /* replaced by COACH PRO extension */
 <section id="bag" class="section"><div id="bagRoot"></div></section>
 <section id="director" class="section"><div id="directorRoot"></div></section>
 <section id="finance" class="section"><div id="financeRoot"></div></section>
-</main><div class="footer-note"><span id="appVersion">إصدار 14</span></div>
+</main><div class="footer-note"><span id="appVersion">إصدار 15</span></div>
 </div>
 <nav class="bottomnav no-print" aria-label="التنقل الرئيسي">
  <button class="active" data-go="home"><svg class="ui-icon nav-icon"><use href="#i-home"/></svg><b data-i="dashboard">الرئيسية</b></button><button data-go="players"><svg class="ui-icon nav-icon"><use href="#i-users"/></svg><b data-i="players">اللاعبون</b></button><button data-go="matches"><svg class="ui-icon nav-icon"><use href="#i-ball"/></svg><b data-i="matches">المباريات</b></button><button data-go="standings"><svg class="ui-icon nav-icon"><use href="#i-table"/></svg><b>الترتيب</b></button><button data-go="bag" aria-label="حقيبة المدرب"><svg class="ui-icon nav-icon"><use href="#i-bag"/></svg><b>الحقيبة</b></button><button data-go="more"><svg class="ui-icon nav-icon"><use href="#i-more"/></svg><b data-i="more">المزيد</b></button>
@@ -1458,6 +1458,7 @@ function normalizeDB(raw) {
   db.activeTeam = db.teams.some(t => t.id === src.activeTeam) ? src.activeTeam : db.teams[0].id;
   if (isObj(src.bag)) db.bag = src.bag; // coach bag forms survive migration/import-merge
   db.finance = normalizeFinance(src.finance); // director finance survives backup/restore
+  db.subscriptions = normalizeSubscriptions(src.subscriptions);
   return { db, warnings };
 }
 
@@ -1489,6 +1490,39 @@ function normalizeFinance(raw) {
   return out;
 }
 
+function normalizeSubscriptions(raw) {
+  const out = { cats: {}, players: {}, payments: [] };
+  if (!isObj(raw)) return out;
+  if (isObj(raw.cats)) for (const c of FINANCE_CATS) {
+    const v = raw.cats[c]; if (!isObj(v)) continue;
+    out.cats[c] = { enabled: !!v.enabled,
+      amount: Math.max(0, Math.round(num(v.amount, 0) * 100) / 100),
+      period: v.period === "season" ? "season" : "monthly",
+      due: /^\d{4}-\d{2}-\d{2}$/.test(v.due || "") ? v.due : "" };
+  }
+  if (isObj(raw.players)) for (const [pid, v] of Object.entries(raw.players)) {
+    if (!isObj(v) || !FINANCE_CATS.includes(v.category)) continue;
+    out.players[pid] = { category: v.category,
+      status: ["auto","paying","exempt","partial","late","prepaid"].includes(v.status) ? v.status : "auto" };
+  }
+  if (Array.isArray(raw.payments)) {
+    const seen = new Set();
+    for (const f of raw.payments) {
+      if (!isObj(f)) continue;
+      const id = safeId(String(f.id || ""), null);
+      if (!id || seen.has(id) || !FINANCE_CATS.includes(f.category) || !f.playerId) continue;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(f.date || "")) continue;
+      const amount = Math.round(num(f.amount, 0) * 100) / 100;
+      if (!(amount > 0)) continue;
+      seen.add(id);
+      out.payments.push({ id, playerId: String(f.playerId), category: f.category, amount,
+        date: f.date, periodKey: String(f.periodKey || "").slice(0, 20),
+        method: ["cash","transfer","other"].includes(f.method) ? f.method : "other",
+        note: String(f.note || "").slice(0, 300) });
+    }
+  }
+  return out;
+}
 function summarizeDB(db) {
   const s = { teams: db.teams.length, players: 0, matches: 0, sessions: 0, exercises: 0, tableRows: 0, ratings: 0, forms: (db.bag && Array.isArray(db.bag.forms)) ? db.bag.forms.length : 0, finance: Array.isArray(db.finance) ? db.finance.length : 0 };
   for (const t of db.teams) {
@@ -1577,6 +1611,12 @@ function mergeDB(currentRaw, incomingRaw) {
     if (!finIds.has(f.id)) { curFin.push(f); finIds.add(f.id); stats.financeAdded++; } else stats.skipped++;
   }
   cur.finance = curFin;
+  const curSub = normalizeSubscriptions(cur.subscriptions), incSub = normalizeSubscriptions(inc.subscriptions);
+  for (const c of Object.keys(incSub.cats)) if (!curSub.cats[c]) curSub.cats[c] = incSub.cats[c];
+  for (const pid of Object.keys(incSub.players)) if (!curSub.players[pid]) curSub.players[pid] = incSub.players[pid];
+  const payIds = new Set(curSub.payments.map(x => x.id));
+  for (const x of incSub.payments) if (!payIds.has(x.id)) curSub.payments.push(x);
+  cur.subscriptions = curSub;
   return { db: normalizeDB(cur).db, stats };
 }
 
@@ -2470,7 +2510,7 @@ function backupPayload(){
   delete clean.sync;
   /* Finance is the director's: a coach session never exports it, even on a
      shared device. No session (director restoring before login) keeps it. */
-  if (sessionIsCoach()) delete clean.finance;
+  if (sessionIsCoach()) { delete clean.finance; delete clean.subscriptions; }
   if (clean.bag) { delete clean.bag.deletions; delete clean.bag.catMap; delete clean.bag.lastSync; }
   return { app: "NOUN STAR COACH PRO", version: 3, exportedAt: new Date().toISOString(), summary: L.summarizeDB(clean), data: clean };
 }
@@ -3316,9 +3356,11 @@ function copyForm(id){
 function deleteForm(id){
   const b = bagState(), rec = b.forms.find(r=>r.id===id); if(!rec) return;
   if(!confirm("حذف «" + rec.title + "» نهائياً من هذا الجهاز؟")) return;
+  const snap = JSON.stringify(db);
   b.forms = b.forms.filter(r=>r.id!==id);
   if(editingId === id){ editingId = null; view = "list"; }
-  persist(); renderBag(); toast("حُذف النموذج");
+  persist(); renderBag();
+  if(window.__nsUndo) window.__nsUndo("حُذف النموذج", snap); else toast("حُذف النموذج");
 }
 function exportForm(id){
   const rec = bagState().forms.find(r=>r.id===id); if(!rec) return;
@@ -3912,6 +3954,16 @@ function flatten(){
     (Array.isArray(db.finance) ? db.finance : []).forEach(f => {
       if(f && CATS.includes(f.category)) add(f.category, "finance", f.id, {...f});
     });
+    const sub = (db.subscriptions && typeof db.subscriptions === "object") ? db.subscriptions : {};
+    Object.entries(sub.cats || {}).forEach(([c, v]) => {
+      if(CATS.includes(c)) add(c, "finance", "subcfg-" + c, {subType:"config", category:c, ...v});
+    });
+    Object.entries(sub.players || {}).forEach(([pid, v]) => {
+      if(v && CATS.includes(v.category)) add(v.category, "finance", "subplayer-" + pid, {subType:"player", playerId:pid, ...v});
+    });
+    (Array.isArray(sub.payments) ? sub.payments : []).forEach(x => {
+      if(x && CATS.includes(x.category)) add(x.category, "finance", "subpay-" + x.id, {subType:"payment", ...x});
+    });
   }
   return {map, skipped, catTeam};
 }
@@ -3994,8 +4046,32 @@ function applyRemote(rec){
   if(rec.kind === "finance"){
     if(!isManager(state.user)) return; /* server never sends it to a coach; belt and braces */
     db.finance = Array.isArray(db.finance) ? db.finance : [];
-    if(rec.deleted){ db.finance = db.finance.filter(f => String(f.id) !== rec.entityId); return; }
-    const op = {...clone(rec.payload), id:rec.entityId, category:rec.category};
+    const payload0 = clone(rec.payload) || {};
+    if(rec.deleted && !payload0.subType && !String(rec.entityId).startsWith("sub")){
+      db.finance = db.finance.filter(f => String(f.id) !== rec.entityId); return;
+    }
+    const payload = payload0;
+    if(payload.subType){
+      if(!db.subscriptions || typeof db.subscriptions !== "object") db.subscriptions = {cats:{}, players:{}, payments:[]};
+      const sub = db.subscriptions;
+      sub.cats = sub.cats || {}; sub.players = sub.players || {}; sub.payments = Array.isArray(sub.payments) ? sub.payments : [];
+      if(payload.subType === "config"){
+        if(rec.deleted) delete sub.cats[rec.category];
+        else sub.cats[rec.category] = {enabled:!!payload.enabled, amount:+payload.amount || 0,
+          period:payload.period === "season" ? "season" : "monthly", due:payload.due || ""};
+      }else if(payload.subType === "player"){
+        if(rec.deleted) delete sub.players[payload.playerId];
+        else sub.players[payload.playerId] = {category:rec.category, status:payload.status || "auto"};
+      }else if(payload.subType === "payment"){
+        const pay = {...payload, id:String(rec.entityId).replace(/^subpay-/, ""), category:rec.category};
+        delete pay.subType;
+        if(rec.deleted) sub.payments = sub.payments.filter(x => String(x.id) !== pay.id);
+        else { const j = sub.payments.findIndex(x => String(x.id) === pay.id);
+          if(j < 0) sub.payments.push(pay); else sub.payments[j] = pay; }
+      }
+      return;
+    }
+    const op = {...payload, id:rec.entityId, category:rec.category};
     const i = db.finance.findIndex(f => String(f.id) === rec.entityId);
     if(i < 0) db.finance.push(op); else db.finance[i] = op;
     return;
@@ -4148,7 +4224,8 @@ async function runSync(full){
   }finally{
     syncing = false;
     updateStatus(); renderConflicts();
-    if(needResync){ needResync = false; schedulePush(600); }
+    if(needResync){ needResync = false; schedulePush(300); }
+    else if(lastError && online && state.user && computePending(flatten()).length) schedulePush(15000);
   }
 }
 function syncNow(){ return runSync(true); }
@@ -4156,7 +4233,7 @@ function schedulePush(delay){
   if(suppressSchedule || !state.user) return;
   updateStatus();
   clearTimeout(scheduleTimer);
-  scheduleTimer = setTimeout(() => runSync(false), delay == null ? 2500 : delay);
+  scheduleTimer = setTimeout(() => runSync(false), delay == null ? 800 : delay);
 }
 window.__nsSyncSchedule = function(){ schedulePush(); };
 
@@ -4201,24 +4278,29 @@ function fmtTime(iso){
   try{ return new Date(iso).toLocaleString("ar", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}); }
   catch(e){ return iso; }
 }
+function syncStateLabel(){
+  const pending = state.user ? computePending(flatten()).length : 0;
+  if(state.conflicts.length) return {text:"تعارض", cls:"bad"};
+  if(syncing) return {text:"جارٍ", cls:"warn"};
+  if(!online || pending) return {text:"منتظر اتصال", cls:"warn"};
+  return {text:"متزامن", cls:"good"};
+}
 function statusHTML(){
-  const flat = flatten();
-  const pending = state.user ? computePending(flat).length : 0;
-  const parts = [];
-  parts.push(syncing ? '<span class="pill warn">جارٍ المزامنة…</span>'
-                     : online ? '<span class="pill good">متصل</span>' : '<span class="pill bad">دون اتصال</span>');
-  if(pending) parts.push('<span class="pill warn">انتظار ' + pending + '</span>');
-  if(state.conflicts.length) parts.push('<span class="pill bad">تعارضات ' + state.conflicts.length + '</span>');
-  parts.push('<span class="pill">آخر مزامنة: ' + esc(fmtTime(state.lastSync)) + '</span>');
-  let html = '<div class="acct-status">' + parts.join("") + '</div>';
-  if(state.user && flat.skipped)
-    html += '<p class="subtle">' + flat.skipped + ' سجلاً لا يُزامن (فئة غير مسندة). يبقى على الجهاز.</p>';
-  if(lastError) html += '<div class="notice error">' + esc(lastError) + '</div>';
+  if(!state.user) return lastError ? '<div class="notice error">' + esc(lastError) + '</div>' : "";
+  const st = syncStateLabel();
+  let html = '<div class="acct-status"><span class="pill ' + st.cls + '">' + st.text + '</span></div>';
+  if(lastError && online) html += '<div class="notice error">' + esc(lastError) + '</div>';
   return html;
 }
 function updateStatus(){
   const el = document.getElementById("syncStatus");
   if(el) el.innerHTML = statusHTML();
+  let pill = document.getElementById("syncPill");
+  if(!pill){ pill = document.createElement("div"); pill.id = "syncPill"; document.body.appendChild(pill); }
+  if(!state.user){ pill.className = "hidden"; return; }
+  const st = syncStateLabel();
+  pill.className = "sync-pill " + st.cls;
+  pill.textContent = st.text;
 }
 function conflictTitle(c){
   const flat = flatten();
@@ -4329,7 +4411,7 @@ function renderAccount(){
     '<p class="subtle">الفئات: ' + esc(cats) + '</p>' +
     (u.mustChange ? '<div class="notice error">غيّر كلمة سرك الآن.</div>' : "") +
     '<div id="syncStatus"></div>' +
-    '<div class="row"><button class="primary small" id="syncNowBtn" type="button">مزامنة الآن</button>' +
+    '<div class="row">' +
     '<button class="secondary small" id="changePwBtn" type="button">تغيير كلمة السر</button>' +
     '<button class="mutedbtn small" id="logoutBtn" type="button">تسجيل الخروج</button></div>' +
     '<form id="changePwForm" class="grid hidden" style="margin-top:10px">' +
@@ -4339,7 +4421,6 @@ function renderAccount(){
     '<div class="span2"><button class="primary small" type="submit">حفظ كلمة السر</button></div></form>' +
     '<div id="conflictList"></div>' +
     (isManager(u) ? '<div class="row" style="margin-top:10px"><button class="secondary small" id="openDirectorBtn" type="button">بوابة المدير</button></div>' : "");
-  document.getElementById("syncNowBtn").onclick = () => syncNow();
   document.getElementById("changePwBtn").onclick = () =>
     document.getElementById("changePwForm").classList.toggle("hidden");
   document.getElementById("changePwForm").onsubmit = async e => {
@@ -4467,7 +4548,7 @@ function renderAdmin(){
 
 
 /* ---------- director gate + finance (v12, director only) ---------- */
-let finFilterCat = "", finFilterMonth = "";
+let finFilterCat = "", finFilterMonth = "", finSearch = "";
 const FIN_METHOD_LABEL = {cash:"نقداً", transfer:"تحويل", other:"أخرى"};
 
 function finOps(){ return Array.isArray(db.finance) ? db.finance : []; }
@@ -4483,9 +4564,11 @@ function fmtMoney(n){
   return (v < 0 ? "−" : "") + s + " درهم";
 }
 function finFiltered(){
+  const q = finSearch.trim().toLowerCase();
   return finOps().filter(f =>
     (!finFilterCat || f.category === finFilterCat) &&
-    (!finFilterMonth || String(f.date || "").startsWith(finFilterMonth)));
+    (!finFilterMonth || String(f.date || "").startsWith(finFilterMonth)) &&
+    (!q || (String(f.item || "") + " " + String(f.note || "") + " " + String(f.amount)).toLowerCase().includes(q)));
 }
 function finTotalsHTML(tot){
   return '<div class="fin-totals">' +
@@ -4605,9 +4688,10 @@ function renderFinance(){
     '<option value="">كل الفئات</option>' +
     CATS.map(c => '<option value="' + c + '"' + (finFilterCat === c ? " selected" : "") + '>' + esc(CAT_LABEL[c]) + '</option>').join("") +
     '</select></div>' +
-    '<div class="field"><label>الشهر</label><input id="finMonthFilter" type="month" value="' + esc(finFilterMonth) + '"></div></div>' +
+    '<div class="field"><label>الشهر</label><input id="finMonthFilter" type="month" value="' + esc(finFilterMonth) + '"></div>' +
+    '<div class="field span2"><label>بحث</label><input id="finSearch" type="search" placeholder="بحث في العمليات" value="' + esc(finSearch) + '"></div></div>' +
     '<div class="row"><button class="secondary small" type="button" id="finCsvBtn">تصدير CSV</button>' +
-    ((finFilterCat || finFilterMonth) ? '<button class="mutedbtn small" type="button" id="finClearBtn">مسح</button>' : "") +
+    ((finFilterCat || finFilterMonth || finSearch) ? '<button class="mutedbtn small" type="button" id="finClearBtn">مسح</button>' : "") +
     '</div></div>' +
     '<div class="card"><h3>المجاميع · ' + filtered.length + ' عملية</h3>' +
     finTotalsHTML(finTotals(filtered)) + '</div>' +
@@ -4617,15 +4701,19 @@ function renderFinance(){
     '<tr><td><strong>النادي</strong></td><td class="fin-in"><strong>' + esc(fmtMoney(club.income)) + '</strong></td>' +
     '<td class="fin-out"><strong>' + esc(fmtMoney(club.expense)) + '</strong></td>' +
     '<td><strong>' + esc(fmtMoney(club.balance)) + '</strong></td></tr></tbody></table></div>' +
-    '<div class="card"><h3>العمليات</h3>' + listHTML + '</div>';
+    '<div class="card"><h3>العمليات</h3>' + listHTML + '</div><div id="subsRoot"></div>';
   document.getElementById("finAddBtn").onclick = () => openFinanceForm(null);
   document.getElementById("finCsvBtn").onclick = exportFinanceCSV;
   const clearBtn = document.getElementById("finClearBtn");
-  if(clearBtn) clearBtn.onclick = () => { finFilterCat = ""; finFilterMonth = ""; renderFinance(); };
+  if(clearBtn) clearBtn.onclick = () => { finFilterCat = ""; finFilterMonth = ""; finSearch = ""; renderFinance(); };
   document.getElementById("finCatFilter").onchange = e => { finFilterCat = e.target.value; renderFinance(); };
   document.getElementById("finMonthFilter").onchange = e => { finFilterMonth = e.target.value; renderFinance(); };
+  const finSearchEl = document.getElementById("finSearch");
+  finSearchEl.oninput = e => { finSearch = e.target.value; const pos = e.target.selectionStart; renderFinance();
+    const n = document.getElementById("finSearch"); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(err){} };
   root.querySelectorAll("[data-fin-edit]").forEach(b => b.onclick = () => openFinanceForm(b.dataset.finEdit));
   root.querySelectorAll("[data-fin-del]").forEach(b => b.onclick = () => deleteFinance(b.dataset.finDel));
+  renderSubscriptions();
 }
 
 function openFinanceForm(id){
@@ -4677,9 +4765,10 @@ function deleteFinance(id){
   const f = finOps().find(x => String(x.id) === String(id));
   if(!f) return;
   if(!confirm("حذف عملية «" + f.item + "» (" + fmtMoney(f.amount) + ")؟")) return;
+  const snap = JSON.stringify(db);
   db.finance = finOps().filter(x => String(x.id) !== String(id));
   save(); renderDirector();
-  toast("حُذفت العملية");
+  if(window.__nsUndo) window.__nsUndo("حُذفت العملية", snap); else toast("حُذفت العملية");
 }
 
 function exportFinanceCSV(){
@@ -4702,6 +4791,170 @@ function exportFinanceCSV(){
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
   toast("صُدّر CSV (" + ops.length + " عملية)");
+}
+
+
+/* ---------- subscriptions (v15, director only) ---------- */
+let subCat = "senior";
+const SUB_STATUS = {auto:"تلقائي", paying:"يدفع", exempt:"معفى", partial:"جزئي", late:"متأخر", prepaid:"مدفوع مقدماً", paid:"مدفوع", due:"مستحق"};
+function subState(){
+  if(!db.subscriptions || typeof db.subscriptions !== "object") db.subscriptions = {cats:{}, players:{}, payments:[]};
+  const s = db.subscriptions;
+  s.cats = s.cats || {}; s.players = s.players || {}; s.payments = Array.isArray(s.payments) ? s.payments : [];
+  return s;
+}
+function subCfg(cat){ return subState().cats[cat] || {enabled:false, amount:0, period:"monthly", due:""}; }
+function subPeriodKey(cfg){
+  return cfg.period === "season" ? "season" : new Date().toISOString().slice(0, 7);
+}
+function subTeam(cat){
+  return (db.teams || []).find(tm => categoryOfName(tm.name) === cat) || null;
+}
+function subPaid(cat, playerId){
+  const cfg = subCfg(cat), key = subPeriodKey(cfg);
+  return Math.round(subState().payments
+    .filter(x => x.category === cat && String(x.playerId) === String(playerId) &&
+      (cfg.period === "season" || x.periodKey === key || String(x.date || "").startsWith(key)))
+    .reduce((a, x) => a + (+x.amount || 0), 0) * 100) / 100;
+}
+function subPlayerStatus(cat, player){
+  const cfg = subCfg(cat);
+  if(!cfg.enabled) return "none";
+  const manual = (subState().players[player.id] || {}).status || "auto";
+  if(manual === "exempt") return "exempt";
+  const paid = subPaid(cat, player.id), due = +cfg.amount || 0;
+  if(manual === "prepaid" || (due > 0 && paid > due)) return "prepaid";
+  if(due > 0 && paid >= due) return "paid";
+  if(manual !== "auto") return manual;
+  if(paid > 0) return "partial";
+  if(cfg.due && new Date().toISOString().slice(0, 10) > cfg.due) return "late";
+  return "due";
+}
+function subTotals(cat){
+  const cfg = subCfg(cat), tm = subTeam(cat);
+  const players = tm ? (tm.players || []) : [];
+  if(!cfg.enabled) return {due:0, collected:0, remaining:0, late:[]};
+  let due = 0, collected = 0; const late = [];
+  players.forEach(p => {
+    const st = subPlayerStatus(cat, p);
+    if(st !== "exempt") due += +cfg.amount || 0;
+    collected += subPaid(cat, p.id);
+    if(st === "late" || st === "partial") late.push(p);
+  });
+  due = Math.round(due * 100) / 100; collected = Math.round(collected * 100) / 100;
+  return {due, collected, remaining:Math.round(Math.max(0, due - collected) * 100) / 100, late};
+}
+function subLateCount(){
+  return CATS.reduce((a, c) => a + subTotals(c).late.length, 0);
+}
+function renderSubscriptions(){
+  const host = document.getElementById("subsRoot");
+  if(!host || !isManager(state.user)) return;
+  const cfg = subCfg(subCat), tm = subTeam(subCat), tot = subTotals(subCat);
+  const players = tm ? (tm.players || []) : [];
+  const rows = !cfg.enabled
+    ? '<div class="empty">لا اشتراكات على هذه الفئة.</div>'
+    : (!players.length ? '<div class="empty">لا لاعبون في هذه الفئة بعد.</div>'
+      : players.map(p => {
+          const st = subPlayerStatus(subCat, p), paid = subPaid(subCat, p.id);
+          const manual = (subState().players[p.id] || {}).status || "auto";
+          return '<div class="fin-op"><div class="fin-op-main"><strong>' + esc(p.ar || p.fr || "بلا اسم") +
+            (p.num ? ' <span class="pill">#' + esc(p.num) + '</span>' : "") + '</strong>' +
+            '<span class="subtle">' + esc(SUB_STATUS[st] || st) + ' · دفع ' + esc(fmtMoney(paid)) +
+            ' من ' + esc(fmtMoney(cfg.amount)) + '</span></div>' +
+            '<select data-sub-status="' + esc(p.id) + '" aria-label="حالة الاشتراك">' +
+            ["auto","paying","exempt","partial","late","prepaid"].map(v =>
+              '<option value="' + v + '"' + (manual === v ? " selected" : "") + '>' + SUB_STATUS[v] + '</option>').join("") +
+            '</select>' +
+            '<button class="secondary small" type="button" data-sub-pay="' + esc(p.id) + '">دفعة</button></div>';
+        }).join(""));
+  const pays = subState().payments.filter(x => x.category === subCat)
+    .slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 20);
+  host.innerHTML =
+    '<div class="card"><h3>الاشتراكات</h3>' +
+    '<form id="subCfgForm" class="grid">' +
+    '<div class="field"><label>الفئة</label><select id="subCatSel">' +
+    CATS.map(c => '<option value="' + c + '"' + (subCat === c ? " selected" : "") + '>' + esc(CAT_LABEL[c]) + '</option>').join("") +
+    '</select></div>' +
+    '<div class="field checkline"><input type="checkbox" name="enabled"' + (cfg.enabled ? " checked" : "") +
+    '><label>عليها اشتراكات</label></div>' +
+    '<div class="field"><label>المبلغ (درهم)</label><input name="amount" type="number" min="0" step="0.01" inputmode="decimal" value="' + esc(cfg.amount || "") + '"></div>' +
+    '<div class="field"><label>الدورية</label><select name="period">' +
+    '<option value="monthly"' + (cfg.period !== "season" ? " selected" : "") + '>شهري</option>' +
+    '<option value="season"' + (cfg.period === "season" ? " selected" : "") + '>موسمي</option></select></div>' +
+    '<div class="field"><label>تاريخ الاستحقاق</label><input name="due" type="date" value="' + esc(cfg.due || "") + '"></div>' +
+    '<div class="span2"><button class="primary small" type="submit">حفظ</button></div></form>' +
+    (cfg.enabled
+      ? '<div class="row" style="margin-top:10px"><span class="pill">مستحق ' + esc(fmtMoney(tot.due)) + '</span>' +
+        '<span class="pill good">محصّل ' + esc(fmtMoney(tot.collected)) + '</span>' +
+        '<span class="pill ' + (tot.remaining ? "warn" : "good") + '">متبقٍ ' + esc(fmtMoney(tot.remaining)) + '</span>' +
+        (tot.late.length ? '<span class="pill bad">متأخرون ' + tot.late.length + ': ' +
+          esc(tot.late.map(p => p.ar || p.fr || "بلا اسم").join("، ")) + '</span>' : "") + '</div>'
+      : "") +
+    '<div style="margin-top:10px">' + rows + '</div>' +
+    (pays.length ? '<h3 style="margin-top:14px">آخر الدفعات</h3>' + pays.map(x => {
+        const p = players.find(y => String(y.id) === String(x.playerId));
+        return '<div class="fin-op"><div class="fin-op-main"><strong>' +
+          esc(p ? (p.ar || p.fr || "بلا اسم") : "لاعب محذوف") + '</strong>' +
+          '<span class="subtle">' + esc(x.date) + ' · ' + esc(FIN_METHOD_LABEL[x.method] || x.method) +
+          (x.note ? ' · ' + esc(x.note) : "") + '</span></div>' +
+          '<span class="fin-amt fin-in">+' + esc(fmtMoney(x.amount)) + '</span>' +
+          '<button class="danger small" type="button" data-sub-pay-del="' + esc(x.id) + '">حذف</button></div>';
+      }).join("") : "") +
+    '</div>';
+  document.getElementById("subCatSel").onchange = e => { subCat = e.target.value; renderSubscriptions(); };
+  document.getElementById("subCfgForm").onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const amount = Math.round((parseFloat(f.get("amount")) || 0) * 100) / 100;
+    if(f.has("enabled") && !(amount > 0)){ toast("أدخل مبلغ الاشتراك", true); return; }
+    subState().cats[subCat] = {enabled:f.has("enabled"), amount,
+      period:String(f.get("period")), due:String(f.get("due") || "")};
+    save(); renderSubscriptions(); renderDirector();
+    toast("حُفظت الاشتراكات");
+  };
+  host.querySelectorAll("[data-sub-status]").forEach(sel => sel.onchange = () => {
+    subState().players[sel.dataset.subStatus] = {category:subCat, status:sel.value};
+    save(); renderSubscriptions();
+  });
+  host.querySelectorAll("[data-sub-pay]").forEach(b => b.onclick = () => openSubPayment(b.dataset.subPay));
+  host.querySelectorAll("[data-sub-pay-del]").forEach(b => b.onclick = () => {
+    if(!confirm("حذف هذه الدفعة؟")) return;
+    const snap = JSON.stringify(db);
+    subState().payments = subState().payments.filter(x => String(x.id) !== String(b.dataset.subPayDel));
+    save(); renderSubscriptions();
+    if(window.__nsUndo) window.__nsUndo("حُذفت الدفعة", snap);
+  });
+}
+function openSubPayment(playerId){
+  if(!isManager(state.user)) return;
+  const tm = subTeam(subCat), p = tm ? (tm.players || []).find(x => String(x.id) === String(playerId)) : null;
+  if(!p) return;
+  const cfg = subCfg(subCat), today = new Date().toISOString().slice(0, 10);
+  const remaining = Math.max(0, (+cfg.amount || 0) - subPaid(subCat, playerId));
+  openModal("دفعة اشتراك",
+    '<form id="subPayForm" class="grid">' +
+    '<div class="field span2"><label>اللاعب</label><input value="' + esc(p.ar || p.fr || "بلا اسم") + '" readonly></div>' +
+    '<div class="field"><label>المبلغ (درهم)</label><input name="amount" type="number" required min="0.01" step="0.01" inputmode="decimal" value="' + esc(remaining || cfg.amount || "") + '"></div>' +
+    '<div class="field"><label>التاريخ</label><input name="date" type="date" required value="' + today + '"></div>' +
+    '<div class="field"><label>طريقة الدفع</label><select name="method">' +
+    Object.keys(FIN_METHOD_LABEL).map(m => '<option value="' + m + '">' + FIN_METHOD_LABEL[m] + '</option>').join("") +
+    '</select></div>' +
+    '<div class="field"><label>ملاحظة</label><input name="note" maxlength="300"></div>' +
+    '<div class="span2 row"><button class="primary" type="submit">حفظ</button>' +
+    '<button class="mutedbtn" type="button" onclick="closeModal()">إلغاء</button></div></form>');
+  document.getElementById("subPayForm").onsubmit = e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    const amount = Math.round((parseFloat(f.get("amount")) || 0) * 100) / 100;
+    const date = String(f.get("date") || "");
+    if(!(amount > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast("تحقق من المبلغ والتاريخ", true); return; }
+    subState().payments.push({id:uid(), playerId:String(playerId), category:subCat, amount, date,
+      periodKey:subPeriodKey(cfg), method:String(f.get("method")),
+      note:String(f.get("note") || "").trim().slice(0, 300)});
+    closeModal(); save(); renderSubscriptions(); renderDirector();
+    toast("حُفظت الدفعة");
+  };
 }
 
 /* gate/finance sections are director-only, whatever link was tapped */
@@ -4759,11 +5012,10 @@ async function bootstrap(){
 window.addEventListener("online", () => { online = true; updateStatus(); if(state.user) syncNow(); });
 window.addEventListener("offline", () => { online = false; updateStatus(); });
 document.addEventListener("visibilitychange", () => {
-  if(document.visibilityState === "visible" && state.user && !syncing){
-    const last = state.lastSync ? Date.parse(state.lastSync) : 0;
-    if(Date.now() - last > 60000) syncNow();
-  }
+  if(document.visibilityState === "visible" && state.user) syncNow();
 });
+window.addEventListener("focus", () => { if(state.user) syncNow(); });
+window.addEventListener("pageshow", () => { if(state.user) syncNow(); });
 /* refresh status whenever settings tab renders */
 const _renderMore = window.renderMore;
 if(typeof _renderMore === "function"){
@@ -4771,6 +5023,204 @@ if(typeof _renderMore === "function"){
 }
 window.NSAccount = {syncNow, flatten, computePending, categoryOfName, renderDirector, _state:() => state};
 bootstrap();
+})();
+</script>
+
+
+<style>
+.sync-pill{position:fixed;inset-inline-start:12px;bottom:92px;z-index:60;padding:5px 12px;border-radius:999px;font-size:.78rem;font-weight:800;background:#e8f5e9;color:#1b5e20;box-shadow:0 4px 14px #0003;pointer-events:none}
+.sync-pill.warn{background:#fff3e0;color:#8d5a00}.sync-pill.bad{background:#fdecea;color:#a32638}
+#nsGuard{position:fixed;inset:0;z-index:200;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px}
+#nsGuard .ns-guard-card{background:var(--card,#fff);color:inherit;border-radius:18px;padding:20px;width:100%;max-width:360px;box-shadow:0 18px 50px #0006}
+#nsGuard h3{margin:0 0 16px}
+#nsGuard .ns-guard-btns{display:grid;gap:10px}
+#nsGuard button{min-height:48px}
+#nsUndo{position:fixed;inset-inline:16px;bottom:104px;z-index:190;background:#151b32;color:#fff;border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 12px 32px #0006}
+#nsUndo button{background:#C98A2E;color:#141A6B;font-weight:900;border:0;border-radius:10px;padding:9px 18px;min-height:44px}
+@media print{.sync-pill,#nsGuard,#nsUndo{display:none!important}}
+</style>
+<script>
+/* v15: حارس خروج من عملية غير محفوظة + تراجع حذف */
+(function(){
+"use strict";
+const snapshots = new WeakMap(), dirty = new Set();
+let bypass = false, guardOpen = false;
+const EDITOR = "#modal form, #settingsForm, .adminEditForm, #adminCreateForm, #changePwForm";
+function serialize(form){
+  const out = [];
+  form.querySelectorAll("input,select,textarea").forEach(el => {
+    if(el.type === "file") out.push(el.name + "=file:" + (el.files && el.files.length ? el.files[0].name : ""));
+    else if(el.type === "checkbox" || el.type === "radio") out.push(el.name + "=" + (el.checked ? "1" : "0") + ":" + el.value);
+    else out.push((el.name || el.id) + "=" + el.value);
+  });
+  return out.join("&");
+}
+function snap(form){ if(form && !snapshots.has(form)) snapshots.set(form, serialize(form)); }
+function refresh(form){
+  if(!form || !form.matches || !form.matches(EDITOR)) return;
+  snap(form);
+  if(serialize(form) !== snapshots.get(form)) dirty.add(form); else dirty.delete(form);
+}
+function clean(form){ if(form){ dirty.delete(form); snapshots.set(form, serialize(form)); } }
+function dirtyForm(inModal){
+  for(const f of dirty){
+    if(!document.contains(f)){ dirty.delete(f); continue; }
+    if(inModal && !f.closest("#modal")) continue;
+    if(inModal === false && f.closest("#modal")) continue;
+    return f;
+  }
+  return null;
+}
+/* bag editor session snapshot (autosave persists, guard reverts on discard) */
+let bagId = null, bagSnap = null;
+function bagRec(){
+  const del = document.querySelector("[data-bag-del]");
+  if(!del || !document.getElementById("bagTitle")) return null;
+  return ((db.bag || {}).forms || []).find(r => String(r.id) === String(del.dataset.bagDel)) || null;
+}
+function bagNorm(rec){ const c = JSON.parse(JSON.stringify(rec)); delete c.updatedAt; return JSON.stringify(c); }
+setInterval(() => {
+  const rec = bagRec();
+  if(rec && String(rec.id) !== String(bagId)){ bagId = rec.id; bagSnap = bagNorm(rec); }
+  if(!rec){ bagId = null; bagSnap = null; }
+}, 400);
+function bagDirty(){ const rec = bagRec(); return !!(rec && bagSnap && bagNorm(rec) !== bagSnap); }
+
+function showGuard(onSave, onDiscard){
+  if(guardOpen) return;
+  guardOpen = true;
+  const box = document.createElement("div");
+  box.id = "nsGuard"; box.setAttribute("role", "alertdialog"); box.setAttribute("aria-label", "تغييرات غير محفوظة");
+  box.innerHTML = '<div class="ns-guard-card"><h3>تغييرات غير محفوظة</h3><div class="ns-guard-btns">' +
+    '<button class="primary" type="button" id="nsGuardSave">حفظ</button>' +
+    '<button class="danger" type="button" id="nsGuardDiscard">تأكيد الخروج بدون حفظ</button>' +
+    '<button class="mutedbtn" type="button" id="nsGuardStay">إلغاء</button></div></div>';
+  document.body.appendChild(box);
+  const done = fn => { box.remove(); guardOpen = false; if(fn) fn(); };
+  box.querySelector("#nsGuardStay").onclick = () => done(null);
+  box.querySelector("#nsGuardDiscard").onclick = () => done(onDiscard);
+  box.querySelector("#nsGuardSave").onclick = () => done(onSave);
+}
+function guardThen(proceed, inModal){
+  const form = dirtyForm(inModal);
+  const bag = !form && inModal !== true && bagDirty();
+  if(bypass || (!form && !bag)){ proceed(); return; }
+  showGuard(
+    () => { /* حفظ */
+      if(bag){
+        const rec = bagRec(); if(rec) bagSnap = bagNorm(rec);
+        saveSilent(); if(window.__nsSyncSchedule) window.__nsSyncSchedule();
+        proceed(); return;
+      }
+      bypass = true;
+      if(form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", {bubbles:true, cancelable:true}));
+      setTimeout(() => {
+        bypass = false;
+        const modalOpen = document.getElementById("modal").classList.contains("open");
+        if(inModal && modalOpen) return; /* validation kept it open */
+        clean(form); proceed();
+      }, 350);
+    },
+    () => { /* تأكيد الخروج بدون حفظ */
+      if(bag){
+        const rec = bagRec();
+        if(rec && bagSnap){
+          const restored = JSON.parse(bagSnap);
+          const forms = db.bag.forms, i = forms.findIndex(r => String(r.id) === String(rec.id));
+          if(i >= 0) forms[i] = restored;
+          bagSnap = bagNorm(restored);
+          saveSilent();
+        }
+        proceed();
+        if(window.renderBag) renderBag();
+        return;
+      }
+      clean(form); bypass = true; proceed(); bypass = false;
+    });
+}
+/* track edits */
+document.addEventListener("focusin", e => { const f = e.target.closest && e.target.closest("form"); if(f && f.matches(EDITOR)) snap(f); }, true);
+document.addEventListener("input", e => refresh(e.target.closest && e.target.closest("form")), true);
+document.addEventListener("change", e => refresh(e.target.closest && e.target.closest("form")), true);
+new MutationObserver(() => {
+  document.querySelectorAll(EDITOR).forEach(f => { if(!dirty.has(f)) snapshots.set(f, serialize(f)); });
+}).observe(document.body, {childList:true, subtree:true});
+document.addEventListener("submit", e => {
+  const form = e.target;
+  setTimeout(() => {
+    const modalOpen = document.getElementById("modal").classList.contains("open");
+    if(!form.closest("#modal") || !modalOpen) clean(form);
+  }, 400);
+}, true);
+window.addEventListener("beforeunload", e => {
+  if(dirtyForm() || bagDirty()){ e.preventDefault(); e.returnValue = ""; }
+});
+/* intercept exits */
+const _closeModal = window.closeModal;
+window.closeModal = function(){
+  if(bypass || !dirtyForm(true)){ _closeModal(); return; }
+  guardThen(() => _closeModal(), true);
+};
+const _go = window.go;
+window.go = function(id, fromBack){
+  if(fromBack || bypass){ _go(id, fromBack); return; }
+  guardThen(() => _go(id, fromBack), false);
+};
+const _setTab = window.setTab;
+window.setTab = function(id, fromBack){
+  if(fromBack || bypass){ _setTab(id, fromBack); return; }
+  guardThen(() => _setTab(id, fromBack), false);
+};
+const _appBack = window.appBack;
+window.appBack = function(){
+  const top = (typeof navTop === "function") ? navTop() : null;
+  if(top && top.kind === "bag-editor" && bagDirty() && !bypass){
+    guardThen(() => _appBack(), false); return;
+  }
+  if(top && top.kind !== "modal" && dirtyForm(false) && !bypass){
+    guardThen(() => _appBack(), false); return;
+  }
+  _appBack();
+};
+document.addEventListener("click", e => {
+  const back = e.target.closest && e.target.closest("[data-bag-back]");
+  if(back && bagDirty() && !bypass){
+    e.preventDefault(); e.stopPropagation();
+    guardThen(() => { bypass = true; back.click(); bypass = false; }, false);
+  }
+}, true);
+/* undo delete */
+let undoTimer = null;
+window.__nsUndo = function(label, snapJSON){
+  const old = document.getElementById("nsUndo"); if(old) old.remove();
+  const bar = document.createElement("div");
+  bar.id = "nsUndo"; bar.setAttribute("role", "status");
+  bar.innerHTML = "<span></span><button type=\"button\">تراجع</button>";
+  bar.querySelector("span").textContent = label;
+  document.body.appendChild(bar);
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(() => bar.remove(), 8000);
+  bar.querySelector("button").onclick = () => {
+    try{
+      db = JSON.parse(snapJSON);
+      saveSilent(); renderAll();
+      if(window.renderBag) renderBag();
+      if(window.NSAccount && NSAccount.renderDirector) NSAccount.renderDirector();
+      toast("تُراجع عن الحذف");
+    }catch(err){ toast("تعذر التراجع", true); }
+    bar.remove();
+  };
+};
+["deletePlayer","deleteMatch","deleteTraining","deleteTeamRow"].forEach(name => {
+  const orig = window[name];
+  if(typeof orig !== "function") return;
+  window[name] = function(id){
+    const snapJSON = JSON.stringify(db);
+    orig(id);
+    if(JSON.stringify(db) !== snapJSON) window.__nsUndo("حُذف", snapJSON);
+  };
+});
+window.__nsGuard = {dirtyCount:() => dirty.size, bagDirty};
 })();
 </script>
 
