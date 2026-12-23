@@ -1,0 +1,20 @@
+{
+  // Noun Star Coach API — Cloudflare Worker + D1 (free tier only)
+  // Before first deploy: create the D1 database and replace database_id below
+  // with the id printed by: wrangler d1 create noun-star-coach-db
+  // See deploy.sh / README.md. No secrets belong in this file.
+  "name": "noun-star-coach-api",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "noun-star-coach-db",
+      "database_id": "8c8d41c1-ad5c-475e-bf96-b9b881d4c887"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

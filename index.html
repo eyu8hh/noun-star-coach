@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="مدرب نون ستار"><meta name="description" content="NOUN STAR COACH PRO — إدارة وتدريب نادي NOUN STAR، يعمل دون إنترنت وبياناته محلية">
+<meta name="apple-mobile-web-app-title" content="مدرب نون ستار"><meta name="description" content="NOUN STAR COACH PRO — إدارة وتدريب نادي NOUN STAR، يعمل دون إنترنت، بياناته محلية أولاً وتُزامن بحساب المدرب">
 <title>NOUN STAR COACH PRO</title>
 <style>
 :root{--blue:#0A0E7D;--navy:#17245C;--mist:#D9E0F2;--silver:#AEB7C8;--white:#fff;--black:#080a12;--bg:#f3f5fa;--card:#fff;--ink:#161a2a;--muted:#697188;--line:#e5e8f0;--good:#16845b;--bad:#c43d4c;--warn:#b7791f;--radius:18px;--shadow:0 8px 28px #15245c12}
@@ -886,13 +886,14 @@ function openPlayerRating(){} /* replaced by COACH PRO extension */
    <div class="field"><label data-i="threshold">عتبة الإيقاف بالإنذارات</label><input name="threshold" type="number" min="1" max="20"></div>
    <div class="span2"><button class="primary" type="submit"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-save"/></svg> <span data-i="save">حفظ الإعدادات</span></button></div>
   </form></div>
+  <div class="card" id="accountCard"><h3>الحساب والمزامنة</h3><div id="accountBody"><p class="subtle">جارٍ التحقق من الجلسة…</p></div></div>
   <div class="card"><h3 data-i="dataExchange">النسخ الاحتياطي والتبادل</h3><div class="row"><button class="primary" onclick="exportJSON()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-download"/></svg> <span data-i="export">تصدير JSON</span></button><button class="secondary" onclick="document.getElementById('importFile').click()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-upload"/></svg> <span data-i="import">استيراد JSON</span></button><input class="hidden" type="file" id="importFile" accept="application/json,.json"></div><div class="row" style="margin-top:8px"><button class="secondary" onclick="copySummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-copy"/></svg> <span data-i="copySummary">نسخ الملخص الشامل</span></button><button class="secondary" onclick="shareSummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-share"/></svg> <span data-i="whatsapp">واتساب</span></button><button class="secondary" onclick="emailSummary()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-mail"/></svg> <span data-i="email">البريد</span></button></div><p id="backupStatus" class="subtle"></p><div class="row" style="margin-top:8px"><button class="secondary" onclick="shareBackup()">مشاركة النسخة الاحتياطية</button><button class="mutedbtn" onclick="forceAppUpdate()">تحديث التطبيق</button></div><p id="storageInfo" class="subtle"></p><p class="subtle" data-i="backupHint">بياناتك محفوظة محلياً على هذا الهاتف. خذ نسخة احتياطية دورية وانقلها إلى مكان آمن.</p></div>
   <div class="card"><h3 data-i="teamManagement">إدارة الفرق</h3><button class="primary" onclick="addTeam()"><svg class="ui-icon action-icon" aria-hidden="true"><use href="#i-plus"/></svg> <span data-i="addTeam">إضافة فريق أو فئة</span></button><p class="subtle" data-i="teamHint">لكل فريق بيانات مستقلة تماماً.</p></div>
   <div class="notice" data-i="privacyNote">لا تدخل إلا المعلومات المسموح لك بحفظها أو نشرها. بيانات التطبيق محلية على الجهاز.</div>
  </div>
 </section>
 <section id="bag" class="section"><div id="bagRoot"></div></section>
-</main><div class="footer-note">FORZA NOUN STAR · <span data-i="localOnly">تطبيق محلي للمدربين</span> · <span id="appVersion">إصدار التطبيق 10</span></div>
+</main><div class="footer-note">FORZA NOUN STAR · <span data-i="localOnly">تطبيق محلي للمدربين</span> · <span id="appVersion">إصدار التطبيق 11</span></div>
 </div>
 <nav class="bottomnav no-print" aria-label="التنقل الرئيسي">
  <button class="active" data-go="home"><svg class="ui-icon nav-icon"><use href="#i-home"/></svg><b data-i="dashboard">الرئيسية</b></button><button data-go="players"><svg class="ui-icon nav-icon"><use href="#i-users"/></svg><b data-i="players">اللاعبون</b></button><button data-go="matches"><svg class="ui-icon nav-icon"><use href="#i-ball"/></svg><b data-i="matches">المباريات</b></button><button data-go="standings"><svg class="ui-icon nav-icon"><use href="#i-table"/></svg><b data-i="standings">الترتيب</b></button><button data-go="bag" aria-label="حقيبة المدرب"><svg class="ui-icon nav-icon"><use href="#i-bag"/></svg><b>حقيبة المدرب</b></button><button data-go="more"><svg class="ui-icon nav-icon"><use href="#i-more"/></svg><b data-i="more">المزيد</b></button>
@@ -1529,7 +1530,7 @@ if (typeof module !== "undefined" && module.exports) module.exports = NSLogic;
 
 </script>
 <script>
-const I18N={ar:{close:"إغلاق",dashboard:"لوحة القيادة",overview:"نظرة عامة على الفريق",nextMatch:"المباراة القادمة",lastResult:"آخر نتيجة",leaguePosition:"موقع الفريق في الترتيب",scorers:"الهدافون",cards:"البطاقات",players:"اللاعبون",playersSub:"قائمة الفريق وإحصائياته",addPlayer:"إضافة لاعب",matches:"المباريات",matchesSub:"الجدول والنتائج والأحداث",addMatch:"إضافة مباراة",standings:"ترتيب الدوري",standingsSub:"يُحتسب تلقائياً حسب النقاط وفارق الأهداف",more:"المزيد",moreSub:"التشكيلة والانضباط والإعدادات",lineup:"التشكيلة",discipline:"الانضباط",settings:"الإعدادات والتبادل",selectMatch:"اختر مباراة قادمة",coachName:"اسم المدرب",leagueName:"اسم الدوري",season:"الموسم",threshold:"عتبة الإيقاف بالإنذارات",save:"حفظ الإعدادات",dataExchange:"النسخ الاحتياطي والتبادل",export:"تصدير JSON",import:"استيراد JSON",copySummary:"نسخ الملخص الشامل",whatsapp:"واتساب",email:"البريد",backupHint:"بياناتك محفوظة محلياً على هذا الهاتف. خذ نسخة احتياطية دورية وانقلها إلى مكان آمن.",teamManagement:"إدارة الفرق",addTeam:"إضافة فريق",teamHint:"لكل فريق بيانات مستقلة تماماً.",privacyNote:"لا تدخل إلا المعلومات المسموح لك بحفظها أو نشرها. بيانات التطبيق محلية على الجهاز.",localOnly:"تطبيق محلي للمدربين",ready:"جاهز",injured:"مصاب",suspended:"موقوف",absent:"غائب",goalkeeper:"حارس مرمى",wins:"فوز",draws:"تعادل",losses:"هزيمة",goalsFor:"سجل",goalsAgainst:"استقبل",played:"لعب",points:"النقاط",print:"طباعة",sync:"احتساب فريقنا من مباريات الدوري",search:"بحث بالاسم أو الرقم",allPositions:"كل المراكز",allStatuses:"كل الحالات",none:"لا توجد بيانات بعد.",home:"داخل الميدان",away:"خارج الميدان",upcoming:"قادمة",finished:"منتهية",postponed:"مؤجلة",cancelled:"ملغاة",starter:"أساسي",substitute:"احتياطي",excluded:"مستبعد",captain:"قائد",vice:"نائب القائد",formation:"الخطة",saveLineup:"حفظ التشكيلة",approve:"اعتماد التشكيلة نهائياً",copyLineup:"نسخ التشكيلة",custom:"مخصصة",deleteConfirm:"هل أنت متأكد من الحذف؟",saved:"تم الحفظ",added:"تمت الإضافة",updated:"تم التحديث",cancel:"إلغاء",edit:"تعديل",delete:"حذف",name:"الاسم",number:"رقم القميص",position:"المركز الأساسي",secondPosition:"المركز الثاني",foot:"القدم المفضلة",birth:"سنة الازدياد",height:"الطول (سم)",weight:"الوزن (كغ)",nationality:"الجنسية",status:"الحالة",photo:"الصورة (اختيارية)",notes:"ملاحظات",arabicName:"اسم اللاعب",right:"اليمنى",left:"اليسرى",both:"كلتاهما",match:"المباراة",opponent:"الخصم",competition:"المنافسة / الدوري",round:"الجولة",date:"التاريخ",time:"الوقت",venue:"الملعب",location:"الميدان",result:"النتيجة (لنا - لهم)",scorersField:"مسجلو الأهداف (رقم اللاعب:الدقيقة، مفصولة بفاصلة)",assists:"صانعو الأهداف (رقم اللاعب:الدقيقة)",yellow:"صفراء",red:"حمراء",events:"أحداث البطاقات (رقم اللاعب:الدقيقة:السبب؛ افصل بفاصلة)",subs:"التبديلات",addTeamName:"اسم الفريق",teamName:"اسم الفريق",playedShort:"لعب",won:"فاز",draw:"تعادل",lost:"خسر",for:"له",against:"عليه",manualPoints:"النقاط اليدوية (اختياري)",team:"الفريق",teamFirst:"الفريق الأول",noMatch:"لا توجد مباراة قادمة مسجلة.",noPlayers:"لم تتم إضافة لاعبين بعد.",noMatches:"لم تتم إضافة مباريات بعد.",notSet:"غير محدد",matchesCount:"المباريات",starts:"أساسي",goals:"الأهداف",assistsCount:"التمريرات",yellowCount:"صفراء",redCount:"حمراء",warning:"تنبيه",goalkeeperMissing:"لا يوجد حارس مرمى ضمن الأساسيين.",starterCount:"يجب أن يكون عدد الأساسيين 11.",duplicates:"هناك لاعب مكرر في الاختيارات.",unavailable:"يوجد لاعب مصاب أو موقوف أو غائب في التشكيلة.",reason:"سبب الاستبعاد",playersSelect:"اختر اللاعبين",lineupEmpty:"اختر مباراة قادمة أولاً.",thresholdNear:"اقترب من عتبة الإيقاف",thresholdReached:"بلغ عتبة الإيقاف",backupReplace:"استبدال كل البيانات الحالية؟ هذا الإجراء لا يمكن التراجع عنه.",merge:"دمج",replace:"استبدال",importError:"ملف النسخة الاحتياطية غير صالح.",addTeamPrompt:"اسم الفريق أو الفئة الجديدة",teamExists:"اسم الفريق موجود بالفعل.",all:"الكل",league:"الدوري",seasonSummary:"ملخص الموسم",noData:"لا توجد بيانات",player:"اللاعب",minute:"الدقيقة",manual:"تعديل يدوي",confirm:"تأكيد",approved:"تم اعتماد التشكيلة",select:"اختر",stats:"الإحصائيات",printLineup:"طباعة التشكيلة",exportDone:"تم تجهيز النسخة الاحتياطية",badNumber:"رقم القميص مستخدم بالفعل."}};
+const I18N={ar:{close:"إغلاق",dashboard:"لوحة القيادة",overview:"نظرة عامة على الفريق",nextMatch:"المباراة القادمة",lastResult:"آخر نتيجة",leaguePosition:"موقع الفريق في الترتيب",scorers:"الهدافون",cards:"البطاقات",players:"اللاعبون",playersSub:"قائمة الفريق وإحصائياته",addPlayer:"إضافة لاعب",matches:"المباريات",matchesSub:"الجدول والنتائج والأحداث",addMatch:"إضافة مباراة",standings:"ترتيب الدوري",standingsSub:"يُحتسب تلقائياً حسب النقاط وفارق الأهداف",more:"المزيد",moreSub:"التشكيلة والانضباط والإعدادات",lineup:"التشكيلة",discipline:"الانضباط",settings:"الإعدادات والتبادل",selectMatch:"اختر مباراة قادمة",coachName:"اسم المدرب",leagueName:"اسم الدوري",season:"الموسم",threshold:"عتبة الإيقاف بالإنذارات",save:"حفظ الإعدادات",dataExchange:"النسخ الاحتياطي والتبادل",export:"تصدير JSON",import:"استيراد JSON",copySummary:"نسخ الملخص الشامل",whatsapp:"واتساب",email:"البريد",backupHint:"بياناتك محفوظة محلياً على هذا الهاتف. خذ نسخة احتياطية دورية وانقلها إلى مكان آمن.",teamManagement:"إدارة الفرق",addTeam:"إضافة فريق",teamHint:"لكل فريق بيانات مستقلة تماماً.",privacyNote:"لا تدخل إلا المعلومات المسموح لك بحفظها أو نشرها. البيانات محلية أولاً، وتُزامن إلى حسابك إن سجّلت الدخول.",localOnly:"محلي أولاً · مزامنة بالحساب",ready:"جاهز",injured:"مصاب",suspended:"موقوف",absent:"غائب",goalkeeper:"حارس مرمى",wins:"فوز",draws:"تعادل",losses:"هزيمة",goalsFor:"سجل",goalsAgainst:"استقبل",played:"لعب",points:"النقاط",print:"طباعة",sync:"احتساب فريقنا من مباريات الدوري",search:"بحث بالاسم أو الرقم",allPositions:"كل المراكز",allStatuses:"كل الحالات",none:"لا توجد بيانات بعد.",home:"داخل الميدان",away:"خارج الميدان",upcoming:"قادمة",finished:"منتهية",postponed:"مؤجلة",cancelled:"ملغاة",starter:"أساسي",substitute:"احتياطي",excluded:"مستبعد",captain:"قائد",vice:"نائب القائد",formation:"الخطة",saveLineup:"حفظ التشكيلة",approve:"اعتماد التشكيلة نهائياً",copyLineup:"نسخ التشكيلة",custom:"مخصصة",deleteConfirm:"هل أنت متأكد من الحذف؟",saved:"تم الحفظ",added:"تمت الإضافة",updated:"تم التحديث",cancel:"إلغاء",edit:"تعديل",delete:"حذف",name:"الاسم",number:"رقم القميص",position:"المركز الأساسي",secondPosition:"المركز الثاني",foot:"القدم المفضلة",birth:"سنة الازدياد",height:"الطول (سم)",weight:"الوزن (كغ)",nationality:"الجنسية",status:"الحالة",photo:"الصورة (اختيارية)",notes:"ملاحظات",arabicName:"اسم اللاعب",right:"اليمنى",left:"اليسرى",both:"كلتاهما",match:"المباراة",opponent:"الخصم",competition:"المنافسة / الدوري",round:"الجولة",date:"التاريخ",time:"الوقت",venue:"الملعب",location:"الميدان",result:"النتيجة (لنا - لهم)",scorersField:"مسجلو الأهداف (رقم اللاعب:الدقيقة، مفصولة بفاصلة)",assists:"صانعو الأهداف (رقم اللاعب:الدقيقة)",yellow:"صفراء",red:"حمراء",events:"أحداث البطاقات (رقم اللاعب:الدقيقة:السبب؛ افصل بفاصلة)",subs:"التبديلات",addTeamName:"اسم الفريق",teamName:"اسم الفريق",playedShort:"لعب",won:"فاز",draw:"تعادل",lost:"خسر",for:"له",against:"عليه",manualPoints:"النقاط اليدوية (اختياري)",team:"الفريق",teamFirst:"الفريق الأول",noMatch:"لا توجد مباراة قادمة مسجلة.",noPlayers:"لم تتم إضافة لاعبين بعد.",noMatches:"لم تتم إضافة مباريات بعد.",notSet:"غير محدد",matchesCount:"المباريات",starts:"أساسي",goals:"الأهداف",assistsCount:"التمريرات",yellowCount:"صفراء",redCount:"حمراء",warning:"تنبيه",goalkeeperMissing:"لا يوجد حارس مرمى ضمن الأساسيين.",starterCount:"يجب أن يكون عدد الأساسيين 11.",duplicates:"هناك لاعب مكرر في الاختيارات.",unavailable:"يوجد لاعب مصاب أو موقوف أو غائب في التشكيلة.",reason:"سبب الاستبعاد",playersSelect:"اختر اللاعبين",lineupEmpty:"اختر مباراة قادمة أولاً.",thresholdNear:"اقترب من عتبة الإيقاف",thresholdReached:"بلغ عتبة الإيقاف",backupReplace:"استبدال كل البيانات الحالية؟ هذا الإجراء لا يمكن التراجع عنه.",merge:"دمج",replace:"استبدال",importError:"ملف النسخة الاحتياطية غير صالح.",addTeamPrompt:"اسم الفريق أو الفئة الجديدة",teamExists:"اسم الفريق موجود بالفعل.",all:"الكل",league:"الدوري",seasonSummary:"ملخص الموسم",noData:"لا توجد بيانات",player:"اللاعب",minute:"الدقيقة",manual:"تعديل يدوي",confirm:"تأكيد",approved:"تم اعتماد التشكيلة",select:"اختر",stats:"الإحصائيات",printLineup:"طباعة التشكيلة",exportDone:"تم تجهيز النسخة الاحتياطية",badNumber:"رقم القميص مستخدم بالفعل."}};
 const POS=[["حارس مرمى"],["ظهير أيمن"],["قلب دفاع"],["ظهير أيسر"],["جناح دفاعي أيمن"],["جناح دفاعي أيسر"],["وسط دفاعي"],["وسط مركزي"],["وسط هجومي"],["وسط أيمن"],["وسط أيسر"],["جناح أيمن"],["جناح أيسر"],["مهاجم صريح"],["مهاجم ثانٍ"]];
 const STATUS=["ready","injured","suspended","absent"], FORMS=["4-3-3","4-4-2","4-2-3-1","3-5-2","3-4-3","5-3-2","custom"];
 let lang="ar",activeTab="lineup",current="home",editingPhoto="",toastTimer;
@@ -1538,7 +1539,7 @@ function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString
 function blankTeam(name){return {id:uid(),name,players:[],matches:[],table:[],competition:null,lineups:{},trainingSessions:[],exercises:[],settings:{coach:"",league:"",season:"",threshold:5}}}
 let db={version:1,teams:[blankTeam("الفريق الأول")],activeTeam:null};db.activeTeam=db.teams[0].id;
 function team(){return db.teams.find(x=>x.id===db.activeTeam)||db.teams[0]}
-function save(){try{localStorage.setItem("nounStarCoach_v1",JSON.stringify(db));toast(t("saved"))}catch(e){toast("مساحة التخزين ممتلئة",true)}}
+function save(){try{localStorage.setItem("nounStarCoach_v1",JSON.stringify(db));toast(t("saved"));if(window.__nsSyncSchedule)window.__nsSyncSchedule()}catch(e){toast("مساحة التخزين ممتلئة",true)}}
 function load(){try{const x=JSON.parse(localStorage.getItem("nounStarCoach_v1"));if(x&&Array.isArray(x.teams)&&x.teams.length){x.teams.forEach(tm=>{tm.players=Array.isArray(tm.players)?tm.players:[];tm.matches=Array.isArray(tm.matches)?tm.matches:[];tm.table=Array.isArray(tm.table)?tm.table:[];tm.lineups=tm.lineups&&typeof tm.lineups==="object"?tm.lineups:{};tm.trainingSessions=Array.isArray(tm.trainingSessions)?tm.trainingSessions:[];tm.exercises=Array.isArray(tm.exercises)?tm.exercises:[];tm.settings=tm.settings&&typeof tm.settings==="object"?tm.settings:{coach:"",league:"",season:"",threshold:5};tm.matches.forEach(m=>{m.clockRunning=false})});db=x}}catch(e){}}
 function toast(s,err=false){let el=$("#toast");el.textContent=s;el.style.background=err?"#a32638":"#151b32";el.classList.remove("hidden");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.add("hidden"),2300)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -1558,7 +1559,7 @@ function bind(){
  $("#settingsForm").onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);team().settings={coach:f.get("coach"),league:f.get("league"),season:f.get("season"),threshold:Math.max(1,+f.get("threshold")||5)};save();renderAll()};
  $("#importFile").onchange=importJSON;$("#syncLeague").onchange=()=>{saveSilent();renderStandings()};
 }
-function saveSilent(){try{localStorage.setItem("nounStarCoach_v1",JSON.stringify(db))}catch(e){}}
+function saveSilent(){try{localStorage.setItem("nounStarCoach_v1",JSON.stringify(db))}catch(e){}if(window.__nsSyncSchedule)window.__nsSyncSchedule()}
 /* Standalone v10: drop dead server-sync leftovers, never touch coach data. */
 function cleanupLegacySync(){
  try{localStorage.removeItem("nounStarCoach_session")}catch(e){}
@@ -2787,6 +2788,7 @@ function teamForms(){
 function persist(){
   try{ localStorage.setItem("nounStarCoach_v1", JSON.stringify(db)); }
   catch(e){ toast("مساحة التخزين ممتلئة: صدّر نسخة احتياطية وخفف الصور", true); }
+  if(window.__nsSyncSchedule) window.__nsSyncSchedule();
   lastSavedAt = new Date().toLocaleTimeString("ar", {hour:"2-digit", minute:"2-digit"});
   const el = $("#bagSavedAt"); if(el) el.textContent = "حُفظ على الجهاز " + lastSavedAt;
 }
@@ -3434,6 +3436,752 @@ function bindBag(root){
   bindPitch(root);
 }
 
+})();
+</script>
+
+<style>
+/* الحساب والمزامنة (إصدار 11) */
+.acct-status{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.acct-cats{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.acct-cats label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:.82rem;cursor:pointer;background:var(--card)}
+.acct-cats input{width:17px;min-height:17px;margin:0}
+.acct-user{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px;background:var(--card)}
+.acct-user summary{cursor:pointer;font-weight:800;color:var(--navy);list-style:none}
+.acct-user summary::-webkit-details-marker{display:none}
+.acct-conflict{border:1px solid #e8c87a;background:#fff8e6;border-radius:14px;padding:11px 12px;margin-bottom:9px}
+body.dark .acct-conflict{background:#2a2110;border-color:#6b5518}
+.acct-invite{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:10px 0;background:var(--bg)}
+.acct-invite input{font-size:.8rem;direction:ltr;text-align:left}
+</style>
+<script>
+/* NOUN STAR COACH PRO v11 — accounts + D1 sync.
+   Local-first: db in nounStarCoach_v1 stays the source of truth on device.
+   Sync state (versions/hashes/cursor/conflicts) in nounStarCoach_sync.
+   Session is a server cookie; no password is ever stored locally. */
+(function(){
+"use strict";
+const API_BASE_DEFAULT = "https://noun-star-coach-api.riwaqsahara.workers.dev";
+function apiBase(){
+  try{ const o = localStorage.getItem("nounStarCoach_apiBase"); if(o && o.trim()) return o.trim().replace(/\/+$/,""); }catch(e){}
+  return API_BASE_DEFAULT;
+}
+const CATS = ["senior","U17","U15","U13","U11","U9"];
+const CAT_LABEL = {senior:"الكبار",U17:"U17",U15:"U15",U13:"U13",U11:"U11",U9:"U9"};
+const KIND_LABEL = {team:"بيانات الفريق",player:"لاعب",match:"مباراة",session:"حصة تدريبية",exercise:"تمرين",bagform:"نموذج حقيبة"};
+const MANAGER_ROLES = ["director","manager","admin"]; /* server role is director; manager/admin accepted defensively */
+const SYNC_KEY = "nounStarCoach_sync";
+const ERROR_AR = {
+  invalid_credentials:"البريد أو كلمة السر غير صحيحة",
+  invalid_invite:"رابط الدعوة غير صالح أو منتهٍ أو استُعمل من قبل. اطلب رابطاً جديداً من المدير",
+  invalid_request:"طلب غير صالح. تحقق من الحقول: كلمة السر 10 أحرف على الأقل والاسم مطلوب",
+  unauthorized:"انتهت الجلسة، سجّل الدخول من جديد",
+  forbidden:"ليست لديك صلاحية هذا الإجراء",
+  email_exists:"هذا البريد مسجل من قبل",
+  cannot_modify_self:"لا يمكنك تعطيل حسابك أو حذفها أو إنزال دورك بنفسك",
+  too_many_attempts:"محاولات دخول فاشلة كثيرة. انتظر 15 دقيقة ثم حاول",
+  payload_too_large:"الحجم أكبر مما يقبله الخادم",
+  not_found:"غير موجود على الخادم",
+  internal_error:"خطأ في الخادم، حاول لاحقاً"
+};
+
+let state = loadState();
+let online = navigator.onLine !== false;
+let syncing = false, needResync = false, suppressSchedule = false, scheduleTimer = null;
+let inviteToken = null, adminUsers = null, lastError = "";
+
+function loadState(){
+  const base = {user:null,cursor:0,versions:{},hashes:{},lastSync:null,conflicts:[]};
+  try{
+    const x = JSON.parse(localStorage.getItem(SYNC_KEY));
+    if(x && typeof x === "object"){
+      base.user = x.user || null;
+      base.cursor = Number(x.cursor) || 0;
+      base.versions = (x.versions && typeof x.versions === "object") ? x.versions : {};
+      base.hashes = (x.hashes && typeof x.hashes === "object") ? x.hashes : {};
+      base.lastSync = x.lastSync || null;
+      base.conflicts = Array.isArray(x.conflicts) ? x.conflicts : [];
+    }
+  }catch(e){}
+  return base;
+}
+function saveState(){ try{ localStorage.setItem(SYNC_KEY, JSON.stringify(state)); }catch(e){} }
+function clone(v){ return v == null ? v : JSON.parse(JSON.stringify(v)); }
+function isManager(u){ return !!u && MANAGER_ROLES.includes(String(u.role||"").toLowerCase()); }
+function assignedCats(){
+  if(!state.user) return null;
+  if(isManager(state.user)) return CATS.slice();
+  return (Array.isArray(state.user.categories) ? state.user.categories : []).filter(c => CATS.includes(c));
+}
+function roleLabel(r){ return isManager({role:r}) ? "المدير" : (String(r||"").toLowerCase()==="coach" ? "مدرب" : (r||"")); }
+
+/* ---------- category mapping from local team name ---------- */
+function normName(s){
+  return String(s||"").toLowerCase()
+    .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+    .replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ـ/g,"")
+    .replace(/\s+/g," ").trim();
+}
+function categoryOfName(name){
+  const n = normName(name);
+  for(const age of [17,15,13,11,9]){
+    const re = new RegExp("(^|[^0-9])u\\s?" + age + "([^0-9]|$)|اقل من\\s*" + age + "|تحت\\s*" + age + "|فئه\\s*" + age);
+    if(re.test(n)) return "U" + age;
+  }
+  if(/الكبار|الفريق الاول|فريق اول|senior/.test(n)) return "senior";
+  return null;
+}
+
+/* ---------- stable hash ---------- */
+function stable(v){
+  if(v === null || typeof v !== "object") return JSON.stringify(v) ?? "null";
+  if(Array.isArray(v)) return "[" + v.map(stable).join(",") + "]";
+  return "{" + Object.keys(v).sort().filter(k => v[k] !== undefined)
+    .map(k => JSON.stringify(k) + ":" + stable(v[k])).join(",") + "}";
+}
+function hashOf(p){
+  const s = stable(p);
+  let h1 = 0x811c9dc5, h2 = 0x01000193;
+  for(let i = 0; i < s.length; i++){
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193);
+    h2 = Math.imul(h2 ^ c, 0x85ebca6b);
+  }
+  return (h1>>>0).toString(36) + "." + (h2>>>0).toString(36) + "." + s.length;
+}
+
+/* ---------- flatten local db into sync records ---------- */
+function flatten(){
+  const map = new Map(); let skipped = 0; const catTeam = {};
+  (db.teams||[]).forEach(tm => {
+    const c = categoryOfName(tm.name);
+    if(c && !catTeam[c]) catTeam[c] = tm;   /* first team per category syncs */
+  });
+  const assigned = assignedCats();
+  function add(cat, kind, id, payload){
+    if(!cat || id == null || id === ""){ skipped++; return; }
+    if(assigned && !assigned.includes(cat)){ skipped++; return; }
+    const p = clone(payload);
+    const key = cat + "|" + kind + "|" + id;
+    map.set(key, {key, category:cat, kind, entityId:String(id), payload:p, hash:hashOf(p)});
+  }
+  (db.teams||[]).forEach(tm => {
+    const c = categoryOfName(tm.name);
+    if(!c || catTeam[c] !== tm){
+      skipped += 1 + (tm.players||[]).length + (tm.matches||[]).length +
+                 (tm.trainingSessions||[]).length + (tm.exercises||[]).length;
+      return;
+    }
+    add(c, "team", c, {name:tm.name, settings:tm.settings||{}, lineups:tm.lineups||{},
+                       competition:(tm.competition ?? null), table:tm.table||[]});
+    (tm.players||[]).forEach(p => add(c, "player", p.id, p));
+    (tm.matches||[]).forEach(m => { const p = {...m}; delete p.clockRunning; delete p.elapsedSeconds; add(c, "match", m.id, p); });
+    (tm.trainingSessions||[]).forEach(s => add(c, "session", s.id, s));
+    (tm.exercises||[]).forEach(e => add(c, "exercise", e.id, e));
+  });
+  ((db.bag && db.bag.forms) || []).forEach(f => {
+    const tm = (db.teams||[]).find(x => x.id === f.teamId);
+    let c = tm ? categoryOfName(tm.name) : null;
+    if(!c) c = categoryOfName(f.teamName);
+    if(!c || (tm && catTeam[c] !== tm)){ skipped++; return; }
+    /* teamId is device-local: normalize it to the category so every device hashes alike */
+    add(c, "bagform", f.id, {...f, teamId:c, teamName:CAT_LABEL[c]});
+  });
+  return {map, skipped, catTeam};
+}
+
+function computePending(flat){
+  const conflictKeys = new Set(state.conflicts.map(c => c.key));
+  const out = [];
+  flat.map.forEach(e => {
+    if(conflictKeys.has(e.key)) return;
+    if(state.hashes[e.key] !== e.hash)
+      out.push({category:e.category, kind:e.kind, entityId:e.entityId, payload:e.payload,
+                baseVersion:state.versions[e.key]||0, deleted:false, _key:e.key, _hash:e.hash});
+  });
+  /* tombstones: previously synced keys that vanished locally.
+     Guard: if the whole category team vanished (renamed/removed), never mass-delete. */
+  const assigned = assignedCats();
+  Object.keys(state.hashes).forEach(key => {
+    if(flat.map.has(key) || conflictKeys.has(key)) return;
+    const parts = key.split("|"); const cat = parts[0], kind = parts[1], id = parts.slice(2).join("|");
+    if(!flat.catTeam[cat]) return;
+    if(assigned && !assigned.includes(cat)) return;
+    out.push({category:cat, kind, entityId:id, payload:null,
+              baseVersion:state.versions[key]||0, deleted:true, _key:key, _hash:null});
+  });
+  return out;
+}
+
+/* ---------- API ---------- */
+async function api(path, opts){
+  opts = opts || {};
+  let res;
+  try{
+    res = await fetch(apiBase() + path, {
+      method: opts.method || "GET",
+      credentials: "include",
+      headers: {"Content-Type":"application/json"},
+      body: opts.body != null ? JSON.stringify(opts.body) : undefined
+    });
+  }catch(e){
+    online = false;
+    const err = new Error("لا اتصال بالخادم"); err.network = true; throw err;
+  }
+  online = true;
+  let data = null;
+  try{ data = await res.json(); }catch(e){}
+  if(!res.ok){
+    const code = data && (data.error || data.message);
+    const err = new Error(ERROR_AR[code] || code || ("خطأ " + res.status));
+    err.status = res.status; throw err;
+  }
+  return data || {};
+}
+
+/* ---------- conflicts ---------- */
+function upsertConflict(c){
+  const i = state.conflicts.findIndex(x => x.key === c.key);
+  if(i < 0) state.conflicts.push(c); else state.conflicts[i] = c;
+}
+function removeConflict(key){ state.conflicts = state.conflicts.filter(c => c.key !== key); }
+function normServer(srv, resultVersion){
+  if(!srv) return {payload:null, deleted:false, version:resultVersion};
+  if(typeof srv === "object" && ("payload" in srv || "deleted" in srv))
+    return {payload:(srv.payload ?? null), deleted:!!srv.deleted, version:(srv.version ?? resultVersion)};
+  return {payload:srv, deleted:false, version:resultVersion};
+}
+
+/* ---------- apply a server record locally (never wipes unsynced local data:
+   caller checks dirtiness first) ---------- */
+function ensureTeam(cat, name){
+  let tm = (db.teams||[]).find(x => categoryOfName(x.name) === cat);
+  if(!tm){
+    tm = blankTeam(name && categoryOfName(name) === cat ? name : CAT_LABEL[cat]);
+    db.teams.push(tm);
+  }
+  return tm;
+}
+function applyRemote(rec){
+  const tm = ensureTeam(rec.category, rec.kind === "team" && rec.payload ? rec.payload.name : null);
+  if(rec.kind === "team"){
+    if(rec.deleted) return; /* keep local team; children arrive as their own tombstones */
+    const p = rec.payload || {};
+    if(p.name && categoryOfName(p.name) === rec.category) tm.name = p.name;
+    if(p.settings && typeof p.settings === "object") tm.settings = p.settings;
+    if(p.lineups && typeof p.lineups === "object") tm.lineups = p.lineups;
+    if("competition" in p) tm.competition = p.competition;
+    if(Array.isArray(p.table)) tm.table = p.table;
+    return;
+  }
+  if(rec.kind === "bagform"){
+    if(!db.bag || typeof db.bag !== "object") db.bag = {};
+    db.bag.forms = Array.isArray(db.bag.forms) ? db.bag.forms : [];
+    if(rec.deleted){ db.bag.forms = db.bag.forms.filter(f => String(f.id) !== rec.entityId); return; }
+    const form = {...clone(rec.payload), id:rec.entityId, teamId:tm.id, teamName:tm.name};
+    const i = db.bag.forms.findIndex(f => String(f.id) === rec.entityId);
+    if(i < 0) db.bag.forms.push(form); else db.bag.forms[i] = form;
+    return;
+  }
+  const arrName = {player:"players", match:"matches", session:"trainingSessions", exercise:"exercises"}[rec.kind];
+  if(!arrName) return;
+  tm[arrName] = Array.isArray(tm[arrName]) ? tm[arrName] : [];
+  if(rec.deleted){ tm[arrName] = tm[arrName].filter(x => String(x.id) !== rec.entityId); return; }
+  const obj = {...clone(rec.payload), id:rec.entityId};
+  if(rec.kind === "match"){
+    const old = tm.matches.find(x => String(x.id) === rec.entityId);
+    obj.clockRunning = false;
+    obj.elapsedSeconds = old ? (old.elapsedSeconds || 0) : 0;
+  }
+  const i = tm[arrName].findIndex(x => String(x.id) === rec.entityId);
+  if(i < 0) tm[arrName].push(obj); else tm[arrName][i] = obj;
+}
+function persistLocalAndRender(){
+  suppressSchedule = true;
+  try{ saveSilent(); }finally{ suppressSchedule = false; }
+  try{ renderAll(); }catch(e){}
+  if(window.renderBag){ try{ renderBag(); }catch(e){} }
+}
+
+/* ---------- pull / push ---------- */
+async function pull(){
+  /* server returns at most 1000 records per pull; page until a short page */
+  for(let page = 0; page < 100; page++){
+    const before = state.cursor || 0;
+    const count = await pullPage();
+    if(count < 1000 || (state.cursor || 0) === before) break;
+  }
+}
+async function pullPage(){
+  const data = await api("/sync/pull?since=" + (state.cursor || 0));
+  const assigned = assignedCats();
+  const flat = flatten();
+  let changed = false;
+  for(const rec of (data.records || [])){
+    const entityId = String(rec.entityId);
+    const key = rec.category + "|" + rec.kind + "|" + entityId;
+    if(assigned && !assigned.includes(rec.category)) continue;
+    const srvHash = rec.deleted ? null : hashOf(rec.payload);
+    const local = flat.map.get(key);
+    const knownVersion = state.versions[key] || 0;
+    const serverMoved = rec.version !== knownVersion;
+    if(local && !rec.deleted && local.hash === srvHash){
+      state.versions[key] = rec.version; state.hashes[key] = srvHash; removeConflict(key); continue;
+    }
+    if(!serverMoved) continue; /* we already hold this version; local edits/deletion will push */
+    const localDirty = local ? state.hashes[key] !== local.hash
+                             : (key in state.hashes && !!flat.catTeam[rec.category]);
+    if(localDirty){
+      upsertConflict({key, category:rec.category, kind:rec.kind, entityId,
+                      serverVersion:rec.version, serverPayload:(rec.payload ?? null),
+                      serverDeleted:!!rec.deleted, at:Date.now()});
+      continue;
+    }
+    applyRemote({...rec, entityId});
+    changed = true;
+    state.versions[key] = rec.version;
+    if(rec.deleted){ delete state.hashes[key]; flat.map.delete(key); }
+    else{
+      state.hashes[key] = srvHash;
+      flat.map.set(key, {key, category:rec.category, kind:rec.kind, entityId, payload:rec.payload, hash:srvHash});
+    }
+    removeConflict(key);
+  }
+  if(typeof data.cursor === "number") state.cursor = Math.max(state.cursor || 0, data.cursor);
+  saveState();
+  if(changed) persistLocalAndRender();
+  return (data.records || []).length;
+}
+
+async function pushRecords(records){
+  let errors = 0;
+  for(let i = 0; i < records.length; i += 50){
+    const chunk = records.slice(i, i + 50);
+    const data = await api("/sync/push", {method:"POST", body:{records: chunk.map(r => ({
+      category:r.category, kind:r.kind, entityId:r.entityId,
+      payload:r.deleted ? null : r.payload, baseVersion:r.baseVersion, deleted:!!r.deleted
+    }))}});
+    const sentByKey = new Map(chunk.map(r => [r._key, r]));
+    (data.results || []).forEach((result, idx) => {
+      const key = result.category + "|" + result.kind + "|" + result.entityId;
+      const sent = sentByKey.get(key) || chunk[idx];
+      if(!sent) return;
+      const status = String(result.status || "").toLowerCase();
+      const isOk = /ok|accept|applied|success|created|updated|deleted/.test(status) || (!status && result.version != null && !result.server);
+      if(!isOk && (/conflict/.test(status) || result.server)){
+        const srv = normServer(result.server, result.version);
+        if(!sent.deleted && !srv.deleted && srv.payload && hashOf(srv.payload) === sent._hash){
+          if(srv.version != null) state.versions[sent._key] = srv.version;
+          state.hashes[sent._key] = sent._hash; removeConflict(sent._key);
+        }else{
+          upsertConflict({key:sent._key, category:sent.category, kind:sent.kind, entityId:sent.entityId,
+                          serverVersion:(srv.version ?? result.version ?? 0),
+                          serverPayload:srv.payload,
+                          /* server:null means the record does not exist server-side */
+                          serverDeleted:srv.deleted || !result.server, at:Date.now()});
+        }
+      }else if(!isOk){
+        errors++;
+      }else{
+        if(result.version != null) state.versions[sent._key] = result.version;
+        if(sent.deleted) delete state.hashes[sent._key]; else state.hashes[sent._key] = sent._hash;
+        removeConflict(sent._key);
+      }
+    });
+    saveState();
+  }
+  return errors;
+}
+
+async function runSync(full){
+  if(!state.user) return;
+  if(syncing){ needResync = true; return; }
+  syncing = true; lastError = ""; updateStatus();
+  try{
+    if(full) await pull();
+    const errors = await pushRecords(computePending(flatten()));
+    state.lastSync = new Date().toISOString();
+    if(errors) lastError = errors + " سجلاً رفضه الخادم (صلاحية فئة/سجل حساس لمدرب آخر، أو حجم أكبر من 512KB كصورة كبيرة) وبقي محفوظاً على الجهاز في الانتظار";
+    saveState();
+  }catch(e){
+    if(e.status === 401){ state.user = null; adminUsers = null; saveState(); renderAccount(); lastError = "انتهت الجلسة، سجّل الدخول من جديد"; }
+    else lastError = e.network ? "دون اتصال: التغييرات محفوظة على الجهاز وستُدفع عند عودة الاتصال" : e.message;
+  }finally{
+    syncing = false;
+    updateStatus(); renderConflicts();
+    if(needResync){ needResync = false; schedulePush(600); }
+  }
+}
+function syncNow(){ return runSync(true); }
+function schedulePush(delay){
+  if(suppressSchedule || !state.user) return;
+  updateStatus();
+  clearTimeout(scheduleTimer);
+  scheduleTimer = setTimeout(() => runSync(false), delay == null ? 2500 : delay);
+}
+window.__nsSyncSchedule = function(){ schedulePush(); };
+
+/* ---------- conflict resolution ---------- */
+async function resolveMine(key){
+  const c = state.conflicts.find(x => x.key === key);
+  if(!c) return;
+  const flat = flatten();
+  const local = flat.map.get(key);
+  const rec = local
+    ? {category:c.category, kind:c.kind, entityId:c.entityId, payload:local.payload,
+       baseVersion:c.serverVersion || 0, deleted:false, _key:key, _hash:local.hash}
+    : {category:c.category, kind:c.kind, entityId:c.entityId, payload:null,
+       baseVersion:c.serverVersion || 0, deleted:true, _key:key, _hash:null};
+  removeConflict(key); saveState(); renderConflicts(); updateStatus();
+  try{
+    await pushRecords([rec]);
+    state.lastSync = new Date().toISOString(); saveState();
+    toast(state.conflicts.some(x => x.key === key) ? "ظهر تعارض أحدث، راجعه" : "اعتُمدت نسختك");
+  }catch(e){
+    upsertConflict(c); saveState();
+    toast(e.network ? "دون اتصال، بقي التعارض كما هو" : e.message, true);
+  }
+  renderConflicts(); updateStatus();
+}
+function resolveServer(key){
+  const c = state.conflicts.find(x => x.key === key);
+  if(!c) return;
+  applyRemote({category:c.category, kind:c.kind, entityId:c.entityId,
+               payload:c.serverPayload, deleted:c.serverDeleted});
+  state.versions[key] = c.serverVersion || 0;
+  if(c.serverDeleted) delete state.hashes[key];
+  else state.hashes[key] = hashOf(c.serverPayload);
+  removeConflict(key); saveState();
+  persistLocalAndRender(); renderConflicts(); updateStatus();
+  toast("اعتُمدت نسخة الخادم");
+}
+
+/* ---------- UI ---------- */
+function fmtTime(iso){
+  if(!iso) return "لم تتم بعد";
+  try{ return new Date(iso).toLocaleString("ar", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}); }
+  catch(e){ return iso; }
+}
+function statusHTML(){
+  const flat = flatten();
+  const pending = state.user ? computePending(flat).length : 0;
+  const parts = [];
+  parts.push(syncing ? '<span class="pill warn">جارٍ المزامنة…</span>'
+                     : online ? '<span class="pill good">متصل</span>' : '<span class="pill bad">دون اتصال</span>');
+  if(pending) parts.push('<span class="pill warn">انتظار ' + pending + '</span>');
+  if(state.conflicts.length) parts.push('<span class="pill bad">تعارضات ' + state.conflicts.length + '</span>');
+  parts.push('<span class="pill">آخر مزامنة: ' + esc(fmtTime(state.lastSync)) + '</span>');
+  let html = '<div class="acct-status">' + parts.join("") + '</div>';
+  if(state.user && flat.skipped)
+    html += '<p class="subtle">' + flat.skipped + ' سجلاً لا يُزامن: فئة غير معروفة من اسم الفريق أو غير مسندة إليك. تبقى محفوظة على هذا الجهاز.</p>';
+  if(lastError) html += '<div class="notice error">' + esc(lastError) + '</div>';
+  return html;
+}
+function updateStatus(){
+  const el = document.getElementById("syncStatus");
+  if(el) el.innerHTML = statusHTML();
+}
+function conflictTitle(c){
+  const flat = flatten();
+  const local = flat.map.get(c.key);
+  let name = "";
+  if(local && local.payload) name = local.payload.name || local.payload.ar || local.payload.title || local.payload.opponent || "";
+  if(!name && c.serverPayload) name = c.serverPayload.name || c.serverPayload.ar || c.serverPayload.title || c.serverPayload.opponent || "";
+  return (KIND_LABEL[c.kind] || c.kind) + " · " + (CAT_LABEL[c.category] || c.category) + (name ? " · " + name : "");
+}
+function renderConflicts(){
+  const el = document.getElementById("conflictList");
+  if(!el) return;
+  if(!state.conflicts.length){ el.innerHTML = ""; return; }
+  el.innerHTML = '<h3 style="margin-top:14px">تعارضات تحتاج قرارك</h3>' + state.conflicts.map(c =>
+    '<div class="acct-conflict"><strong>' + esc(conflictTitle(c)) + '</strong>' +
+    '<p class="subtle">' + (c.serverDeleted ? "حُذف على الخادم وعُدّل هنا." : "عُدّل هنا وعلى جهاز آخر.") + ' لم يُستبدل شيء تلقائياً.</p>' +
+    '<div class="row"><button class="primary small" data-resolve-mine="' + esc(c.key) + '">اعتماد نسختي</button>' +
+    '<button class="secondary small" data-resolve-server="' + esc(c.key) + '">اعتماد نسخة الخادم</button></div></div>'
+  ).join("");
+  el.querySelectorAll("[data-resolve-mine]").forEach(b => b.onclick = () => resolveMine(b.dataset.resolveMine));
+  el.querySelectorAll("[data-resolve-server]").forEach(b => b.onclick = () => resolveServer(b.dataset.resolveServer));
+}
+function catsCheckboxes(name, selected){
+  return '<div class="acct-cats">' + CATS.map(c =>
+    '<label><input type="checkbox" name="' + name + '" value="' + c + '"' +
+    (selected && selected.includes(c) ? " checked" : "") + '>' + CAT_LABEL[c] + '</label>').join("") + '</div>';
+}
+function readCats(form, name){
+  return [...form.querySelectorAll('input[name="' + name + '"]:checked')].map(i => i.value);
+}
+function inviteLinkHTML(token, expiresAt){
+  const link = location.origin + location.pathname + "?invite=" + encodeURIComponent(token);
+  return '<div class="acct-invite"><strong>رابط دعوة المدرب</strong>' +
+    '<p class="subtle">يظهر مرة واحدة. أرسله إلى المدرب بنفسك' +
+    (expiresAt ? " قبل " + esc(fmtTime(expiresAt)) : "") + '، ولا تنشره.</p>' +
+    '<input readonly id="inviteLinkInput" value="' + esc(link) + '">' +
+    '<div class="row" style="margin-top:8px"><button class="primary small" id="copyInviteBtn" type="button">نسخ الرابط</button></div></div>';
+}
+function bindInviteCopy(){
+  const btn = document.getElementById("copyInviteBtn");
+  if(!btn) return;
+  btn.onclick = async () => {
+    const input = document.getElementById("inviteLinkInput");
+    try{ await navigator.clipboard.writeText(input.value); toast("نُسخ رابط الدعوة"); }
+    catch(e){ input.select(); document.execCommand && document.execCommand("copy"); toast("حدّد الرابط وانسخه"); }
+  };
+}
+
+function renderAccount(){
+  const body = document.getElementById("accountBody");
+  if(!body) return;
+  if(inviteToken){
+    body.innerHTML =
+      '<p class="subtle">تفعيل حساب مدرب نون ستار. اختر كلمة سرك (10 أحرف على الأقل)؛ بعدها تدخل وتُزامن بيانات فئاتك.</p>' +
+      '<form id="inviteForm" class="grid">' +
+      '<div class="field span2"><label>الاسم (اختياري)</label><input name="name" maxlength="80" autocomplete="name"></div>' +
+      '<div class="field"><label>كلمة سر جديدة</label><input name="password" type="password" required minlength="10" autocomplete="new-password"></div>' +
+      '<div class="field"><label>كرر كلمة السر</label><input name="password2" type="password" required minlength="10" autocomplete="new-password"></div>' +
+      '<div class="span2 row"><button class="primary" type="submit">تفعيل الحساب والدخول</button>' +
+      '<button class="mutedbtn" type="button" id="inviteCancel">إلغاء</button></div></form>' +
+      '<div id="syncStatus"></div>';
+    document.getElementById("inviteCancel").onclick = () => { inviteToken = null; renderAccount(); };
+    document.getElementById("inviteForm").onsubmit = async e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      if(f.get("password") !== f.get("password2")){ toast("كلمتا السر مختلفتان", true); return; }
+      try{
+        const payload = {token:inviteToken, password:f.get("password")};
+        const name = String(f.get("name") || "").trim();
+        if(name) payload.name = name;
+        await api("/auth/accept-invite", {method:"POST", body:payload});
+        inviteToken = null;
+        await refreshMe();
+        toast("فُعّل حسابك");
+        syncNow();
+      }catch(err){ toast(err.message, true); }
+    };
+    updateStatus();
+    return;
+  }
+  if(!state.user){
+    body.innerHTML =
+      '<form id="loginForm" class="grid">' +
+      '<div class="field"><label>البريد</label><input name="email" type="email" required autocomplete="username" dir="ltr"></div>' +
+      '<div class="field"><label>كلمة السر</label><input name="password" type="password" required autocomplete="current-password"></div>' +
+      '<div class="span2"><button class="primary" type="submit">تسجيل الدخول</button></div></form>' +
+      '<p class="subtle">الحساب ينشئه المدير ويرسلك رابط دعوة. دون دخول يبقى التطبيق محلياً على هذا الجهاز.</p>' +
+      '<div id="syncStatus"></div>';
+    document.getElementById("loginForm").onsubmit = async e => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      try{
+        const data = await api("/auth/login", {method:"POST", body:{email:String(f.get("email")).trim(), password:f.get("password")}});
+        if(data.user) setUser(data.user); else await refreshMe();
+        toast("سجّلت الدخول");
+        syncNow();
+        if(isManager(state.user)) loadAdmin();
+      }catch(err){ toast(err.message, true); }
+    };
+    updateStatus();
+    return;
+  }
+  const u = state.user;
+  const cats = assignedCats().map(c => CAT_LABEL[c]).join("، ") || "لا فئة مسندة";
+  body.innerHTML =
+    '<div class="row between"><div><strong>' + esc(u.name || u.email) + '</strong>' +
+    '<div class="subtle" dir="ltr" style="text-align:start">' + esc(u.email) + '</div></div>' +
+    '<span class="pill">' + esc(roleLabel(u.role)) + '</span></div>' +
+    '<p class="subtle">الفئات: ' + esc(cats) + '</p>' +
+    (u.mustChange ? '<div class="notice error">يطلب الخادم تغيير كلمة سرك الآن من زر «تغيير كلمة السر».</div>' : "") +
+    '<div id="syncStatus"></div>' +
+    '<div class="row"><button class="primary small" id="syncNowBtn" type="button">مزامنة الآن</button>' +
+    '<button class="secondary small" id="changePwBtn" type="button">تغيير كلمة السر</button>' +
+    '<button class="mutedbtn small" id="logoutBtn" type="button">تسجيل الخروج</button></div>' +
+    '<form id="changePwForm" class="grid hidden" style="margin-top:10px">' +
+    '<div class="field"><label>كلمة السر الحالية</label><input name="current" type="password" required autocomplete="current-password"></div>' +
+    '<div class="field"><label>كلمة السر الجديدة</label><input name="next" type="password" required minlength="10" autocomplete="new-password"></div>' +
+    '<div class="field"><label>كرر الجديدة</label><input name="next2" type="password" required minlength="10" autocomplete="new-password"></div>' +
+    '<div class="span2"><button class="primary small" type="submit">حفظ كلمة السر</button></div></form>' +
+    '<div id="conflictList"></div>' +
+    (isManager(u) ? '<h3 style="margin-top:16px">المدربون</h3><div id="adminArea"><p class="subtle">جارٍ تحميل الحسابات…</p></div>' : "");
+  document.getElementById("syncNowBtn").onclick = () => syncNow();
+  document.getElementById("changePwBtn").onclick = () =>
+    document.getElementById("changePwForm").classList.toggle("hidden");
+  document.getElementById("changePwForm").onsubmit = async e => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    if(f.get("next") !== f.get("next2")){ toast("كلمتا السر الجديدتان مختلفتان", true); return; }
+    try{
+      await api("/auth/change-password", {method:"POST", body:{current:f.get("current"), next:f.get("next")}});
+      e.target.reset(); e.target.classList.add("hidden");
+      toast("بُدّلت كلمة السر");
+    }catch(err){ toast(err.message, true); }
+  };
+  document.getElementById("logoutBtn").onclick = async () => {
+    const pending = computePending(flatten()).length;
+    if(pending && !confirm("توجد " + pending + " تغييرات لم تُزامن بعد. الخروج لا يحذفها من الجهاز، لكنها لن تُدفع حتى تسجل الدخول. متابعة؟")) return;
+    try{ await api("/auth/logout", {method:"POST", body:{}}); }catch(e){}
+    state.user = null; adminUsers = null; saveState();
+    renderAccount();
+    toast("سجّلت الخروج. بياناتك باقية على الجهاز");
+  };
+  updateStatus(); renderConflicts();
+  if(isManager(u)) loadAdmin();
+}
+
+/* ---------- admin: coaches ---------- */
+async function loadAdmin(){
+  const area = document.getElementById("adminArea");
+  if(!area) return;
+  try{
+    const data = await api("/admin/users");
+    adminUsers = data.users || [];
+    renderAdmin();
+  }catch(e){
+    area.innerHTML = '<div class="notice error">' + esc(e.message) + '</div>';
+  }
+}
+function renderAdmin(){
+  const area = document.getElementById("adminArea");
+  if(!area || !adminUsers) return;
+  const meId = state.user && state.user.id;
+  area.innerHTML =
+    '<div id="adminInviteBox"></div>' +
+    adminUsers.map(u => {
+      const cats = isManager(u) ? "كل الفئات" : ((u.categories || []).map(c => CAT_LABEL[c] || c).join("، ") || "لا فئة");
+      const statePill = u.disabled ? '<span class="pill bad">معطّل</span>'
+                        : u.hasPassword ? '<span class="pill good">مفعّل</span>'
+                        : '<span class="pill warn">بانتظار التفعيل</span>';
+      return '<details class="acct-user"><summary>' + esc(u.name || u.email) + ' ' + statePill + '</summary>' +
+        '<p class="subtle"><span dir="ltr">' + esc(u.email) + '</span> · ' + esc(roleLabel(u.role)) + ' · ' + esc(cats) + '</p>' +
+        '<form class="adminEditForm" data-id="' + esc(u.id) + '">' +
+        '<div class="grid"><div class="field"><label>الاسم</label><input name="name" value="' + esc(u.name || "") + '" maxlength="80" required></div>' +
+        '<div class="field"><label>الدور</label><select name="role">' +
+        '<option value="coach"' + (!isManager(u) ? " selected" : "") + '>مدرب</option>' +
+        '<option value="director"' + (isManager(u) ? " selected" : "") + '>المدير</option></select></div></div>' +
+        '<label>الفئات</label>' + catsCheckboxes("cats", u.categories || []) +
+        '<div class="row"><button class="primary small" type="submit">حفظ</button>' +
+        '<button class="secondary small" type="button" data-act="toggle" data-id="' + esc(u.id) + '">' + (u.disabled ? "تفعيل" : "تعطيل") + '</button>' +
+        '<button class="secondary small" type="button" data-act="invite" data-id="' + esc(u.id) + '">إعادة دعوة</button>' +
+        (String(u.id) !== String(meId) ? '<button class="danger small" type="button" data-act="delete" data-id="' + esc(u.id) + '">حذف</button>' : "") +
+        '</div></form></details>';
+    }).join("") +
+    '<h3 style="margin-top:14px">إنشاء مدرب</h3>' +
+    '<form id="adminCreateForm" class="grid">' +
+    '<div class="field"><label>البريد</label><input name="email" type="email" required dir="ltr"></div>' +
+    '<div class="field"><label>الاسم</label><input name="name" maxlength="80" required></div>' +
+    '<div class="field span2"><label>الدور</label><select name="role"><option value="coach">مدرب</option><option value="director">المدير</option></select></div>' +
+    '<div class="span2"><label>الفئات</label>' + catsCheckboxes("cats", []) + '</div>' +
+    '<div class="span2"><button class="primary" type="submit">إنشاء وإظهار رابط الدعوة</button></div></form>';
+  area.querySelectorAll(".adminEditForm").forEach(form => {
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const f = new FormData(form);
+      try{
+        await api("/admin/users/" + encodeURIComponent(form.dataset.id), {method:"PATCH", body:{
+          name:String(f.get("name") || "").trim(), role:f.get("role"),
+          categories:readCats(form, "cats"),
+          disabled:!!(adminUsers.find(x => String(x.id) === form.dataset.id) || {}).disabled
+        }});
+        toast("حُفظ الحساب"); loadAdmin();
+        if(String(form.dataset.id) === String(meId)) refreshMe();
+      }catch(err){ toast(err.message, true); }
+    };
+  });
+  area.querySelectorAll("[data-act]").forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.id;
+      const target = adminUsers.find(x => String(x.id) === String(id)) || {};
+      try{
+        if(btn.dataset.act === "toggle"){
+          if(!target.disabled && !confirm("تعطيل حساب " + (target.name || target.email) + "؟ لن يستطيع الدخول أو المزامنة.")) return;
+          await api("/admin/users/" + encodeURIComponent(id), {method:"PATCH", body:{
+            name:target.name || "", role:target.role, categories:target.categories || [], disabled:!target.disabled}});
+          toast(target.disabled ? "فُعّل الحساب" : "عُطّل الحساب"); loadAdmin();
+        }else if(btn.dataset.act === "invite"){
+          if(!confirm("إعادة دعوة " + (target.name || target.email) + "؟ الرابط السابق يبطل.")) return;
+          const data = await api("/admin/users/" + encodeURIComponent(id) + "/reset-invite", {method:"POST", body:{}});
+          document.getElementById("adminInviteBox").innerHTML = inviteLinkHTML(data.inviteToken, data.inviteExpiresAt);
+          bindInviteCopy();
+          document.getElementById("adminInviteBox").scrollIntoView({behavior:"smooth", block:"center"});
+        }else if(btn.dataset.act === "delete"){
+          if(!confirm("حذف حساب " + (target.name || target.email) + " نهائياً؟ بيانات فئاته على الخادم تبقى.")) return;
+          await api("/admin/users/" + encodeURIComponent(id), {method:"DELETE"});
+          toast("حُذف الحساب"); loadAdmin();
+        }
+      }catch(err){ toast(err.message, true); }
+    };
+  });
+  document.getElementById("adminCreateForm").onsubmit = async e => {
+    e.preventDefault();
+    const form = e.target, f = new FormData(form);
+    try{
+      const data = await api("/admin/users", {method:"POST", body:{
+        email:String(f.get("email")).trim(), name:String(f.get("name") || "").trim(),
+        role:f.get("role"), categories:readCats(form, "cats")}});
+      await loadAdmin();
+      document.getElementById("adminInviteBox").innerHTML = inviteLinkHTML(data.inviteToken, data.inviteExpiresAt);
+      bindInviteCopy();
+      document.getElementById("adminInviteBox").scrollIntoView({behavior:"smooth", block:"center"});
+      toast("أُنشئ الحساب");
+    }catch(err){ toast(err.message, true); }
+  };
+}
+
+/* ---------- session bootstrap ---------- */
+function setUser(user){
+  if(state.user && user && String(state.user.id) !== String(user.id)){
+    /* different coach on this device: re-pull from scratch; record versions stay valid */
+    state.cursor = 0; state.conflicts = [];
+  }else if(state.user && user){
+    const before = new Set(state.user.categories || []);
+    const gained = (user.categories || []).some(c => !before.has(c));
+    if(gained || String(state.user.role || "") !== String(user.role || ""))
+      state.cursor = 0; /* re-pull: records hidden before may sit below the old cursor */
+  }
+  state.user = user; saveState(); renderAccount();
+}
+async function refreshMe(){
+  const data = await api("/auth/me");
+  if(data.user) setUser(data.user);
+  return data.user || null;
+}
+async function bootstrap(){
+  const params = new URLSearchParams(location.search);
+  const token = params.get("invite");
+  if(token){
+    inviteToken = token;
+    params.delete("invite");
+    const qs = params.toString();
+    try{ history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash); }catch(e){}
+    renderAccount();
+    try{ go("more"); setTab("settings"); }catch(e){}
+    return;
+  }
+  renderAccount();
+  try{
+    const user = await refreshMe();
+    if(user) syncNow();
+  }catch(e){
+    if(e.status === 401){
+      if(state.user){ state.user = null; saveState(); renderAccount(); }
+    }else{
+      /* offline: keep cached user + pending count visible */
+      updateStatus();
+    }
+  }
+}
+window.addEventListener("online", () => { online = true; updateStatus(); if(state.user) syncNow(); });
+window.addEventListener("offline", () => { online = false; updateStatus(); });
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && state.user && !syncing){
+    const last = state.lastSync ? Date.parse(state.lastSync) : 0;
+    if(Date.now() - last > 60000) syncNow();
+  }
+});
+/* refresh status whenever settings tab renders */
+const _renderMore = window.renderMore;
+if(typeof _renderMore === "function"){
+  window.renderMore = function(){ _renderMore(); updateStatus(); renderConflicts(); };
+}
+window.NSAccount = {syncNow, flatten, computePending, categoryOfName, _state:() => state};
+bootstrap();
 })();
 </script>
 
