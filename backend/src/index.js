@@ -3,7 +3,12 @@
 // Contract: see ../README.md
 
 const CATEGORIES = ['senior', 'U17', 'U15', 'U13', 'U11', 'U9'];
-const KINDS = ['team', 'player', 'match', 'session', 'exercise', 'bagform'];
+const KINDS = ['team', 'player', 'match', 'session', 'exercise', 'bagform', 'finance'];
+// Finance is director-only in every direction (read, write, delete, pull),
+// even for a coach assigned to that category who knows the record ids.
+const FINANCE_KIND = 'finance';
+const FINANCE_TYPES = ['income', 'expense'];
+const FINANCE_METHODS = ['cash', 'transfer', 'other'];
 const SENSITIVE_FORM_TYPES = new Set([
   'player-medical-card',
   'injury-return-report',
@@ -115,11 +120,31 @@ function validCategories(v) {
 }
 
 function isSensitive(kind, payload) {
+  if (kind === FINANCE_KIND) return true; // defense in depth; explicit checks below govern
   return (
     kind === 'bagform' &&
     isPlainObject(payload) &&
     SENSITIVE_FORM_TYPES.has(payload.formType)
   );
+}
+
+// Finance payload contract (client v12): one income/expense operation.
+// The payload category must match the record category so totals can never
+// be filed under a different category than the access check used.
+function validFinancePayload(category, payload) {
+  if (!isPlainObject(payload)) return false;
+  if (payload.category !== category) return false;
+  if (!FINANCE_TYPES.includes(payload.type)) return false;
+  if (!FINANCE_METHODS.includes(payload.method)) return false;
+  if (typeof payload.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(payload.date)) return false;
+  const d = new Date(payload.date + 'T00:00:00Z');
+  if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== payload.date) return false;
+  if (typeof payload.item !== 'string' || !payload.item.trim() || payload.item.trim().length > 120) return false;
+  if (typeof payload.amount !== 'number' || !Number.isFinite(payload.amount) ||
+      payload.amount <= 0 || payload.amount > 100000000) return false;
+  if (payload.note !== undefined &&
+      (typeof payload.note !== 'string' || payload.note.length > 500)) return false;
+  return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -653,6 +678,7 @@ function canAccessCategory(user, category) {
 
 // Sensitive records: creator + director only, for reading and writing alike.
 function canAccessRecord(user, row) {
+  if (row.kind === FINANCE_KIND) return user.role === 'director';
   if (!canAccessCategory(user, row.category)) return false;
   if (row.sensitive === 1 && user.role !== 'director' && row.created_by !== user.id) return false;
   return true;
@@ -694,6 +720,16 @@ async function pushOne(request, env, user, rec) {
     return denied(category, kind, entityId);
   }
   if (!canAccessCategory(user, category)) return denied(category, kind, entityId);
+  // Finance: director only, before any lookup, so a coach gets the same
+  // generic denial whether or not the record exists (no existence leak).
+  if (kind === FINANCE_KIND && user.role !== 'director') return denied(category, kind, entityId);
+  if (kind === FINANCE_KIND && !deleted && !validFinancePayload(category, rec.payload)) {
+    return denied(category, kind, entityId);
+  }
+  if (kind === FINANCE_KIND && deleted && isPlainObject(rec.payload) &&
+      !validFinancePayload(category, rec.payload)) {
+    return denied(category, kind, entityId);
+  }
 
   const existing = await env.DB.prepare(
     'SELECT * FROM records WHERE category = ? AND kind = ? AND entity_id = ?',
@@ -835,6 +871,7 @@ async function handlePull(request, env, url) {
     const { results } = await env.DB.prepare(
       `SELECT * FROM records
         WHERE seq > ? AND category IN (${placeholders})
+          AND kind != '${FINANCE_KIND}'
           AND (sensitive = 0 OR created_by = ?)
         ORDER BY seq ASC LIMIT ?`,
     )

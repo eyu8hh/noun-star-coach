@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 
 CREATE TABLE IF NOT EXISTS records (
   category   TEXT NOT NULL CHECK (category IN ('senior', 'U17', 'U15', 'U13', 'U11', 'U9')),
-  kind       TEXT NOT NULL CHECK (kind IN ('team', 'player', 'match', 'session', 'exercise', 'bagform')),
+  kind       TEXT NOT NULL CHECK (kind IN ('team', 'player', 'match', 'session', 'exercise', 'bagform', 'finance')),
   entity_id  TEXT NOT NULL,
   payload    TEXT NOT NULL DEFAULT '{}',
   version    INTEGER NOT NULL,

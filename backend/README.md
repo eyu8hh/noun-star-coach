@@ -9,7 +9,8 @@ deployment waits for Ayoub to link a Cloudflare account (see `deploy.sh`).
 | File | Purpose |
 |---|---|
 | `src/index.js` | The whole Worker: auth, admin, sync, CORS, rate limiting |
-| `schema.sql` | D1 tables + indexes (idempotent, `IF NOT EXISTS`) |
+| `schema.sql` | D1 tables + indexes (idempotent, `IF NOT EXISTS`); fresh installs include `finance` |
+| `migrations/2026-12-23-finance-kind.sql` | One-time rebuild of `records` widening the kind CHECK to allow `finance` on an existing live DB (rows copied, none lost) |
 | `wrangler.jsonc` | Worker name, `compatibility_date` 2026-12-01, D1 binding; `database_id` is a placeholder to replace at creation time |
 | `deploy.sh` | Documented, step-by-step deploy: create D1 → paste id → apply schema → deploy → first director invite |
 | `scripts/bootstrap-director.mjs` | Creates the **first** director + one-time invite (7 days); refuses if a director exists |
@@ -23,7 +24,7 @@ deployment waits for Ayoub to link a Cloudflare account (see `deploy.sh`).
 - `sessions(token_hash PK, user_id, expires_at, created_at)` — only the SHA-256 hash is stored
 - `invites(token_hash PK, user_id, expires_at, used_at)` — only the hash is stored
 - `login_attempts(id, email, ip_hash, ts)` — failed logins only
-- `records(category, kind, entity_id, payload, version, seq, updated_at, updated_by, created_by, deleted, sensitive, PK(category, kind, entity_id))` — kind ∈ `team, player, match, session, exercise, bagform`; `created_by` is fixed at first creation and never changes
+- `records(category, kind, entity_id, payload, version, seq, updated_at, updated_by, created_by, deleted, sensitive, PK(category, kind, entity_id))` — kind ∈ `team, player, match, session, exercise, bagform, finance`; `created_by` is fixed at first creation and never changes
 - `meta(key, value)` — global `seq` counter
 
 Timestamps are epoch ms in D1 and ISO strings in API responses. User ids are UUIDs.
@@ -43,6 +44,7 @@ Timestamps are epoch ms in D1 and ISO strings in API responses. User ids are UUI
 - **Director**: everything, all categories.
 - **Coach**: read/write only assigned categories.
 - **Sensitive records** — server-decided: `kind = bagform` **and** `payload.formType` ∈ `player-medical-card`, `injury-return-report`, `player-parent-meeting` — are visible/writable only by their creator (`created_by`) and the director. Another coach in the same category neither sees them in pull nor can write them (denied, no server copy leaked), and cannot turn someone else's record sensitive.
+- **Finance records** (`kind = finance`, client v12) are **director-only in every direction**: a coach never receives them in pull (not even tombstones), and create/edit/delete pushes are `denied` with no server copy — including for a coach assigned to that category who knows the record id. Finance is also stored `sensitive = 1` as defense in depth. Payload is validated server-side: `type` income|expense, `method` cash|transfer|other, real `YYYY-MM-DD` date, non-empty `item` ≤120 chars, `amount` a finite number in (0, 100000000] (MAD), optional `note` ≤500 chars, and payload `category` must equal the record category.
 - Admin endpoints are director-only. A director cannot disable, demote, or delete themselves. Disabling or deleting a user kills their sessions; their records stay, still attributed to their id.
 - `reset-invite` kills sessions, pending invites **and the old password** — only the new invite reopens the account.
 
@@ -85,6 +87,19 @@ wrangler dev --local # manual local run (needs a local D1: apply schema.sql with
 
 `test.mjs` finds wrangler at `../../riwaq-sahara/node_modules/.bin/wrangler` by
 default; override with `WRANGLER=/path/to/wrangler`.
+
+## Finance migration on the existing live DB (v12)
+
+The live D1 was created before `finance` existed, so its `records` CHECK
+rejects finance rows. Run `migrations/2026-12-23-finance-kind.sql` **once**,
+in this order: (1) export a D1 backup, (2) note `SELECT COUNT(*) FROM records`,
+(3) execute the migration file (`wrangler d1 execute noun-star-coach-db
+--remote --file=migrations/2026-12-23-finance-kind.sql`, or paste it in the
+D1 console), (4) verify the row count is unchanged and the `records` SQL
+contains `'finance'`, (5) deploy the new Worker, (6) publish client v12.
+The old Worker keeps working on the migrated schema, and a v12 phone that
+arrives early just queues finance pushes (denied) without losing them.
+Fresh installs skip the migration: `schema.sql` already includes finance.
 
 ## Deploy (later, after Cloudflare account linking)
 

@@ -624,7 +624,7 @@ body.dark .league-links a{background:#293958;color:#e3eaff}
 <symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m12 7 3.8 2.8-1.45 4.5h-4.7L8.2 9.8 12 7Zm0 0V2.5M8.2 9.8l-5.1-1.6m6.55 6.1-2 5.7m6.7-5.7 4.9 2.9m-4.45-7.4 4.2-3.5"/></symbol>
 <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 9v11m8-11v11"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V6.5A2.5 2.5 0 0 1 11.5 4h1A2.5 2.5 0 0 1 15 6.5V8M3 13h18M12 11.5v3"/></symbol>
-<symbol id="i-goal" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5v14m8-14v14M4 9h4m8 0h4M4 15h4m8 0h4"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2"/><path d="M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2Z"/><path d="M16.5 14h.01"/></symbol><symbol id="i-goal" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 5v14m8-14v14M4 9h4m8 0h4M4 15h4m8 0h4"/></symbol>
 <symbol id="i-assist" viewBox="0 0 24 24"><path d="M4 17 10 11l4 4 6-8M14 7h6v6"/></symbol>
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16-.8 4.8L8 20l11-11a2.8 2.8 0 0 0-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></symbol>
@@ -893,7 +893,9 @@ function openPlayerRating(){} /* replaced by COACH PRO extension */
  </div>
 </section>
 <section id="bag" class="section"><div id="bagRoot"></div></section>
-</main><div class="footer-note">FORZA NOUN STAR · <span data-i="localOnly">تطبيق محلي للمدربين</span> · <span id="appVersion">إصدار التطبيق 11</span></div>
+<section id="director" class="section"><div id="directorRoot"></div></section>
+<section id="finance" class="section"><div id="financeRoot"></div></section>
+</main><div class="footer-note">FORZA NOUN STAR · <span data-i="localOnly">تطبيق محلي للمدربين</span> · <span id="appVersion">إصدار التطبيق 12</span></div>
 </div>
 <nav class="bottomnav no-print" aria-label="التنقل الرئيسي">
  <button class="active" data-go="home"><svg class="ui-icon nav-icon"><use href="#i-home"/></svg><b data-i="dashboard">الرئيسية</b></button><button data-go="players"><svg class="ui-icon nav-icon"><use href="#i-users"/></svg><b data-i="players">اللاعبون</b></button><button data-go="matches"><svg class="ui-icon nav-icon"><use href="#i-ball"/></svg><b data-i="matches">المباريات</b></button><button data-go="standings"><svg class="ui-icon nav-icon"><use href="#i-table"/></svg><b data-i="standings">الترتيب</b></button><button data-go="bag" aria-label="حقيبة المدرب"><svg class="ui-icon nav-icon"><use href="#i-bag"/></svg><b>حقيبة المدرب</b></button><button data-go="more"><svg class="ui-icon nav-icon"><use href="#i-more"/></svg><b data-i="more">المزيد</b></button>
@@ -1356,11 +1358,40 @@ function normalizeDB(raw) {
   if (!db.teams.length) throw new Error("invalid_backup");
   db.activeTeam = db.teams.some(t => t.id === src.activeTeam) ? src.activeTeam : db.teams[0].id;
   if (isObj(src.bag)) db.bag = src.bag; // coach bag forms survive migration/import-merge
+  db.finance = normalizeFinance(src.finance); // director finance survives backup/restore
   return { db, warnings };
 }
 
+/* ---- Finance (director only): one income/expense operation per record.
+   Sanitized on every load/import so a damaged backup can never inject
+   malformed money rows; invalid rows are dropped, valid ones kept. ---- */
+const FINANCE_CATS = ["senior", "U17", "U15", "U13", "U11", "U9"];
+function normalizeFinance(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set(), out = [];
+  for (const f of raw) {
+    if (!isObj(f)) continue;
+    const id = safeId(String(f.id || ""), null);
+    if (!id || seen.has(id)) continue;
+    if (!FINANCE_CATS.includes(f.category)) continue;
+    if (f.type !== "income" && f.type !== "expense") continue;
+    if (typeof f.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(f.date)) continue;
+    const item = String(f.item || "").trim().slice(0, 120);
+    if (!item) continue;
+    const amount = Math.round(num(f.amount, 0) * 100) / 100;
+    if (!(amount > 0) || amount > 100000000) continue;
+    seen.add(id);
+    out.push({
+      id, category: f.category, type: f.type, date: f.date, item, amount,
+      note: String(f.note || "").slice(0, 500),
+      method: ["cash", "transfer", "other"].includes(f.method) ? f.method : "other"
+    });
+  }
+  return out;
+}
+
 function summarizeDB(db) {
-  const s = { teams: db.teams.length, players: 0, matches: 0, sessions: 0, exercises: 0, tableRows: 0, ratings: 0, forms: (db.bag && Array.isArray(db.bag.forms)) ? db.bag.forms.length : 0 };
+  const s = { teams: db.teams.length, players: 0, matches: 0, sessions: 0, exercises: 0, tableRows: 0, ratings: 0, forms: (db.bag && Array.isArray(db.bag.forms)) ? db.bag.forms.length : 0, finance: Array.isArray(db.finance) ? db.finance.length : 0 };
   for (const t of db.teams) {
     s.players += t.players.length; s.matches += t.matches.length;
     s.sessions += t.trainingSessions.length; s.exercises += t.exercises.length;
@@ -1439,6 +1470,14 @@ function mergeDB(currentRaw, incomingRaw) {
   stats.formsAdded = 0;
   for (const f of incForms) { if (!formIds.has(f.id)) { curForms.push(f); formIds.add(f.id); stats.formsAdded++; } else stats.skipped++; }
   cur.bag = { forms: curForms };
+  // Finance: union by id, never drop either side.
+  const curFin = Array.isArray(cur.finance) ? cur.finance : [];
+  const finIds = new Set(curFin.map(f => f.id));
+  stats.financeAdded = 0;
+  for (const f of (Array.isArray(inc.finance) ? inc.finance : [])) {
+    if (!finIds.has(f.id)) { curFin.push(f); finIds.add(f.id); stats.financeAdded++; } else stats.skipped++;
+  }
+  cur.finance = curFin;
   return { db: normalizeDB(cur).db, stats };
 }
 
@@ -2321,9 +2360,19 @@ window.printReport = function(){
 };
 
 /* ---------- Robust backup export / import ---------- */
+function sessionIsCoach(){
+  try{
+    const s = JSON.parse(localStorage.getItem("nounStarCoach_sync"));
+    const role = s && s.user ? String(s.user.role || "").toLowerCase() : "";
+    return !!role && !["director", "manager", "admin"].includes(role);
+  }catch(e){ return false; }
+}
 function backupPayload(){
   const clean = JSON.parse(JSON.stringify(db));
   delete clean.sync;
+  /* Finance is the director's: a coach session never exports it, even on a
+     shared device. No session (director restoring before login) keeps it. */
+  if (sessionIsCoach()) delete clean.finance;
   if (clean.bag) { delete clean.bag.deletions; delete clean.bag.catMap; delete clean.bag.lastSync; }
   return { app: "NOUN STAR COACH PRO", version: 3, exportedAt: new Date().toISOString(), summary: L.summarizeDB(clean), data: clean };
 }
@@ -2367,6 +2416,7 @@ window.importJSON = async function(e){
     ${line("التمارين", cur.exercises, s.exercises)}
     ${line("صفوف الترتيب", cur.tableRows, s.tableRows)}
     ${line("نماذج حقيبة المدرب", cur.forms||0, s.forms||0)}
+    ${(!sessionIsCoach() && ((s.finance||0) > 0 || (cur.finance||0) > 0)) ? line("عمليات مالية", cur.finance||0, s.finance||0) : ""}
     ${parsed && parsed.exportedAt ? `<div class="row between"><span>تاريخ النسخة</span><span><b>${new Date(parsed.exportedAt).toLocaleString("ar")}</b></span></div>` : ""}
     ${incoming.warnings.length ? `<div class="notice" style="margin-top:10px">${"تنبيهات التحقق"}: ${incoming.warnings.length}</div>` : ""}
     <div class="row" style="margin-top:14px;flex-wrap:wrap">
@@ -3440,7 +3490,7 @@ function bindBag(root){
 </script>
 
 <style>
-/* الحساب والمزامنة (إصدار 11) */
+/* الحساب والمزامنة وبوابة المدير والمالية (إصدار 12) */
 .acct-status{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .acct-cats{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
 .acct-cats label{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:.82rem;cursor:pointer;background:var(--card)}
@@ -3452,9 +3502,29 @@ function bindBag(root){
 body.dark .acct-conflict{background:#2a2110;border-color:#6b5518}
 .acct-invite{border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin:10px 0;background:var(--bg)}
 .acct-invite input{font-size:.8rem;direction:ltr;text-align:left}
+/* director gate + finance (v12, director only) */
+.dir-cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dir-cat{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);min-width:0}
+.dir-cat strong{color:var(--navy);font-size:1rem}
+.dir-cat .subtle{margin:4px 0 9px}
+.fin-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.fin-total{border:1px solid var(--line);border-radius:14px;padding:11px 8px;text-align:center;background:var(--card);min-width:0}
+.fin-total strong{display:block;font-size:1.08rem;overflow-wrap:anywhere}
+.fin-total span{font-size:.74rem;color:var(--muted)}
+.fin-in{color:#116b49}.fin-out{color:#a32638}.fin-bal{color:var(--navy)}
+.fin-table{width:100%;min-width:0;border-collapse:collapse;font-size:.86rem;table-layout:fixed}
+.fin-table th,.fin-table td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:start;overflow-wrap:anywhere}
+.fin-table th{color:var(--muted);font-size:.76rem}
+.fin-op{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px;background:var(--card);min-width:0}
+.fin-op-main{flex:1;min-width:0}
+.fin-op-main strong{display:block;overflow-wrap:anywhere}
+.fin-amt{font-weight:900;white-space:nowrap}
+.fin-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+.fin-filters input,.fin-filters select{min-width:0}
+@media(max-width:430px){.fin-total strong{font-size:.95rem}.dir-cats{grid-template-columns:1fr 1fr}}
 </style>
 <script>
-/* NOUN STAR COACH PRO v11 — accounts + D1 sync.
+/* NOUN STAR COACH PRO v12 — accounts + D1 sync + director gate/finance.
    Local-first: db in nounStarCoach_v1 stays the source of truth on device.
    Sync state (versions/hashes/cursor/conflicts) in nounStarCoach_sync.
    Session is a server cookie; no password is ever stored locally. */
@@ -3467,7 +3537,7 @@ function apiBase(){
 }
 const CATS = ["senior","U17","U15","U13","U11","U9"];
 const CAT_LABEL = {senior:"الكبار",U17:"U17",U15:"U15",U13:"U13",U11:"U11",U9:"U9"};
-const KIND_LABEL = {team:"بيانات الفريق",player:"لاعب",match:"مباراة",session:"حصة تدريبية",exercise:"تمرين",bagform:"نموذج حقيبة"};
+const KIND_LABEL = {team:"بيانات الفريق",player:"لاعب",match:"مباراة",session:"حصة تدريبية",exercise:"تمرين",bagform:"نموذج حقيبة",finance:"عملية مالية"};
 const MANAGER_ROLES = ["director","manager","admin"]; /* server role is director; manager/admin accepted defensively */
 const SYNC_KEY = "nounStarCoach_sync";
 const ERROR_AR = {
@@ -3586,6 +3656,14 @@ function flatten(){
     /* teamId is device-local: normalize it to the category so every device hashes alike */
     add(c, "bagform", f.id, {...f, teamId:c, teamName:CAT_LABEL[c]});
   });
+  /* Finance syncs only under a director session. A coach session never
+     pushes it (even if a shared device holds finance rows locally), and
+     it is not counted as "skipped" — for a coach it simply does not exist. */
+  if(isManager(state.user)){
+    (Array.isArray(db.finance) ? db.finance : []).forEach(f => {
+      if(f && CATS.includes(f.category)) add(f.category, "finance", f.id, {...f});
+    });
+  }
   return {map, skipped, catTeam};
 }
 
@@ -3604,7 +3682,9 @@ function computePending(flat){
   Object.keys(state.hashes).forEach(key => {
     if(flat.map.has(key) || conflictKeys.has(key)) return;
     const parts = key.split("|"); const cat = parts[0], kind = parts[1], id = parts.slice(2).join("|");
-    if(!flat.catTeam[cat]) return;
+    if(kind === "finance"){
+      if(!isManager(state.user)) return; /* a coach can never tombstone finance */
+    }else if(!flat.catTeam[cat]) return;
     if(assigned && !assigned.includes(cat)) return;
     out.push({category:cat, kind, entityId:id, payload:null,
               baseVersion:state.versions[key]||0, deleted:true, _key:key, _hash:null});
@@ -3662,6 +3742,15 @@ function ensureTeam(cat, name){
   return tm;
 }
 function applyRemote(rec){
+  if(rec.kind === "finance"){
+    if(!isManager(state.user)) return; /* server never sends it to a coach; belt and braces */
+    db.finance = Array.isArray(db.finance) ? db.finance : [];
+    if(rec.deleted){ db.finance = db.finance.filter(f => String(f.id) !== rec.entityId); return; }
+    const op = {...clone(rec.payload), id:rec.entityId, category:rec.category};
+    const i = db.finance.findIndex(f => String(f.id) === rec.entityId);
+    if(i < 0) db.finance.push(op); else db.finance[i] = op;
+    return;
+  }
   const tm = ensureTeam(rec.category, rec.kind === "team" && rec.payload ? rec.payload.name : null);
   if(rec.kind === "team"){
     if(rec.deleted) return; /* keep local team; children arrive as their own tombstones */
@@ -3700,6 +3789,7 @@ function persistLocalAndRender(){
   try{ saveSilent(); }finally{ suppressSchedule = false; }
   try{ renderAll(); }catch(e){}
   if(window.renderBag){ try{ renderBag(); }catch(e){} }
+  try{ renderDirector(); }catch(e){}
 }
 
 /* ---------- pull / push ---------- */
@@ -3719,6 +3809,7 @@ async function pullPage(){
   for(const rec of (data.records || [])){
     const entityId = String(rec.entityId);
     const key = rec.category + "|" + rec.kind + "|" + entityId;
+    if(rec.kind === "finance" && !isManager(state.user)) continue;
     if(assigned && !assigned.includes(rec.category)) continue;
     const srvHash = rec.deleted ? null : hashOf(rec.payload);
     const local = flat.map.get(key);
@@ -3729,7 +3820,7 @@ async function pullPage(){
     }
     if(!serverMoved) continue; /* we already hold this version; local edits/deletion will push */
     const localDirty = local ? state.hashes[key] !== local.hash
-                             : (key in state.hashes && !!flat.catTeam[rec.category]);
+                             : (key in state.hashes && (rec.kind === "finance" || !!flat.catTeam[rec.category]));
     if(localDirty){
       upsertConflict({key, category:rec.category, kind:rec.kind, entityId,
                       serverVersion:rec.version, serverPayload:(rec.payload ?? null),
@@ -3884,8 +3975,8 @@ function conflictTitle(c){
   const flat = flatten();
   const local = flat.map.get(c.key);
   let name = "";
-  if(local && local.payload) name = local.payload.name || local.payload.ar || local.payload.title || local.payload.opponent || "";
-  if(!name && c.serverPayload) name = c.serverPayload.name || c.serverPayload.ar || c.serverPayload.title || c.serverPayload.opponent || "";
+  if(local && local.payload) name = local.payload.name || local.payload.ar || local.payload.title || local.payload.opponent || local.payload.item || "";
+  if(!name && c.serverPayload) name = c.serverPayload.name || c.serverPayload.ar || c.serverPayload.title || c.serverPayload.opponent || c.serverPayload.item || "";
   return (KIND_LABEL[c.kind] || c.kind) + " · " + (CAT_LABEL[c.category] || c.category) + (name ? " · " + name : "");
 }
 function renderConflicts(){
@@ -3956,7 +4047,7 @@ function renderAccount(){
         syncNow();
       }catch(err){ toast(err.message, true); }
     };
-    updateStatus();
+    updateStatus(); renderDirector();
     return;
   }
   if(!state.user){
@@ -3975,10 +4066,9 @@ function renderAccount(){
         if(data.user) setUser(data.user); else await refreshMe();
         toast("سجّلت الدخول");
         syncNow();
-        if(isManager(state.user)) loadAdmin();
       }catch(err){ toast(err.message, true); }
     };
-    updateStatus();
+    updateStatus(); renderDirector();
     return;
   }
   const u = state.user;
@@ -3999,7 +4089,7 @@ function renderAccount(){
     '<div class="field"><label>كرر الجديدة</label><input name="next2" type="password" required minlength="10" autocomplete="new-password"></div>' +
     '<div class="span2"><button class="primary small" type="submit">حفظ كلمة السر</button></div></form>' +
     '<div id="conflictList"></div>' +
-    (isManager(u) ? '<h3 style="margin-top:16px">المدربون</h3><div id="adminArea"><p class="subtle">جارٍ تحميل الحسابات…</p></div>' : "");
+    (isManager(u) ? '<div class="row" style="margin-top:10px"><button class="secondary small" id="openDirectorBtn" type="button">بوابة المدير: الفئات والمدربون والمالية</button></div>' : "");
   document.getElementById("syncNowBtn").onclick = () => syncNow();
   document.getElementById("changePwBtn").onclick = () =>
     document.getElementById("changePwForm").classList.toggle("hidden");
@@ -4021,8 +4111,10 @@ function renderAccount(){
     renderAccount();
     toast("سجّلت الخروج. بياناتك باقية على الجهاز");
   };
+  const gateBtn = document.getElementById("openDirectorBtn");
+  if(gateBtn) gateBtn.onclick = () => go("director");
   updateStatus(); renderConflicts();
-  if(isManager(u)) loadAdmin();
+  renderDirector();
 }
 
 /* ---------- admin: coaches ---------- */
@@ -4124,6 +4216,255 @@ function renderAdmin(){
   };
 }
 
+
+/* ---------- director gate + finance (v12, director only) ---------- */
+let finFilterCat = "", finFilterMonth = "";
+const FIN_METHOD_LABEL = {cash:"نقداً", transfer:"تحويل", other:"أخرى"};
+
+function finOps(){ return Array.isArray(db.finance) ? db.finance : []; }
+function finTotals(ops){
+  let income = 0, expense = 0;
+  for(const f of ops){ if(f.type === "income") income += +f.amount || 0; else expense += +f.amount || 0; }
+  income = Math.round(income * 100) / 100; expense = Math.round(expense * 100) / 100;
+  return {income, expense, balance: Math.round((income - expense) * 100) / 100};
+}
+function fmtMoney(n){
+  const v = Math.round((+n || 0) * 100) / 100;
+  const s = Math.abs(v).toLocaleString("en-US", {maximumFractionDigits:2});
+  return (v < 0 ? "−" : "") + s + " درهم";
+}
+function finFiltered(){
+  return finOps().filter(f =>
+    (!finFilterCat || f.category === finFilterCat) &&
+    (!finFilterMonth || String(f.date || "").startsWith(finFilterMonth)));
+}
+function finTotalsHTML(tot){
+  return '<div class="fin-totals">' +
+    '<div class="fin-total"><strong class="fin-in">' + esc(fmtMoney(tot.income)) + '</strong><span>الدخل</span></div>' +
+    '<div class="fin-total"><strong class="fin-out">' + esc(fmtMoney(tot.expense)) + '</strong><span>المصروف</span></div>' +
+    '<div class="fin-total"><strong class="fin-bal">' + esc(fmtMoney(tot.balance)) + '</strong><span>الرصيد</span></div></div>';
+}
+
+function ensureDirectorNav(show){
+  const nav = document.querySelector(".bottomnav");
+  if(!nav) return;
+  let btn = document.getElementById("directorNavBtn");
+  if(show && !btn){
+    btn = document.createElement("button");
+    btn.id = "directorNavBtn"; btn.type = "button"; btn.dataset.go = "director";
+    btn.setAttribute("aria-label", "بوابة المدير");
+    btn.innerHTML = '<svg class="ui-icon nav-icon"><use href="#i-shield"/></svg><b>المدير</b>';
+    btn.onclick = () => go("director");
+    const more = nav.querySelector('[data-go="more"]');
+    nav.insertBefore(btn, more || null);
+  }else if(!show && btn){
+    btn.remove();
+  }
+  if(btn) btn.classList.toggle("active", typeof current !== "undefined" && current === "director");
+}
+
+function openCategory(cat, target){
+  const tm = ensureTeam(cat, CAT_LABEL[cat]);
+  db.activeTeam = tm.id;
+  saveSilent(); renderAll();
+  if(target === "training"){ go("more"); setTab("training"); }
+  else go(target || "home");
+  window.scrollTo({top:0});
+}
+
+function renderDirector(){
+  const root = document.getElementById("directorRoot");
+  const finRoot = document.getElementById("financeRoot");
+  const manager = isManager(state.user);
+  ensureDirectorNav(manager);
+  if(!manager){
+    if(root) root.innerHTML = "";
+    if(finRoot) finRoot.innerHTML = "";
+    if(typeof current !== "undefined" && (current === "director" || current === "finance")) go("home");
+    return;
+  }
+  if(!root || !finRoot) return;
+  /* keep the admin node (a shown-once invite link must survive re-renders) */
+  const oldAdmin = document.getElementById("adminArea");
+  const catsHTML = CATS.map(cat => {
+    const tm = (db.teams || []).find(x => categoryOfName(x.name) === cat);
+    const meta = tm
+      ? (tm.players || []).length + " لاعب · " + (tm.matches || []).length + " مباراة · " +
+        (tm.trainingSessions || []).length + " حصة"
+      : "لا بيانات بعد على هذا الجهاز";
+    return '<div class="dir-cat"><strong>' + esc(CAT_LABEL[cat]) + '</strong>' +
+      '<p class="subtle">' + esc(meta) + '</p>' +
+      '<button class="secondary small" type="button" data-open-cat="' + cat + '">فتح الفئة</button>' +
+      (cat === "senior"
+        ? ' <button class="mutedbtn small" type="button" data-senior-players="1">اللاعبون</button>' +
+          ' <button class="mutedbtn small" type="button" data-senior-training="1">التدريبات</button>'
+        : "") +
+      '</div>';
+  }).join("");
+  root.innerHTML =
+    '<div class="section-head"><div><h2>بوابة المدير</h2><p>كل الفئات والمدربون والمالية</p></div>' +
+    '<span class="pill">' + esc(state.user.name || state.user.email || "") + '</span></div>' +
+    '<div class="card"><h3>الفئات الست</h3><div class="dir-cats">' + catsHTML + '</div></div>' +
+    '<div class="card"><h3>المالية</h3>' + finTotalsHTML(finTotals(finOps())) +
+    '<div class="row"><button class="primary small" type="button" id="openFinanceBtn">فتح المالية</button>' +
+    '<button class="secondary small" type="button" id="addFinanceBtn">إضافة عملية</button></div></div>' +
+    '<div class="card"><h3>المدربون</h3><div id="adminSlot"></div></div>';
+  const slot = document.getElementById("adminSlot");
+  if(oldAdmin){ slot.appendChild(oldAdmin); }
+  else{
+    slot.innerHTML = '<div id="adminArea"><p class="subtle">جارٍ تحميل الحسابات…</p></div>';
+    loadAdmin();
+  }
+  root.querySelectorAll("[data-open-cat]").forEach(b =>
+    b.onclick = () => openCategory(b.dataset.openCat, "home"));
+  const sp = root.querySelector("[data-senior-players]");
+  if(sp) sp.onclick = () => openCategory("senior", "players");
+  const st = root.querySelector("[data-senior-training]");
+  if(st) st.onclick = () => openCategory("senior", "training");
+  document.getElementById("openFinanceBtn").onclick = () => go("finance");
+  document.getElementById("addFinanceBtn").onclick = () => openFinanceForm(null);
+  renderFinance();
+}
+
+function renderFinance(){
+  const root = document.getElementById("financeRoot");
+  if(!root || !isManager(state.user)) return;
+  const filtered = finFiltered().slice().sort((a, b) =>
+    String(b.date).localeCompare(String(a.date)) || String(b.id).localeCompare(String(a.id)));
+  const monthOps = finOps().filter(f => !finFilterMonth || String(f.date || "").startsWith(finFilterMonth));
+  const rows = CATS.map(cat => {
+    const tot = finTotals(monthOps.filter(f => f.category === cat));
+    return '<tr><td><strong>' + esc(CAT_LABEL[cat]) + '</strong></td>' +
+      '<td class="fin-in">' + esc(fmtMoney(tot.income)) + '</td>' +
+      '<td class="fin-out">' + esc(fmtMoney(tot.expense)) + '</td>' +
+      '<td><strong>' + esc(fmtMoney(tot.balance)) + '</strong></td></tr>';
+  }).join("");
+  const club = finTotals(monthOps);
+  const listHTML = filtered.length ? filtered.map(f =>
+    '<div class="fin-op"><div class="fin-op-main"><strong>' + esc(f.item) + '</strong>' +
+    '<span class="subtle">' + esc(CAT_LABEL[f.category] || f.category) + ' · ' + esc(f.date) + ' · ' +
+    esc(FIN_METHOD_LABEL[f.method] || f.method) + (f.note ? ' · ' + esc(f.note) : "") + '</span></div>' +
+    '<span class="fin-amt ' + (f.type === "income" ? "fin-in" : "fin-out") + '">' +
+    (f.type === "income" ? "+" : "−") + esc(fmtMoney(f.amount)) + '</span>' +
+    '<button class="mutedbtn small" type="button" data-fin-edit="' + esc(f.id) + '">تعديل</button>' +
+    '<button class="danger small" type="button" data-fin-del="' + esc(f.id) + '">حذف</button></div>'
+  ).join("") : '<div class="empty">لا عمليات بعد. أضف أول عملية.</div>';
+  root.innerHTML =
+    '<div class="section-head"><div><h2>المالية</h2><p>دخل ومصروف كل فئة بالدرهم</p></div>' +
+    '<button class="primary small" type="button" id="finAddBtn">إضافة عملية</button></div>' +
+    '<div class="card"><div class="fin-filters">' +
+    '<div class="field"><label>الفئة</label><select id="finCatFilter">' +
+    '<option value="">كل الفئات</option>' +
+    CATS.map(c => '<option value="' + c + '"' + (finFilterCat === c ? " selected" : "") + '>' + esc(CAT_LABEL[c]) + '</option>').join("") +
+    '</select></div>' +
+    '<div class="field"><label>الشهر</label><input id="finMonthFilter" type="month" value="' + esc(finFilterMonth) + '"></div></div>' +
+    '<div class="row"><button class="secondary small" type="button" id="finCsvBtn">تصدير CSV</button>' +
+    ((finFilterCat || finFilterMonth) ? '<button class="mutedbtn small" type="button" id="finClearBtn">مسح الفلترة</button>' : "") +
+    '</div></div>' +
+    '<div class="card"><h3>المجاميع حسب الفلترة (' + filtered.length + ' عملية)</h3>' +
+    finTotalsHTML(finTotals(filtered)) + '</div>' +
+    '<div class="card"><h3>حسب الفئة' + (finFilterMonth ? " · " + esc(finFilterMonth) : " · كل المدة") + '</h3>' +
+    '<table class="fin-table"><thead><tr><th>الفئة</th><th>الدخل</th><th>المصروف</th><th>الرصيد</th></tr></thead>' +
+    '<tbody>' + rows +
+    '<tr><td><strong>النادي</strong></td><td class="fin-in"><strong>' + esc(fmtMoney(club.income)) + '</strong></td>' +
+    '<td class="fin-out"><strong>' + esc(fmtMoney(club.expense)) + '</strong></td>' +
+    '<td><strong>' + esc(fmtMoney(club.balance)) + '</strong></td></tr></tbody></table></div>' +
+    '<div class="card"><h3>العمليات</h3>' + listHTML + '</div>';
+  document.getElementById("finAddBtn").onclick = () => openFinanceForm(null);
+  document.getElementById("finCsvBtn").onclick = exportFinanceCSV;
+  const clearBtn = document.getElementById("finClearBtn");
+  if(clearBtn) clearBtn.onclick = () => { finFilterCat = ""; finFilterMonth = ""; renderFinance(); };
+  document.getElementById("finCatFilter").onchange = e => { finFilterCat = e.target.value; renderFinance(); };
+  document.getElementById("finMonthFilter").onchange = e => { finFilterMonth = e.target.value; renderFinance(); };
+  root.querySelectorAll("[data-fin-edit]").forEach(b => b.onclick = () => openFinanceForm(b.dataset.finEdit));
+  root.querySelectorAll("[data-fin-del]").forEach(b => b.onclick = () => deleteFinance(b.dataset.finDel));
+}
+
+function openFinanceForm(id){
+  if(!isManager(state.user)) return;
+  const f = id ? finOps().find(x => String(x.id) === String(id)) : null;
+  if(id && !f) return;
+  const today = new Date().toISOString().slice(0, 10);
+  openModal(f ? "تعديل عملية مالية" : "إضافة عملية مالية",
+    '<form id="financeForm" class="grid">' +
+    '<div class="field"><label>النوع</label><select name="type">' +
+    '<option value="income"' + (f && f.type === "income" ? " selected" : "") + '>دخل</option>' +
+    '<option value="expense"' + (f && f.type === "expense" ? " selected" : "") + '>مصروف</option></select></div>' +
+    '<div class="field"><label>الفئة</label><select name="category">' +
+    CATS.map(c => '<option value="' + c + '"' + ((f ? f.category : (finFilterCat || "senior")) === c ? " selected" : "") + '>' + esc(CAT_LABEL[c]) + '</option>').join("") +
+    '</select></div>' +
+    '<div class="field"><label>التاريخ</label><input name="date" type="date" required value="' + esc(f ? f.date : today) + '"></div>' +
+    '<div class="field"><label>المبلغ (درهم)</label><input name="amount" type="number" required min="0.01" step="0.01" inputmode="decimal" value="' + (f ? esc(f.amount) : "") + '"></div>' +
+    '<div class="field span2"><label>البند</label><input name="item" required maxlength="120" value="' + esc(f ? f.item : "") + '" placeholder="مثال: اشتراكات، تنقل، تجهيزات"></div>' +
+    '<div class="field"><label>طريقة الدفع</label><select name="method">' +
+    Object.keys(FIN_METHOD_LABEL).map(m => '<option value="' + m + '"' + ((f ? f.method : "cash") === m ? " selected" : "") + '>' + FIN_METHOD_LABEL[m] + '</option>').join("") +
+    '</select></div>' +
+    '<div class="field"><label>ملاحظة</label><input name="note" maxlength="500" value="' + esc(f ? (f.note || "") : "") + '"></div>' +
+    '<div class="span2 row"><button class="primary" type="submit">حفظ</button>' +
+    '<button class="mutedbtn" type="button" onclick="closeModal()">إلغاء</button></div></form>');
+  document.getElementById("financeForm").onsubmit = e => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const amount = Math.round((parseFloat(fd.get("amount")) || 0) * 100) / 100;
+    const item = String(fd.get("item") || "").trim();
+    const date = String(fd.get("date") || "");
+    if(!(amount > 0) || !item || !/^\d{4}-\d{2}-\d{2}$/.test(date)){
+      toast("تحقق من البند والتاريخ والمبلغ", true); return;
+    }
+    const op = {
+      id: f ? f.id : uid(), category: String(fd.get("category")), type: String(fd.get("type")),
+      date, item: item.slice(0, 120), amount,
+      note: String(fd.get("note") || "").trim().slice(0, 500), method: String(fd.get("method"))
+    };
+    db.finance = finOps().slice();
+    const i = db.finance.findIndex(x => String(x.id) === String(op.id));
+    if(i < 0) db.finance.push(op); else db.finance[i] = op;
+    closeModal(); save(); renderDirector();
+    toast("حُفظت العملية");
+  };
+}
+
+function deleteFinance(id){
+  if(!isManager(state.user)) return;
+  const f = finOps().find(x => String(x.id) === String(id));
+  if(!f) return;
+  if(!confirm("حذف عملية «" + f.item + "» (" + fmtMoney(f.amount) + ")؟")) return;
+  db.finance = finOps().filter(x => String(x.id) !== String(id));
+  save(); renderDirector();
+  toast("حُذفت العملية");
+}
+
+function exportFinanceCSV(){
+  if(!isManager(state.user)) return;
+  const ops = finFiltered().slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+  const cell = v => {
+    let s = String(v == null ? "" : v);
+    if(/^[=+\-@]/.test(s)) s = "'" + s; /* spreadsheet formula guard */
+    return '"' + s.replace(/"/g, '""') + '"';
+  };
+  const lines = [["التاريخ", "الفئة", "النوع", "البند", "المبلغ (درهم)", "طريقة الدفع", "ملاحظة"].map(cell).join(",")];
+  for(const f of ops) lines.push([
+    f.date, CAT_LABEL[f.category] || f.category, f.type === "income" ? "دخل" : "مصروف",
+    f.item, f.amount, FIN_METHOD_LABEL[f.method] || f.method, f.note || ""
+  ].map(cell).join(","));
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url;
+  a.download = "noun-star-finance-" + new Date().toISOString().slice(0, 10) + ".csv";
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  toast("صُدّر CSV (" + ops.length + " عملية)");
+}
+
+/* gate/finance sections are director-only, whatever link was tapped */
+const _go = window.go;
+window.go = function(id, fromBack){
+  if((id === "director" || id === "finance") && !isManager(state.user)) id = "home";
+  _go(id, fromBack);
+  ensureDirectorNav(isManager(state.user));
+  if(id === "director" || id === "finance") renderDirector();
+};
+
 /* ---------- session bootstrap ---------- */
 function setUser(user){
   if(state.user && user && String(state.user.id) !== String(user.id)){
@@ -4180,7 +4521,7 @@ const _renderMore = window.renderMore;
 if(typeof _renderMore === "function"){
   window.renderMore = function(){ _renderMore(); updateStatus(); renderConflicts(); };
 }
-window.NSAccount = {syncNow, flatten, computePending, categoryOfName, _state:() => state};
+window.NSAccount = {syncNow, flatten, computePending, categoryOfName, renderDirector, _state:() => state};
 bootstrap();
 })();
 </script>
